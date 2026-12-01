@@ -571,6 +571,17 @@ public final class CorporateEyeService extends Service {
         NotificationManager manager = getSystemService(NotificationManager.class);
         CorporateDutyTracker.Snapshot snapshot = "service".equals(mode) && duty != null
             ? duty.at(now) : null;
+        // During a driving piece, no future transfer or pickup reminder is
+        // actionable. Clear any reminder left from the previous refresh.
+        if (snapshot != null && snapshot.driving) {
+            for (android.service.notification.StatusBarNotification active
+                    : manager.getActiveNotifications()) {
+                String tag = active.getTag();
+                if (tag != null && tag.startsWith(ServiceAlertPolicy.TAG_PREFIX))
+                    manager.cancel(tag, active.getId());
+            }
+            return;
+        }
         for (android.service.notification.StatusBarNotification active
                 : manager.getActiveNotifications()) {
             String tag = active.getTag();
@@ -596,8 +607,13 @@ public final class CorporateEyeService extends Service {
     private void tickServiceAlerts(long now) {
         cleanupServiceNotifications(now);
         if (previewOnly || !alertsEnabled || servicePlan == null || !"service".equals(mode)) return;
-        java.util.List<CorporateServicePlan.Notice> notices = servicePlan.noticesAt(now, alertMargin);
         CorporateDutyTracker.Snapshot snapshot = duty == null ? null : duty.at(now);
+        // Never announce a later service piece while the current CON is still
+        // active; reminders resume only after the driving piece finishes.
+        java.util.List<CorporateServicePlan.Notice> notices =
+            snapshot != null && snapshot.driving
+                ? new java.util.ArrayList<>()
+                : servicePlan.noticesAt(now, alertMargin);
         CorporateServicePlan.Notice liveTrainNotice = ServiceAlertPolicy.liveTrainNotice(
             servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin);
         if (liveTrainNotice != null) notices.add(liveTrainNotice);
