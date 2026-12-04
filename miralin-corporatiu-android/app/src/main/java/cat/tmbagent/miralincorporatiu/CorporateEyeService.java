@@ -845,11 +845,11 @@ public final class CorporateEyeService extends Service {
             ? (transfer && targetVia != 0 ? Integer.toString(targetVia) : "—")
             : lastTrain.track.replaceFirst("(?i)^via\\s*", "").trim();
         if (blocked && !scheduledMovement) stationText = "Desconn.";
-        if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
+        if (stationWaiting && departureAt > now) {\n            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.\n            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);\n        } else if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             stationText = CorporateServicePlan.stationName(Integer.toString(stop));
             trackText = Integer.toString(targetVia);
         }
-        eye.setStatus(train, stationText, trackText, age);
+        eye.setStatus(train, stationText, trackText, age);\n        boolean stationWaiting = "service".equals(mode)\n            && (selectionKind == CorporateServicePlan.Selection.PICKUP\n                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP\n                || selectionKind == CorporateServicePlan.Selection.CONNECTION)\n            && !driving;\n        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
 
 
         CorporateProjection.Result projection = "service".equals(mode)
