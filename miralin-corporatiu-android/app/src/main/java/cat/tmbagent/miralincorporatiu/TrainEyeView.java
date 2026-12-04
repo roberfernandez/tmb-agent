@@ -39,7 +39,7 @@ final class TrainEyeView extends View {
     private String headway = "--";
     private int projectedLaps;
     private String activity = "";
-    private String movementClock = "";
+    private String movementClock = "";\n    private boolean stationWaiting;\n    private String stationCode = "";
 
     TrainEyeView(Context context) {
         super(context);
@@ -59,7 +59,7 @@ final class TrainEyeView extends View {
         invalidate();
     }
 
-    void setLaps(int laps) {
+    void setStationWaiting(boolean waiting, String code) {\n        String next = code == null || code.isEmpty() ? "—" : code;\n        if (stationWaiting == waiting && stationCode.equals(next)) return;\n        stationWaiting = waiting;\n        stationCode = next;\n        updateDescription();\n        invalidate();\n    }\n\n    void setLaps(int laps) {
         laps = Math.max(0, Math.min(2, laps));
         if (projectedLaps != laps) {
             projectedLaps = laps;
@@ -95,7 +95,7 @@ final class TrainEyeView extends View {
     }
 
     private void updateDescription() {
-        setContentDescription((activity.isEmpty() ? "Tren " + train : activity + " " + train) + " · " + station + " · via " + track
+        setContentDescription((stationWaiting ? "Estació " + stationCode + " · espera el tren " + train : (activity.isEmpty() ? "Tren " + train : activity + " " + train)) + " · " + station + " · via " + track
             + ". Temps amb el tren anterior: " + headway + (doubleChevron ? " · dos galons" : "") + ". Compte enrere del proper moviment: " + countdown
             + (projectedLaps > 0 ? " (projecció de " + projectedLaps + " volta o voltes de 77 minuts)" : "")
             + (movementClock.isEmpty() ? "" : ". Hora " + movementClock)
