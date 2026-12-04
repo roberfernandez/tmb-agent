@@ -159,7 +159,10 @@ final class TrainEyeView extends View {
 
         text.setColor(GOLD);
         boolean hasTrain = !train.isEmpty() && !"—".equals(train);
-        if (activity.isEmpty()) {
+        if (stationWaiting) {
+            drawMetric(canvas, "EST", 36.5f, 32f, 9f, 45f);
+            drawMetric(canvas, stationCode, 36.5f, 45f, 18f, 45f);
+        } else if (activity.isEmpty()) {
             drawMetric(canvas, train, 36.5f, 40.5f, 27f, 45f);
         } else if (hasTrain) {
             drawMetric(canvas, activity, 36.5f, 32f, 9f, 45f);
@@ -167,7 +170,7 @@ final class TrainEyeView extends View {
         } else {
             drawMetric(canvas, activity, 36.5f, 40.5f, 18f, 45f);
         }
-        if (hasTrain) {
+        if (hasTrain && !stationWaiting) {
             ink.setColor(WHITE);
             ink.setStrokeWidth(1.9f);
             ink.setStrokeCap(Paint.Cap.ROUND);
