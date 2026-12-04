@@ -855,8 +855,11 @@ public final class CorporateEyeService extends Service {
         String stationCodeText = Integer.toString(stop);
         if (stationWaiting && duty != null) {
             CorporateDutyTracker.Snapshot waitingSnapshot = duty.at(now);
-            if (waitingSnapshot != null && waitingSnapshot.from != null && !waitingSnapshot.from.isEmpty())
-                stationCodeText = waitingSnapshot.from;
+            if (waitingSnapshot != null && servicePlan != null
+                && waitingSnapshot.photoRow >= 0
+                && waitingSnapshot.photoRow < servicePlan.viewerSegments().size()) {
+                stationCodeText = servicePlan.viewerSegments().get(waitingSnapshot.photoRow).from;
+            }
         }
         eye.setStationWaiting(stationWaiting, stationCodeText);
 
