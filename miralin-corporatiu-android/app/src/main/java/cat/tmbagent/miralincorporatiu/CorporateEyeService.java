@@ -409,14 +409,11 @@ public final class CorporateEyeService extends Service {
             summary += " · pendent de previsió";
         }
         String details = summary;
-        if (!position.isEmpty() && !title.contains(position)) details += "
-Ara a " + position;
-        if (!gap.isEmpty()) details += "
-" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
+        if (!position.isEmpty() && !title.contains(position)) details += "\nAra a " + position;
+        if (!gap.isEmpty()) details += "\n" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
             && exceedsMdm ? "2 galons" : "1 galó") + " · Interval " + formatHeadway(gap);
         if (fresh && !boardMdm.isEmpty()) details += " · MDM " + formatHeadway(boardMdm);
-        String key = title + "
-" + details;
+        String key = title + "\n" + details;
         if (key.equals(notificationKey)) return;
         boolean first = notificationKey.isEmpty();
         notificationKey = key;
@@ -626,8 +623,7 @@ Ara a " + position;
             for (ConnectionOptions.Option option : options) {
                 if (option.departure <= now) continue;
                 if (first == 0) first = option.departure;
-                if (details.length() > 0) details.append("
-");
+                if (details.length() > 0) details.append("\n");
                 details.append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
                     .append(" · marge ").append(option.margin / 60_000L).append(" min");
             }
@@ -637,8 +633,7 @@ Ara a " + position;
                 int row = snapshot == null ? notificationRow : snapshot.pickupRow;
                 notices.add(new CorporateServicePlan.Notice(ServiceAlertPolicy.connectionKey(row),
                     "TREN · enllaç amb el " + train, route, OfficialDepartureCountdown.clock(first),
-                    "Previsions de Miralín corporatiu
-" + details, true));
+                    "Previsions de Miralín corporatiu\n" + details, true));
             }
         }
         for (CorporateServicePlan.Notice notice : notices) {
@@ -646,8 +641,7 @@ Ara a " + position;
             if (notice.key.startsWith("live-train-") && departureAt > now && lastTrain != null) {
                 String countdown = OfficialDepartureCountdown.display(departureAt, now);
                 if (!"--".equals(countdown))
-                    content += "
-Pas previst " + countdown;
+                    content += "\nPas previst " + countdown;
             }
             if (sentAlerts.contains(notice.key)) {
                 // Keep a visible live notice synchronized when TMB changes its
@@ -851,10 +845,7 @@ Pas previst " + countdown;
             ? (transfer && targetVia != 0 ? Integer.toString(targetVia) : "—")
             : lastTrain.track.replaceFirst("(?i)^via\\s*", "").trim();
         if (blocked && !scheduledMovement) stationText = "Desconn.";
-        if (stationWaiting && departureAt > now) {
-            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.
-            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);
-        } else if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
+        if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             stationText = CorporateServicePlan.stationName(Integer.toString(stop));
             trackText = Integer.toString(targetVia);
         }
@@ -877,6 +868,10 @@ Pas previst " + countdown;
         eye.setHeadway(lastTrain == null ? "--" : formatHeadway(lastTrain.previousTrainGap),
             (driving || "manual".equals(mode)) && fresh && lastTrain != null && exceedsMdm);
         String clock = "";
+        if (stationWaiting && departureAt > now) {
+            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.
+            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);
+        } else
         if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             if (!"--".equals(countdown)) clock = "≈" + OfficialDepartureCountdown.clock(projection.timeMs);
         } else if (transfer) {
