@@ -39,7 +39,9 @@ final class TrainEyeView extends View {
     private String headway = "--";
     private int projectedLaps;
     private String activity = "";
-    private String movementClock = "";\n    private boolean stationWaiting;\n    private String stationCode = "";
+    private String movementClock = "";
+    private boolean stationWaiting;
+    private String stationCode = "";
 
     TrainEyeView(Context context) {
         super(context);
@@ -59,7 +61,16 @@ final class TrainEyeView extends View {
         invalidate();
     }
 
-    void setStationWaiting(boolean waiting, String code) {\n        String next = code == null || code.isEmpty() ? "—" : code;\n        if (stationWaiting == waiting && stationCode.equals(next)) return;\n        stationWaiting = waiting;\n        stationCode = next;\n        updateDescription();\n        invalidate();\n    }\n\n    void setLaps(int laps) {
+    void setStationWaiting(boolean waiting, String code) {
+        String next = code == null || code.isEmpty() ? "—" : code;
+        if (stationWaiting == waiting && stationCode.equals(next)) return;
+        stationWaiting = waiting;
+        stationCode = next;
+        updateDescription();
+        invalidate();
+    }
+
+    void setLaps(int laps) {
         laps = Math.max(0, Math.min(2, laps));
         if (projectedLaps != laps) {
             projectedLaps = laps;
