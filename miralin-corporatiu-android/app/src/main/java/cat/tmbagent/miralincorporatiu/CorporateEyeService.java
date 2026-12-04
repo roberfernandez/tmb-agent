@@ -850,12 +850,15 @@ public final class CorporateEyeService extends Service {
             trackText = Integer.toString(targetVia);
         }
         eye.setStatus(train, stationText, trackText, age);
-        boolean stationWaiting = "service".equals(mode)
-            && (selectionKind == CorporateServicePlan.Selection.PICKUP
-                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP
-                || selectionKind == CorporateServicePlan.Selection.CONNECTION)
+        boolean stationWaiting = "service".equals(mode) && "EST".equals(activityLabel)
             && selectionKind != CorporateServicePlan.Selection.DRIVING;
-        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
+        String stationCodeText = Integer.toString(stop);
+        if (stationWaiting && duty != null) {
+            CorporateDutyTracker.Snapshot waitingSnapshot = duty.at(now);
+            if (waitingSnapshot != null && waitingSnapshot.from != null && !waitingSnapshot.from.isEmpty())
+                stationCodeText = waitingSnapshot.from;
+        }
+        eye.setStationWaiting(stationWaiting, stationCodeText);
 
 
         CorporateProjection.Result projection = "service".equals(mode)
