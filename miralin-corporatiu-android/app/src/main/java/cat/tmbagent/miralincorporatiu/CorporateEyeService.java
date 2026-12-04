@@ -849,7 +849,7 @@ public final class CorporateEyeService extends Service {
             stationText = CorporateServicePlan.stationName(Integer.toString(stop));
             trackText = Integer.toString(targetVia);
         }
-        eye.setStatus(train, stationText, trackText, age);\n        boolean stationWaiting = "service".equals(mode)\n            && (selectionKind == CorporateServicePlan.Selection.PICKUP\n                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP\n                || selectionKind == CorporateServicePlan.Selection.CONNECTION)\n            && !driving;\n        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
+        eye.setStatus(train, stationText, trackText, age);\n        boolean stationWaiting = "service".equals(mode)\n            && (selectionKind == CorporateServicePlan.Selection.PICKUP\n                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP\n                || selectionKind == CorporateServicePlan.Selection.CONNECTION)\n            && selectionKind != CorporateServicePlan.Selection.DRIVING;\n        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
 
 
         CorporateProjection.Result projection = "service".equals(mode)
