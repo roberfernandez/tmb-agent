@@ -409,11 +409,14 @@ public final class CorporateEyeService extends Service {
             summary += " · pendent de previsió";
         }
         String details = summary;
-        if (!position.isEmpty() && !title.contains(position)) details += "\nAra a " + position;
-        if (!gap.isEmpty()) details += "\n" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
+        if (!position.isEmpty() && !title.contains(position)) details += "
+Ara a " + position;
+        if (!gap.isEmpty()) details += "
+" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
             && exceedsMdm ? "2 galons" : "1 galó") + " · Interval " + formatHeadway(gap);
         if (fresh && !boardMdm.isEmpty()) details += " · MDM " + formatHeadway(boardMdm);
-        String key = title + "\n" + details;
+        String key = title + "
+" + details;
         if (key.equals(notificationKey)) return;
         boolean first = notificationKey.isEmpty();
         notificationKey = key;
@@ -623,7 +626,8 @@ public final class CorporateEyeService extends Service {
             for (ConnectionOptions.Option option : options) {
                 if (option.departure <= now) continue;
                 if (first == 0) first = option.departure;
-                if (details.length() > 0) details.append("\n");
+                if (details.length() > 0) details.append("
+");
                 details.append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
                     .append(" · marge ").append(option.margin / 60_000L).append(" min");
             }
@@ -633,7 +637,8 @@ public final class CorporateEyeService extends Service {
                 int row = snapshot == null ? notificationRow : snapshot.pickupRow;
                 notices.add(new CorporateServicePlan.Notice(ServiceAlertPolicy.connectionKey(row),
                     "TREN · enllaç amb el " + train, route, OfficialDepartureCountdown.clock(first),
-                    "Previsions de Miralín corporatiu\n" + details, true));
+                    "Previsions de Miralín corporatiu
+" + details, true));
             }
         }
         for (CorporateServicePlan.Notice notice : notices) {
@@ -641,7 +646,8 @@ public final class CorporateEyeService extends Service {
             if (notice.key.startsWith("live-train-") && departureAt > now && lastTrain != null) {
                 String countdown = OfficialDepartureCountdown.display(departureAt, now);
                 if (!"--".equals(countdown))
-                    content += "\nPas previst " + countdown;
+                    content += "
+Pas previst " + countdown;
             }
             if (sentAlerts.contains(notice.key)) {
                 // Keep a visible live notice synchronized when TMB changes its
@@ -845,11 +851,20 @@ public final class CorporateEyeService extends Service {
             ? (transfer && targetVia != 0 ? Integer.toString(targetVia) : "—")
             : lastTrain.track.replaceFirst("(?i)^via\\s*", "").trim();
         if (blocked && !scheduledMovement) stationText = "Desconn.";
-        if (stationWaiting && departureAt > now) {\n            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.\n            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);\n        } else if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
+        if (stationWaiting && departureAt > now) {
+            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.
+            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);
+        } else if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             stationText = CorporateServicePlan.stationName(Integer.toString(stop));
             trackText = Integer.toString(targetVia);
         }
-        eye.setStatus(train, stationText, trackText, age);\n        boolean stationWaiting = "service".equals(mode)\n            && (selectionKind == CorporateServicePlan.Selection.PICKUP\n                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP\n                || selectionKind == CorporateServicePlan.Selection.CONNECTION)\n            && selectionKind != CorporateServicePlan.Selection.DRIVING;\n        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
+        eye.setStatus(train, stationText, trackText, age);
+        boolean stationWaiting = "service".equals(mode)
+            && (selectionKind == CorporateServicePlan.Selection.PICKUP
+                || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP
+                || selectionKind == CorporateServicePlan.Selection.CONNECTION)
+            && selectionKind != CorporateServicePlan.Selection.DRIVING;
+        eye.setStationWaiting(stationWaiting, Integer.toString(stop));
 
 
         CorporateProjection.Result projection = "service".equals(mode)
