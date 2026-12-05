@@ -1,5 +1,17 @@
 # Trabajo en curso
 
+## Corrección general en desarrollo — aviso del tren en la estación de embarque
+
+Se corrigió `ServiceAlertPolicy` para que los avisos de una toma precedida por un traslado en el mismo tren se calculen en la estación real donde el trabajador debe embarcar, obtenida de la selección del traslado, y no en la estación donde comienza la conducción. Así, el caso Ciutadella → La Pau avisa cuando el tren pasa por Ciutadella y no vuelve a avisar al llegar a La Pau.
+
+La regla mantiene el comportamiento de las tomas directas y de los enlaces en sentido contrario. Se añadió una regresión que verifica que el aviso se emite en La Pau como estación de embarque del traslado y que una observación anterior no genera aviso prematuro.
+
+Commits:
+- Lógica: `cd77526f8ac82ddab744f6fb125369fd87ad2a56`
+- Regresión: `48cbb98bfd24f1035f7aad0ae15bfe30570febc0`
+
+Pendiente: ejecutar la compilación y los tests Android en GitHub Actions y, si todo queda verde, generar una nueva APK candidata. La 0.14.29 sigue siendo la última versión validada/candidata publicada hasta completar esta verificación.
+
 ## Corrección pendiente de publicación — aviso prematuro de tren
 
 Se ha identificado y corregido en `ServiceAlertPolicy` un caso en el que un tren
