@@ -84,22 +84,22 @@ public final class ServiceAlertPolicyTest {
         // Synthetic service with a long station duty and a same-train transfer
         // across midnight. The live train can pass the boarding station earlier.
         CorporateServicePlan plan = new CorporateServicePlan("2026-11-25",
-            "1249,1475,EST,424,424,,,;1475,1491,TRA,424,413,,,;1491,1568,CON,413,413,405,2,2;");
+            "1230,1455,EST,423,423,,,;1455,1470,TRA,423,413,,,;1470,1547,CON,413,413,407,2,2;");
         CorporateDutyTracker tracker = new CorporateDutyTracker(plan);
-        long early = at(25, 21, 0);
+        long early = at(25, 20, 50);
         CorporateTrainSelection.Train first = new CorporateTrainSelection.Train(
-            "405", "21:03", "05:10", "Urquinaona", "Via 2");
+            "407", "20:53", "05:10", "Jaume I", "Via 2");
         assertNull(ServiceAlertPolicy.liveTrainNotice(plan, tracker.at(early),
-            first, early, at(25, 21, 3), early, 5));
-        long later = at(26, 0, 32);
+            first, early, at(25, 20, 53), early, 5));
+        long later = at(26, 0, 12);
         CorporateTrainSelection.Train boarding = new CorporateTrainSelection.Train(
-            "405", "00:37", "05:10", "Urquinaona", "Via 2");
+            "407", "00:17", "05:10", "Jaume I", "Via 2");
         CorporateServicePlan.Notice notice = ServiceAlertPolicy.liveTrainNotice(
-            plan, tracker.at(later), boarding, later, at(26, 0, 37), later, 5);
+            plan, tracker.at(later), boarding, later, at(26, 0, 17), later, 5);
         assertNotNull(notice);
-        assertEquals("00:37", notice.time);
-        assertEquals("Urquinaona → La Pau", notice.route);
-        assertFalse(ServiceAlertPolicy.liveNoticeExpired(at(26, 0, 37), at(26, 0, 37)));
-        assertTrue(ServiceAlertPolicy.liveNoticeExpired(at(26, 0, 37), at(26, 0, 38)));
+        assertEquals("00:17", notice.time);
+        assertEquals("Jaume I → La Pau", notice.route);
+        assertFalse(ServiceAlertPolicy.liveNoticeExpired(at(26, 0, 17), at(26, 0, 17)));
+        assertTrue(ServiceAlertPolicy.liveNoticeExpired(at(26, 0, 17), at(26, 0, 18)));
     }
 }
