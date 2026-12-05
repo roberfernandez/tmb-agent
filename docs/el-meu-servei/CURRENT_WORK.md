@@ -2,7 +2,7 @@
 
 ## 0.14.33 — traslado vinculado al tren
 
-Candidato en desarrollo: ruta de selección manual EST/TRA reutiliza el seguimiento del tren vinculado en vez del reloj del traslado, con regresión nocturna. Conserva los traslados independientes, la selección de fila y el protocolo Zepp. Pendiente CI y validación real.
+Candidato en desarrollo: ruta de selección manual EST/TRA reutiliza el seguimiento del tren vinculado en vez del reloj del traslado, con regresión nocturna. Conserva los traslados independientes, la selección de fila y el protocolo Zepp. CI y firma original verificadas, publicación completada. Pendiente validación real. APK SHA-256 53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435.
 
 ## 0.14.32 — avisos y Nostre tren
 
