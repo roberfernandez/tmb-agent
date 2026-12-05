@@ -13,16 +13,16 @@
     "signingCertificateSha256": "8892fa0f4f446685f24eda202b4ee5493792f064291e2bddd7e33060046b7f56",
     "historicalLocalCommit": "83a45fd2091656dfe43db7fed26a3bc55580242e",
     "validatedGithubCommit": "3f832ac469f54e6e5f5e61377bb88f9febfef74e",
-    "nextVersion": "0.14.30",
-    "candidateCommit": "4644213732b23deb125261f5a7789869e8b42159",
-    "candidateVersionCode": 47,
-    "candidateApkSha256": "8433cdd66a445b1605994bbbde00799e58e47981fc981f0f9eb07b4ae0fa8477",
+    "nextVersion": "0.14.31",
+    "candidateCommit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7",
+    "candidateVersionCode": 48,
+    "candidateApkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
     "status": "candidate-awaiting-user-validation",
     "previousCandidate": {
-      "version": "0.14.29",
-      "versionCode": 46,
-      "apkSha256": "969735724a76b692e0c9b8f672a6bfab24d7776033b04729155bf087fc0d7c8b",
-      "commit": "5e4a6f96497d53003637d2eb6b5f8b7167040989"
+      "version": "0.14.30",
+      "versionCode": 47,
+      "apkSha256": "8433cdd66a445b1605994bbbde00799e58e47981fc981f0f9eb07b4ae0fa8477",
+      "commit": "4644213732b23deb125261f5a7789869e8b42159"
     }
   },
   "ios": {
@@ -45,13 +45,13 @@
     ],
     "status": "operational-verified",
     "normalChatTriggerVerified": true,
-    "verifiedCommit": "4644213732b23deb125261f5a7789869e8b42159",
-    "verifiedRunId": 47509883555,
-    "artifactId": 15928990259,
-    "artifactName": "El-meu-servei-motor-0.14.30-signed",
-    "releaseTag": "el-meu-servei-motor-v0.14.30",
-    "releaseApkSha256": "8433cdd66a445b1605994bbbde00799e58e47981fc981f0f9eb07b4ae0fa8477",
-    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.30/El-meu-servei-motor-0.14.30.apk"
+    "verifiedCommit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7",
+    "verifiedRunId": 47512411617,
+    "artifactId": 15929023498,
+    "artifactName": "El-meu-servei-motor-0.14.31-signed",
+    "releaseTag": "el-meu-servei-motor-v0.14.31",
+    "releaseApkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.31/El-meu-servei-motor-0.14.31.apk"
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
@@ -79,10 +79,13 @@
     "designCandidate": {
       "motor": "0.14.31",
       "watch": "0.3.0",
-      "status": "building",
+      "status": "signed-and-packaged-awaiting-device-test",
       "branch": "zepp-ull-design-v030",
       "nodeRegression": "passed",
-      "preservesProtocol": 1
+      "preservesProtocol": 1,
+      "runId": 47512411617,
+      "artifactId": 15929023498,
+      "watchPackageSha256": "fb3eef961494b524f403cd9288de92e39c1ef5b88ad768f798eaccd80ab7158f"
     }
   }
 }
