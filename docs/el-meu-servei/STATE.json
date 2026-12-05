@@ -13,16 +13,16 @@
     "signingCertificateSha256": "8892fa0f4f446685f24eda202b4ee5493792f064291e2bddd7e33060046b7f56",
     "historicalLocalCommit": "83a45fd2091656dfe43db7fed26a3bc55580242e",
     "validatedGithubCommit": "3f832ac469f54e6e5f5e61377bb88f9febfef74e",
-    "nextVersion": "0.14.31",
-    "candidateCommit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7",
-    "candidateVersionCode": 48,
-    "candidateApkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
+    "nextVersion": "0.14.32",
+    "candidateCommit": "809d443eaa6f19fd974fd9f9048f8ebc10ec7268",
+    "candidateVersionCode": 49,
+    "candidateApkSha256": "17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12",
     "status": "candidate-awaiting-user-validation",
     "previousCandidate": {
-      "version": "0.14.30",
-      "versionCode": 47,
-      "apkSha256": "8433cdd66a445b1605994bbbde00799e58e47981fc981f0f9eb07b4ae0fa8477",
-      "commit": "4644213732b23deb125261f5a7789869e8b42159"
+      "version": "0.14.31",
+      "versionCode": 48,
+      "apkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
+      "commit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7"
     }
   },
   "ios": {
@@ -45,13 +45,13 @@
     ],
     "status": "operational-verified",
     "normalChatTriggerVerified": true,
-    "verifiedCommit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7",
-    "verifiedRunId": 47512411617,
-    "artifactId": 15929023498,
-    "artifactName": "El-meu-servei-motor-0.14.31-signed",
-    "releaseTag": "el-meu-servei-motor-v0.14.31",
-    "releaseApkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
-    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.31/El-meu-servei-motor-0.14.31.apk"
+    "verifiedCommit": "809d443eaa6f19fd974fd9f9048f8ebc10ec7268",
+    "verifiedRunId": 47568322069,
+    "artifactId": 15952344303,
+    "artifactName": "El-meu-servei-motor-0.14.32-signed",
+    "releaseTag": "el-meu-servei-motor-v0.14.32",
+    "releaseApkSha256": "17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.32/El-meu-servei-motor-0.14.32.apk"
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
@@ -109,13 +109,15 @@
     "version": "0.14.32",
     "versionCode": 49,
     "branch": "motor-alert-passage-fix-01432",
-    "status": "building",
+    "status": "signed-candidate-awaiting-real-test",
     "changes": [
       "station Nostre tren",
       "reject earlier projected laps",
       "one-shot live reminders",
       "expiry and migration",
       "projected clock consistent with countdown"
-    ]
+    ],
+    "runId": 47568322069,
+    "artifactId": 15952344303
   }
 }
