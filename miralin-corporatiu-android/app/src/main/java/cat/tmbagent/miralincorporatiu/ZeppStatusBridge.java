@@ -21,13 +21,13 @@ final class ZeppStatusBridge implements AutoCloseable {
         return legacy.substring(0, legacy.length() - 1) + ",\"display\":" + display + "}";
     }
     static String displayJson(String train, String station, String track, String age,
-            String activity, boolean stationWaiting, String stationCode, String headway,
+            String activity, boolean stationWaiting, boolean waitingForTrain, String stationCode, String headway,
             boolean doubleChevron, String countdown, int projectedLaps, String clock,
             long sampledAt) {
         return "{\"train\":" + quote(train) + ",\"station\":" + quote(station)
             + ",\"track\":" + quote(track) + ",\"age\":" + quote(age)
             + ",\"activity\":" + quote(activity) + ",\"stationWaiting\":" + stationWaiting
-            + ",\"stationCode\":" + quote(stationCode) + ",\"headway\":" + quote(headway)
+            + ",\"waitingForTrain\":" + waitingForTrain + ",\"stationCode\":" + quote(stationCode) + ",\"headway\":" + quote(headway)
             + ",\"doubleChevron\":" + doubleChevron + ",\"countdown\":" + quote(countdown)
             + ",\"projectedLaps\":" + projectedLaps + ",\"clock\":" + quote(clock)
             + ",\"sampledAt\":" + sampledAt + "}";
