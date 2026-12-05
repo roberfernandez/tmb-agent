@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-06",
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -13,16 +13,16 @@
     "signingCertificateSha256": "8892fa0f4f446685f24eda202b4ee5493792f064291e2bddd7e33060046b7f56",
     "historicalLocalCommit": "83a45fd2091656dfe43db7fed26a3bc55580242e",
     "validatedGithubCommit": "3f832ac469f54e6e5f5e61377bb88f9febfef74e",
-    "nextVersion": "0.14.32",
-    "candidateCommit": "809d443eaa6f19fd974fd9f9048f8ebc10ec7268",
-    "candidateVersionCode": 49,
-    "candidateApkSha256": "17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12",
+    "nextVersion": "0.14.33",
+    "candidateCommit": "2c1e02911669c3ede3f3ee8540fcbed62d6e0191",
+    "candidateVersionCode": 50,
+    "candidateApkSha256": "53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435",
     "status": "candidate-awaiting-user-validation",
     "previousCandidate": {
-      "version": "0.14.31",
-      "versionCode": 48,
-      "apkSha256": "16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832",
-      "commit": "69d255c166f914f06df26f48ecf3ba4b9c267bc7"
+      "version": "0.14.32",
+      "versionCode": 49,
+      "apkSha256": "17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12",
+      "commit": "809d443eaa6f19fd974fd9f9048f8ebc10ec7268"
     }
   },
   "ios": {
@@ -45,13 +45,13 @@
     ],
     "status": "operational-verified",
     "normalChatTriggerVerified": true,
-    "verifiedCommit": "809d443eaa6f19fd974fd9f9048f8ebc10ec7268",
-    "verifiedRunId": 47568322069,
-    "artifactId": 15952344303,
-    "artifactName": "El-meu-servei-motor-0.14.32-signed",
-    "releaseTag": "el-meu-servei-motor-v0.14.32",
-    "releaseApkSha256": "17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12",
-    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.32/El-meu-servei-motor-0.14.32.apk"
+    "verifiedCommit": "2c1e02911669c3ede3f3ee8540fcbed62d6e0191",
+    "verifiedRunId": 47581682014,
+    "artifactId": 15957969306,
+    "artifactName": "El-meu-servei-motor-0.14.33-signed",
+    "releaseTag": "el-meu-servei-motor-v0.14.33",
+    "releaseApkSha256": "53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.33/El-meu-servei-motor-0.14.33.apk"
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
@@ -119,5 +119,16 @@
     ],
     "runId": 47568322069,
     "artifactId": 15952344303
+  },
+  "motorTransferFix": {
+    "version": "0.14.33",
+    "status": "signed-candidate-awaiting-real-test",
+    "runId": 47581682014,
+    "artifactId": 15957969306,
+    "changes": [
+      "Manual station checkpoint uses linked live train passage rather than scheduled transfer",
+      "Regression crosses midnight",
+      "Independent transfers and watch protocol preserved"
+    ]
   }
 }
