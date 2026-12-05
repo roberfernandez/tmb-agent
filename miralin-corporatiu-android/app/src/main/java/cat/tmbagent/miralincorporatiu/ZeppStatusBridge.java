@@ -45,6 +45,14 @@ final class ZeppStatusBridge implements AutoCloseable {
                         if (c < 0 || c == '\n') break;
                         if (c != '\r') line.write(c);
                     }
+                    // Consume bounded HTTP headers before closing the response socket.
+                    int consecutiveNewlines = 1;
+                    for (int i = 0; i < 8192 && consecutiveNewlines < 2; i++) {
+                        int c = input.read();
+                        if (c < 0) break;
+                        if (c == '\r') continue;
+                        consecutiveNewlines = c == '\n' ? consecutiveNewlines + 1 : 0;
+                    }
                     boolean ok = line.toString("US-ASCII").matches("GET /status HTTP/1\\.[01]");
                     byte[] body = (ok ? snapshot : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
                     OutputStream output = socket.getOutputStream();
