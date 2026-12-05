@@ -214,15 +214,7 @@ final class CorporateDutyTracker {
             if (linkedTransfer >= 0 && !boarded[linkedTransfer + 1]
                 && !manualCheckpointActive(now)) {
                 int i = linkedTransfer;
-                CorporateServicePlan.Segment leg = rows.get(i), drive = rows.get(i + 1);
-                int origin = Integer.parseInt(leg.from), dest = Integer.parseInt(leg.to);
-                int photo = !riding && i > 0 && "EST".equals(rows.get(i-1).type) ? i-1 : i;
-                CorporateServicePlan.Selection target = riding ? plan.selectionFor(i+1, false)
-                    : new CorporateServicePlan.Selection(drive.train, origin, Integer.parseInt(drive.via),
-                        false, plan.minuteMillis(leg.start), CorporateServicePlan.Selection.TRANSFER_PICKUP,
-                        i, origin, dest);
-                return new Snapshot(photo, i+1, true, false, drive.train, drive.from,
-                    target.takeoverAt, riding ? "transfer-aboard" : "transfer-wait", false, target);
+                return linkedTransferSnapshot(i, -1);
             }
         }
 
@@ -338,6 +330,24 @@ final class CorporateDutyTracker {
             plan.minuteMillis(row.start), previewOnly ? "preview" : "waiting", previewOnly, selection);
     }
 
+    private Snapshot linkedTransferSnapshot(int i, int explicitPhoto) {
+        if (linkedTransfer != i) {
+            linkedTransfer = i;
+            riding = false;
+            approachSeenAt = -1;
+        }
+        CorporateServicePlan.Segment leg = rows.get(i), drive = rows.get(i + 1);
+        int origin = Integer.parseInt(leg.from), dest = Integer.parseInt(leg.to);
+        int photo = explicitPhoto >= 0 ? explicitPhoto
+            : !riding && i > 0 && "EST".equals(rows.get(i-1).type) ? i-1 : i;
+        CorporateServicePlan.Selection target = riding ? plan.selectionFor(i+1, false)
+            : new CorporateServicePlan.Selection(drive.train, origin, Integer.parseInt(drive.via),
+                false, plan.minuteMillis(leg.start), CorporateServicePlan.Selection.TRANSFER_PICKUP,
+                i, origin, dest);
+        return new Snapshot(photo, i+1, true, false, drive.train, drive.from,
+            target.takeoverAt, riding ? "transfer-aboard" : "transfer-wait", false, target);
+    }
+
     private Snapshot transferSnapshot(long now, int index) {
         return transferSnapshot(now, index, index);
     }
@@ -346,6 +356,9 @@ final class CorporateDutyTracker {
         CorporateServicePlan.Segment row = rows.get(index);
         CorporateServicePlan.Selection selection = plan.transferSelection(index);
         boolean manual = manualCheckpointActive(now);
+        if (!previewOnly && plan.sameTrainTransfer(index)
+            && !boarded[index + 1] && !skipped[index + 1])
+            return linkedTransferSnapshot(index, manual ? selectedRow : -1);
         if (plan.oppositeTransfer(index) && !(manual && selectedRow == index)) {
             CorporateServicePlan.Segment drive = rows.get(index + 1);
             selection = new CorporateServicePlan.Selection(drive.train, selection.origin, selection.via,
