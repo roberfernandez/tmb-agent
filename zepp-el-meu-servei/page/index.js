@@ -51,7 +51,7 @@ Page(BasePage({
   if(!d){this.renderMessage('Actualitza el motor');return}
   if(Date.now()-d.sampledAt>30000){this.renderMessage('Dades antigues');return}
   const elapsed=Math.max(0,Math.floor((Date.now()-d.sampledAt)/1000))
-  const waiting=d.stationWaiting||d.activity==='EST'
+  const waiting=d.stationWaiting||d.waitingForTrain||d.activity==='EST'
   const hasTrain=present(d.train)
   const waitingTrain=waiting&&hasTrain
   const mode=d.stationWaiting?'EST':d.activity
