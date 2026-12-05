@@ -84,9 +84,11 @@ Page(BasePage({
   this.request({method:'STATUS'}).then(data=>{
    this.busy=false
    if(!this.fields)return
-   this.receivedAt=Date.now()
+   const sameSample=this.data&&this.data.display&&data.display&&this.data.display.sampledAt===data.display.sampledAt
+   const receipt=Date.now()
+   if(!sameSample)this.receivedAt=receipt
    const delta=data.display&&Number.isFinite(data.timestamp)&&Number.isFinite(data.display.sampledAt)?Math.max(0,data.timestamp-data.display.sampledAt):0
-   this.sampleAgeMs=delta+Math.min(5000,Math.max(0,this.receivedAt-sentAt)/2)
+   if(!sameSample)this.sampleAgeMs=delta+Math.min(5000,Math.max(0,receipt-sentAt)/2)
    this.data=data;this.paint()
   }).catch(()=>{this.busy=false;if(this.fields){this.data=null;this.renderMessage('Sense connexió')}})
  },
