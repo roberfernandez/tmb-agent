@@ -1,6 +1,6 @@
 # Changelog de El meu servei · motor
 
-## 0.14.30 — candidata Zepp pendiente de compilación
+## 0.14.30 — candidata Zepp compilada y firmada; pendiente de prueba real
 
 - Puente local de sólo lectura desde el estado ya calculado por el motor.
 - Miniapp Balance con consulta al abrir, cada diez segundos mientras está visible y manual, error explícito si no hay datos.
