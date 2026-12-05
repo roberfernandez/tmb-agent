@@ -59,6 +59,7 @@ public final class CorporateEyeService extends Service {
     static final String ALERTS_CHANNEL = "corporate_service_alerts";
     private static final String VIEWER = "https://roberfernandez.github.io/tmb-agent/proves/servei/?serviceViewer=1";
     private static final int NOTIFICATION = 9404;
+    private static final String ALERT_PASSAGE_AT = "local.alertPassageAt";
     private static final int REFRESH_MS = 10_000;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -559,6 +560,18 @@ public final class CorporateEyeService extends Service {
                 settings.edit().putString("planIdentity", key).remove("sent").apply();
             }
         }
+        if (!key.isEmpty() && !settings.getBoolean("projected-passage-alerts-v2", false)) {
+            // Older builds could mark an earlier lap as sent for this same row.
+            // Re-arm only live reminders; preserve scheduled transfer history.
+            sentAlerts.removeIf(k -> k.startsWith("live-"));
+            settings.edit().putStringSet("sent", new HashSet<>(sentAlerts))
+                .putBoolean("projected-passage-alerts-v2", true).apply();
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
+                String oldKey = ServiceAlertPolicy.keyFromTag(key, active.getTag());
+                if (oldKey != null && oldKey.startsWith("live-")) manager.cancel(active.getTag(), active.getId());
+            }
+        }
     }
 
     private void migrateLegacyServiceNotifications(NotificationManager manager) {
@@ -592,6 +605,8 @@ public final class CorporateEyeService extends Service {
             String key = servicePlan == null ? null
                 : ServiceAlertPolicy.keyFromTag(servicePlan.identity(), tag);
             if (key == null
+                || (key.startsWith("live-") && ServiceAlertPolicy.liveNoticeExpired(
+                    active.getNotification().extras.getLong(ALERT_PASSAGE_AT, -1), now))
                 || !ServiceAlertPolicy.isRelevant(key, now, alertsEnabled, servicePlan, snapshot))
                 manager.cancel(tag, active.getId());
         }
@@ -646,12 +661,9 @@ public final class CorporateEyeService extends Service {
                 if (!"--".equals(countdown))
                     content += "\nPas previst " + countdown;
             }
-            if (sentAlerts.contains(notice.key)) {
-                // Keep a visible live notice synchronized when TMB changes its
-                // published passage time, without alerting again.
-                if (notice.key.startsWith("live-")) postServiceNotification(notice, content);
-                continue;
-            }
+            // Reposting even an onlyAlertOnce notification can produce another
+            // mirrored wearable alert. Publish a single actionable reminder per row.
+            if (sentAlerts.contains(notice.key)) continue;
             sendServiceNoticeOnce(notice, content);
         }
     }
@@ -666,20 +678,28 @@ public final class CorporateEyeService extends Service {
 
     private boolean postServiceNotification(CorporateServicePlan.Notice notice, String body) {
         try {
+            long passageAt = -1;
+            if (notice.key.startsWith("live-train-")) passageAt = departureAt;
+            else if (notice.key.startsWith("live-connection-")) {
+                long now = System.currentTimeMillis();
+                for (ConnectionOptions.Option option : options) {
+                    if (option.departure > now) { passageAt = option.departure; break; }
+                }
+            }
             getSystemService(NotificationManager.class).notify(
                 ServiceAlertPolicy.tag(servicePlan.identity(), notice.key),
                 ServiceAlertPolicy.NOTIFICATION_ID,
-                serviceNotification(this, notice, body));
+                serviceNotification(this, notice, body, passageAt));
             return true;
         } catch (Exception ignored) { return false; }
     }
 
     private static Notification serviceNotification(Context context, CorporateServicePlan.Notice notice,
-                                            String body) {
+                                            String body, long passageAt) {
         int icon = notice.pickup ? R.drawable.ic_notice_train : R.drawable.ic_notice_transfer;
         int color = notice.pickup ? 0xffbc2639 : 0xff205bbb;
         PendingIntent open = viewerPendingIntent(context);
-        return new Notification.Builder(context, ALERTS_CHANNEL)
+        Notification.Builder builder = new Notification.Builder(context, ALERTS_CHANNEL)
             .setSmallIcon(notice.pickup ? R.drawable.ic_status_train : R.drawable.ic_status_transfer)
             .setLargeIcon(serviceNoticeIcon(context, icon, color))
             .setColor(color)
@@ -692,8 +712,13 @@ public final class CorporateEyeService extends Service {
             .setOnlyAlertOnce(true)
             .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null,
                 "Obre el servei", open).build())
-            .setAutoCancel(true)
-            .build();
+            .setAutoCancel(true);
+        if (passageAt > 0) {
+            android.os.Bundle extras = new android.os.Bundle();
+            extras.putLong(ALERT_PASSAGE_AT, passageAt);
+            builder.addExtras(extras).setTimeoutAfter(Math.max(1, passageAt + 60_000L - System.currentTimeMillis()));
+        }
+        return builder.build();
     }
 
     private static Bitmap serviceNoticeIcon(Context context, int resource, int color) {
@@ -878,9 +903,9 @@ public final class CorporateEyeService extends Service {
         eye.setHeadway(lastTrain == null ? "--" : formatHeadway(lastTrain.previousTrainGap),
             (driving || "manual".equals(mode)) && fresh && lastTrain != null && exceedsMdm);
         String clock = "";
-        if (stationWaiting && departureAt > now) {
-            // En espera en estación: la franja blanca muestra la hora publicada por Miralín.
-            clock = "≈" + OfficialDepartureCountdown.clock(departureAt);
+        if (stationWaiting && fresh && projection.timeMs > now && !"--".equals(countdown)) {
+            // Show the same projected passage as the countdown, not an earlier lap.
+            clock = "≈" + OfficialDepartureCountdown.clock(projection.timeMs);
         } else
         if (selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             if (!"--".equals(countdown)) clock = "≈" + OfficialDepartureCountdown.clock(projection.timeMs);
