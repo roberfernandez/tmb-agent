@@ -48,5 +48,14 @@
     "releaseApkSha256": "969735724a76b692e0c9b8f672a6bfab24d7776033b04729155bf087fc0d7c8b",
     "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.29/El-meu-servei-motor-0.14.29.apk"
   },
-  "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md"
+  "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
+  "zepp": {
+    "status": "development-not-built",
+    "branch": "zepp-bridge-integration",
+    "prototypeCommunication": "confirmed-by-rober-2026-12-05",
+    "sourcePath": "zepp-el-meu-servei",
+    "port": 18766,
+    "haCompanionLongRun": "not-tested",
+    "androidReleaseChanged": false
+  }
 }
