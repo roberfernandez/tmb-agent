@@ -838,7 +838,7 @@ public final class CorporateEyeService extends Service {
             eye.setMovement(valid ? "EST" : activityLabel, valid ? "≈" + OfficialDepartureCountdown.clock(last.departure) : "");
             eye.setHeadway(valid ? formatHeadway(last.previousTrainGap) : "--", false);
             eye.setLaps(0);
-            zeppBridge.publishDisplay(eye.zeppDisplayJson(now));
+            zeppBridge.publishDisplay(eye.zeppDisplayJson(now, valid));
             return;
         }
         String stationText = lastTrain == null
@@ -896,7 +896,8 @@ public final class CorporateEyeService extends Service {
         eye.setCountdown(countdown);
         eye.setLaps(fresh && !scheduledMovement ? projection.laps : 0);
         eye.setMovement("service".equals(mode) ? activityLabel : "", clock);
-        zeppBridge.publishDisplay(eye.zeppDisplayJson(now));
+        zeppBridge.publishDisplay(eye.zeppDisplayJson(now, selectionKind == CorporateServicePlan.Selection.PICKUP
+            || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP));
     }
 
     private static String formatHeadway(String original) {
