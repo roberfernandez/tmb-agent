@@ -95,6 +95,14 @@
       "foregroundRefreshSeconds": 5,
       "nodeRegression": "passed",
       "previousDesignObserved": "0.3.0 real data displayed correctly; refresh/chevron glyphs missing, visual request for 9000 front"
+    },
+    "design050": {
+      "watch": "0.5.0",
+      "motor": "0.14.31",
+      "branch": "zepp-9000-v050",
+      "status": "candidate-awaiting-real-device-test",
+      "nodeRegression": "passed",
+      "previousDesignFeedback": "0.4.0 looks good; gray dividers invisible; user requested sculpted body and finer details"
     }
   }
 }
