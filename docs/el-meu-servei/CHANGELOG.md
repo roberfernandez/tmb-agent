@@ -1,5 +1,11 @@
 # Changelog de El meu servei · motor
 
+## Integración Zepp — rama experimental, sin versión Android publicada
+
+- Puente local de sólo lectura desde el estado ya calculado por el motor.
+- Miniapp Balance con consulta al abrir y manual, error explícito si no hay datos.
+- Sin modificar HA-Companion ni las reglas de avisos existentes.
+
 ## Próxima corrección — avisos de toma prematuros
 
 - Los trenes observados antes de su estación real de toma se mantienen para el
