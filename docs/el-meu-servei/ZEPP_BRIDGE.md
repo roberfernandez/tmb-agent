@@ -9,3 +9,6 @@
 
 ## Integración en desarrollo
 Rama `zepp-bridge-integration` desde main c21315343cad09331def1e8719495bc7451c4501. Conservar correcciones de avisos en curso y última versión validada 0.14.28. Reutilizar snapshot de estado ya calculado por `CorporateEyeService` sin duplicar lógica. Exponer sólo datos necesarios, loopback y sin credenciales. El reloj consulta al abrir y mientras está visible; sin servicio permanente. La integración real todavía no está compilada ni validada. Mantener la APK experimental separada para no colisionar; usar puerto distinto. No activar publicación de APK antes de integrar y pasar regresiones.
+
+## Entrega candidata
+Motor 0.14.30, versionCode 47, firma original verificada en Actions 47509883555. APK SHA-256 `8433cdd66a445b1605994bbbde00799e58e47981fc981f0f9eb07b4ae0fa8477`. Descarga: https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.30/El-meu-servei-motor-0.14.30.apk . Miniapp 0.2.0 empaquetada desde commit dde2d7972e94f30c143d28895a5a25d8368e0072; ZIP SHA-256 `684e1542fdf6f99cc0c65cc4c494f7e655a77961a75370b72a16557287eb5527`. Se entrega para QR en Taronja; no compilada aún en reloj. La APK y reloj todavía no están probados juntos con datos reales. La 0.14.28 permanece como validada. No cambiar flujo web ni HA-Companion.
