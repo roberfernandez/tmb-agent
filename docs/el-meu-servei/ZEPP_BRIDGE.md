@@ -1,5 +1,9 @@
 # El meu servei — Zepp Bridge
 
+## 0.14.31 / Balance 0.3.0 — diseño Ull en desarrollo
+
+El reloj reproduce los campos del TrainEyeView: estación, vía, modo, tren, código de estación, edad, intervalo, galones, cuenta atrás, vueltas proyectadas y franja horaria. En espera de tren asignado muestra «Nostre tren». Consulta BLE cada 10 s; segundos calculados localmente; no servicio de fondo permanente. Protocolo 1 compatible con el reloj 0.2.0. Prueba Node superada; compilación firmada pendiente. No cambia la lógica de seguimiento ni la versión validada.
+
 2026-12-05 — Róber confirmó instalación en Amazfit Balance, PING `Zepp BLE: OK`, PROBE `Tren 417 / 10 min / Consulta #1`, segunda consulta con móvil bloqueado y funcionamiento sin Wi-Fi. Prueba de convivencia prolongada con HA-Companion y recuperación no realizada; Róber pidió pasar directamente a la integración. Miniapp sin servicio permanente del reloj. Android experimental independiente `cat.tmbagent.zeppbridge.test`; HTTP loopback 127.0.0.1:18765, no servidor externo. No modifica el motor ni HA-Companion.
 
 ## Compilación reproducida en Taronja
