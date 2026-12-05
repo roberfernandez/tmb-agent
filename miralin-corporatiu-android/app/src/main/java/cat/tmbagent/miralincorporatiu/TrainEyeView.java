@@ -113,6 +113,12 @@ final class TrainEyeView extends View {
             + ". Actualització: " + age + ". Esquerra: Miralín. Centre: El meu servei. Dreta: visor; la creu atura el seguiment.");
     }
 
+    String zeppDisplayJson(long now) {
+        return ZeppStatusBridge.displayJson(train, stationLabel, track, age, activity,
+            stationWaiting, stationCode, headway, doubleChevron, countdown, projectedLaps,
+            movementClock, now);
+    }
+
     int tapThird(float x) {
         return Math.max(0, Math.min(2, (int)(3 * x / Math.max(1, getWidth()))));
     }
