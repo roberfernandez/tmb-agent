@@ -3,10 +3,10 @@
   "product": "El meu servei · motor",
   "sourcePath": "miralin-corporatiu-android",
   "applicationId": "cat.tmbagent.elmeuservei.motor",
-  "versionName": "0.14.29",
-  "versionCode": 46,
-  "previousVersionCode": 45,
+  "versionName": "0.14.30",
+  "versionCode": 47,
+  "previousVersionCode": 46,
   "signingCertificateSha256": "8892fa0f4f446685f24eda202b4ee5493792f064291e2bddd7e33060046b7f56",
-  "requestId": "station-waiting-eye-2026-12-04-6",
+  "requestId": "zepp-bridge-2026-12-05-1",
   "publishRelease": true
 }
