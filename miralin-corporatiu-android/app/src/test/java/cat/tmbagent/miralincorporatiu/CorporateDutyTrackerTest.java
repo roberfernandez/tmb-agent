@@ -21,6 +21,26 @@ public final class CorporateDutyTrackerTest {
         return new CorporateDutyTracker(new CorporateServicePlan("2026-11-17", SCHEDULE));
     }
 
+    @Test public void manualStationWithConnectedTrainKeepsLivePickupAcrossMidnight() {
+        CorporateServicePlan plan = new CorporateServicePlan("2026-11-17",
+            "1380,1470,EST,423,423,,,;1470,1486,TRA,423,413,,,;1486,1580,CON,413,413,407,2,RET");
+        long now = at(18,0,10), passage = at(18,1,3);
+        for (boolean manual : new boolean[]{false, true}) {
+            CorporateDutyTracker tracker = new CorporateDutyTracker(plan);
+            if (manual) assertTrue(tracker.selectRow(now, 0));
+            CorporateDutyTracker.Snapshot state = tracker.at(now);
+            assertEquals(0, state.photoRow);
+            assertEquals("407", state.train);
+            assertEquals(423, state.selection.stop);
+            assertEquals(2, state.selection.via);
+            assertEquals(CorporateServicePlan.Selection.TRANSFER_PICKUP, state.selection.kind);
+            assertTrue(state.selection.watchesTrain());
+            assertEquals(passage, CorporateProjection.project(passage, now, state.selection.takeoverAt).timeMs);
+            assertEquals("407", tracker.at(at(18,0,55)).train);
+            assertEquals(423, tracker.at(at(18,0,55)).selection.stop);
+        }
+    }
+
     @Test public void startingMidShiftUsesCurrentPieceWithoutReplayingEarlierArrivals() {
         String schedule = "1126,1154,EST,413,413,,,;1154,1164,TRA,413,417,,,;"
             + "1164,1320,CON,417,413,413,1,2;1320,1490,EST,413,413,,,";
