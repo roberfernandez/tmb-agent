@@ -2,7 +2,7 @@
 
 ## 0.14.32 — avisos y Nostre tren
 
-En EST se muestra el tren asignado en el centro del Ull. El aviso de embarque sólo se emite cuando la observación corresponde al paso objetivo (proyección de cero vueltas), no a pasos previos. Una sola publicación por pieza, sin repost periódico; caducidad al minuto del paso y migración única de marcas de avisos live antiguos. Hora proyectada coherente con cuenta atrás en EST. Regresión sintética de servicio nocturno. No se cambia protocolo Zepp ni miniapp 0.5.0. Candidata pendiente de compilación y validación real.
+En EST se muestra el tren asignado en el centro del Ull. El aviso de embarque sólo se emite cuando la observación corresponde al paso objetivo (proyección de cero vueltas), no a pasos previos. Una sola publicación por pieza, sin repost periódico; caducidad al minuto del paso y migración única de marcas de avisos live antiguos. Hora proyectada coherente con cuenta atrás en EST. Regresión sintética de servicio nocturno. No se cambia protocolo Zepp ni miniapp 0.5.0. Pruebas Android superadas, firma original y publicación verificadas (Actions 47568322069). SHA-256 APK 17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12. Pendiente validación real por Róber.
 
 ## Balance 0.5.0 — frontal 9000 con volumen
 
