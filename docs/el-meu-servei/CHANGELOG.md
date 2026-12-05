@@ -1,5 +1,9 @@
 # Changelog de El meu servei · motor
 
+## 0.14.33 — traslado vinculado al tren
+
+La selección manual de EST/TRA utiliza el mismo seguimiento del tren asignado que la resolución automática. Se conserva el punto de embarque de origen y se representa el paso proyectado de Miralín en vez de la hora fija cuando el traslado está vinculado al tren. Regresión nocturna y pruebas Android superadas. Firma original, APK SHA-256 53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435, Actions 47581682014. Pendiente validación real; Zepp no cambia.
+
 ## 0.14.32 — avisos y Nostre tren
 
 En EST se muestra el tren asignado en el centro del Ull. El aviso de embarque sólo se emite cuando la observación corresponde al paso objetivo (proyección de cero vueltas), no a pasos previos. Una sola publicación por pieza, sin repost periódico; caducidad al minuto del paso y migración única de marcas de avisos live antiguos. Hora proyectada coherente con cuenta atrás en EST. Regresión sintética de servicio nocturno. No se cambia protocolo Zepp ni miniapp 0.5.0. Pruebas Android superadas, firma original y publicación verificadas (Actions 47568322069). SHA-256 APK 17acfad297ac81c4299c9e01eeead3719ca77827255818a25fc916ea7ce09f12. Pendiente validación real por Róber.
