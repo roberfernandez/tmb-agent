@@ -16,29 +16,35 @@ function ageText(value, elapsed){
 }
 Page(BasePage({
  build(){
-  this.fields={}
+  this.fields={};this.icons={}
+  ui.createWidget(ui.widget.IMG,{x:0,y:0,w:480,h:480,src:'front9000.png'})
+  const icon=(name,x,y,w,h,src)=>{this.icons[name]=ui.createWidget(ui.widget.IMG,{x,y,w,h,src});this.icons[name].setProperty(ui.prop.VISIBLE,false)}
+  icon('refresh',174,29,32,32,'refresh.png')
+  icon('single',108,280,44,30,'chevron.png')
+  icon('double',108,280,44,30,'double-chevron.png')
   const field=(name,x,y,w,h,size,color)=>{this.fields[name]=ui.createWidget(ui.widget.TEXT,{x,y,w,h,text:'',text_size:size,color,align_h:ui.align.CENTER_H,align_v:ui.align.CENTER_V,text_style:ui.text_style.WRAP})}
-  field('age',120,24,240,34,24,MUTED)
-  field('station',35,64,410,59,39,GOLD)
-  field('track',110,123,260,36,28,WHITE)
-  field('mode',80,161,320,32,22,GOLD)
-  field('train',60,193,360,91,80,GOLD)
-  field('leftLabel',37,289,190,34,22,MUTED)
-  field('left',37,323,190,58,42,WHITE)
-  field('rightLabel',246,289,197,34,22,MUTED)
-  field('right',235,323,213,58,42,WHITE)
-  field('laps',90,382,300,25,20,MUTED)
-  ui.createWidget(ui.widget.FILL_RECT,{x:136,y:411,w:208,h:38,radius:12,color:WHITE})
-  field('clock',136,411,208,38,26,0x000000)
+  field('age',211,26,96,38,26,WHITE)
+  field('station',45,66,390,48,40,GOLD)
+  field('track',110,110,260,32,26,WHITE)
+  field('mode',80,146,320,29,24,GOLD)
+  field('train',56,174,368,90,100,GOLD)
+  field('leftLabel',36,278,188,34,23,WHITE)
+  field('left',36,312,188,48,46,WHITE)
+  field('rightLabel',252,278,192,34,21,MUTED)
+  field('right',249,312,198,48,46,WHITE)
+  field('laps',145,420,190,24,20,WHITE)
+  field('clock',140,374,200,31,26,0x000000)
   this.renderMessage('Connectant…')
   this.refresh()
-  this.refreshTimer=setInterval(()=>this.refresh(),10000)
+  this.refreshTimer=setInterval(()=>this.refresh(),5000)
   this.tickTimer=setInterval(()=>this.paint(),1000)
  },
  put(key,text){if(this.fields&&this.fields[key])this.fields[key].setProperty(ui.prop.TEXT,String(text||''))},
+ showIcon(key,visible){if(this.icons&&this.icons[key])this.icons[key].setProperty(ui.prop.VISIBLE,visible)},
  renderMessage(message){
   if(!this.fields)return
   for(const key of Object.keys(this.fields))this.put(key,'')
+  for(const key of Object.keys(this.icons))this.showIcon(key,false)
   this.put('station',message);this.put('clock','—')
  },
  paint(){
@@ -46,21 +52,25 @@ Page(BasePage({
   const data=this.data
   if(!data.ok){this.renderMessage('Motor no disponible');return}
   if(!data.active){this.renderMessage('Motor aturat');return}
-  if(Date.now()-data.timestamp>30000){this.renderMessage('Dades antigues');return}
+  if(Date.now()-this.receivedAt>30000){this.renderMessage('Dades antigues');return}
   const d=data.display
   if(!d){this.renderMessage('Actualitza el motor');return}
-  if(Date.now()-d.sampledAt>30000){this.renderMessage('Dades antigues');return}
-  const elapsed=Math.max(0,Math.floor((Date.now()-d.sampledAt)/1000))
+  const elapsedMs=Math.max(0,Date.now()-this.receivedAt)+this.sampleAgeMs
+  if(elapsedMs>30000){this.renderMessage('Dades antigues');return}
+  const elapsed=Math.floor(elapsedMs/1000)
   const waiting=d.stationWaiting||d.waitingForTrain||d.activity==='EST'
   const hasTrain=present(d.train)
   const waitingTrain=waiting&&hasTrain
   const mode=d.stationWaiting?'EST':d.activity
-  this.put('age','↻ '+ageText(d.age,elapsed))
+  this.showIcon('refresh',true)
+  this.put('age',ageText(d.age,elapsed))
   this.put('station',d.station)
   this.put('track',present(d.track)?'Via '+d.track:'')
   this.put('mode',mode)
   this.put('train',d.stationWaiting?d.stationCode:hasTrain?d.train:mode||'—')
-  this.put('leftLabel',waitingTrain?'Nostre tren':hasTrain&&!waiting?(d.doubleChevron?'⌃⌃':'⌃'):'')
+  this.put('leftLabel',waitingTrain?'Nostre tren':'')
+  this.showIcon('single',!!(hasTrain&&!waiting&&!d.doubleChevron))
+  this.showIcon('double',!!(hasTrain&&!waiting&&d.doubleChevron))
   this.put('left',waitingTrain?d.train:hasTrain&&!waiting?d.headway:'')
   this.put('rightLabel','Temps restant')
   this.put('right',countDown(d.countdown,elapsed))
@@ -70,9 +80,13 @@ Page(BasePage({
  refresh(){
   if(this.busy||!this.fields)return
   this.busy=true
+  const sentAt=Date.now()
   this.request({method:'STATUS'}).then(data=>{
    this.busy=false
    if(!this.fields)return
+   this.receivedAt=Date.now()
+   const delta=data.display&&Number.isFinite(data.timestamp)&&Number.isFinite(data.display.sampledAt)?Math.max(0,data.timestamp-data.display.sampledAt):0
+   this.sampleAgeMs=delta+Math.min(5000,Math.max(0,this.receivedAt-sentAt)/2)
    this.data=data;this.paint()
   }).catch(()=>{this.busy=false;if(this.fields){this.data=null;this.renderMessage('Sense connexió')}})
  },
