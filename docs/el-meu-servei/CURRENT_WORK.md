@@ -1,5 +1,9 @@
 # Trabajo en curso
 
+## 0.14.32 — avisos y Nostre tren
+
+En EST se muestra el tren asignado en el centro del Ull. El aviso de embarque sólo se emite cuando la observación corresponde al paso objetivo (proyección de cero vueltas), no a pasos previos. Una sola publicación por pieza, sin repost periódico; caducidad al minuto del paso y migración única de marcas de avisos live antiguos. Hora proyectada coherente con cuenta atrás en EST. Regresión sintética de servicio nocturno. No se cambia protocolo Zepp ni miniapp 0.5.0. Candidata pendiente de compilación y validación real.
+
 ## Balance 0.5.0 — frontal 9000 con volumen
 
 Diseño aprobado por Róber como propuesta visual: carrocería roja con reflejos, parabrisas integrado, doble grupo óptico, franja metálica y TMB. Tres separadores nativos de 3 px gris #999DA3 (no sujetos a cuantización PNG). Se conserva la lógica, protocolo y actualización de 5 s de 0.4.0; no cambia el motor 0.14.31. Previsualización raster comprobada y regresión Node superada; instalación Zeus real pendiente. Fuente editable `zepp-el-meu-servei/front9000.svg`.
