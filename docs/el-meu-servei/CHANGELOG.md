@@ -1,8 +1,8 @@
 # Changelog de El meu servei · motor
 
-## 0.14.31 / Balance 0.3.0 — diseño Ull en desarrollo
+## 0.14.31 / Balance 0.3.0 — diseño Ull candidato
 
-El reloj reproduce los campos del TrainEyeView: estación, vía, modo, tren, código de estación, edad, intervalo, galones, cuenta atrás, vueltas proyectadas y franja horaria. En espera de tren asignado muestra «Nostre tren». Consulta BLE cada 10 s; segundos calculados localmente; no servicio de fondo permanente. Protocolo 1 compatible con el reloj 0.2.0. Prueba Node superada; compilación firmada pendiente. No cambia la lógica de seguimiento ni la versión validada.
+El reloj reproduce los campos del TrainEyeView: estación, vía, modo, tren, código de estación, edad, intervalo, galones, cuenta atrás, vueltas proyectadas y franja horaria. En espera de tren asignado muestra «Nostre tren». Consulta BLE cada 10 s; segundos calculados localmente; no servicio de fondo permanente. Protocolo 1 compatible con el reloj 0.2.0. Pruebas Node y Java superadas; firma original y publicación verificadas en Actions 47512411617. SHA-256 APK 16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832. ZIP Balance 0.3.0: fb3eef961494b524f403cd9288de92e39c1ef5b88ad768f798eaccd80ab7158f. Pendiente prueba real del diseño; instalar primero APK y luego QR. No cambia la lógica de seguimiento ni la versión validada.
 
 ## 0.14.30 — candidata Zepp compilada y firmada; pendiente de prueba real
 
