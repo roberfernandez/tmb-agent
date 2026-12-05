@@ -6,6 +6,7 @@ Page(BasePage({
   this.result=ui.createWidget(ui.widget.TEXT,{x:40,y:115,w:400,h:200,text:'Connectant...',text_size:30,color:0xffffff,align_h:ui.align.CENTER_H,align_v:ui.align.CENTER_V,text_style:ui.text_style.WRAP})
   ui.createWidget(ui.widget.BUTTON,{x:90,y:345,w:300,h:55,radius:22,normal_color:0x246c9a,press_color:0x164261,text:'Actualitza',text_size:25,click_func:()=>this.refresh()})
   this.refresh()
+  this.refreshTimer=setInterval(()=>this.refresh(),10000)
  },
  refresh(){
   if(this.busy||!this.result)return
@@ -17,5 +18,5 @@ Page(BasePage({
    this.result.setProperty(ui.prop.TEXT,text)
   }).catch(()=>{this.busy=false;if(this.result)this.result.setProperty(ui.prop.TEXT,'Sense connexio amb el motor')})
  },
- onDestroy(){this.result=null}
+ onDestroy(){if(this.refreshTimer!=null)clearInterval(this.refreshTimer);this.refreshTimer=null;this.result=null}
 }))
