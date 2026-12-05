@@ -1,0 +1,56 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 71264193,
+    "appName": "El meu servei",
+    "appType": "app",
+    "version": {
+      "code": 2,
+      "name": "0.2.0"
+    },
+    "icon": "icon.png",
+    "vender": "Rober",
+    "description": "Seguiment local del motor"
+  },
+  "permissions": [
+    "data:os.device.info",
+    "device:os.local_storage"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.0",
+      "target": "3.0",
+      "minVersion": "3.0"
+    }
+  },
+  "targets": {
+    "balance": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "st": "r",
+          "dw": 480
+        }
+      ],
+      "deviceSource": [
+        8519937,
+        8519939
+      ]
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "El meu servei"
+    }
+  },
+  "defaultLanguage": "en-US"
+}
