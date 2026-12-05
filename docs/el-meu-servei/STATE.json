@@ -86,6 +86,15 @@
       "runId": 47512411617,
       "artifactId": 15929023498,
       "watchPackageSha256": "fb3eef961494b524f403cd9288de92e39c1ef5b88ad768f798eaccd80ab7158f"
+    },
+    "design040": {
+      "watch": "0.4.0",
+      "motor": "0.14.31",
+      "status": "candidate-awaiting-real-device-test",
+      "branch": "zepp-9000-v040",
+      "foregroundRefreshSeconds": 5,
+      "nodeRegression": "passed",
+      "previousDesignObserved": "0.3.0 real data displayed correctly; refresh/chevron glyphs missing, visual request for 9000 front"
     }
   }
 }
