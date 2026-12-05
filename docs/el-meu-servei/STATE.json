@@ -55,7 +55,7 @@
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
-    "status": "android-signed-candidate-watch-pending-real-install",
+    "status": "real-device-communication-confirmed",
     "branch": "zepp-bridge-integration",
     "prototypeCommunication": "confirmed-by-rober-2026-12-05",
     "sourcePath": "zepp-el-meu-servei",
@@ -68,6 +68,13 @@
     "watchRefreshSeconds": 10,
     "runId": 47509883555,
     "artifactId": 15928990259,
-    "watchPackageSha256": "684e1542fdf6f99cc0c65cc4c494f7e655a77961a75370b72a16557287eb5527"
+    "watchPackageSha256": "684e1542fdf6f99cc0c65cc4c494f7e655a77961a75370b72a16557287eb5527",
+    "realDeviceConfirmation": {
+      "date": "2026-12-05",
+      "motor": "0.14.30",
+      "watch": "0.2.0",
+      "observed": "403 · Llacuna · Via 2; La Pau ≈12:02; 9 min consistent with 8m43s motor display",
+      "scope": "Zepp real-data integration confirmed by Róber; full motor service regression not yet validated"
+    }
   }
 }
