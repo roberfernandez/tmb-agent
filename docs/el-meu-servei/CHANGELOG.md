@@ -1,9 +1,9 @@
 # Changelog de El meu servei · motor
 
-## Integración Zepp — rama experimental, sin versión Android publicada
+## 0.14.30 — candidata Zepp pendiente de compilación
 
 - Puente local de sólo lectura desde el estado ya calculado por el motor.
-- Miniapp Balance con consulta al abrir y manual, error explícito si no hay datos.
+- Miniapp Balance con consulta al abrir, cada diez segundos mientras está visible y manual, error explícito si no hay datos.
 - Sin modificar HA-Companion ni las reglas de avisos existentes.
 
 ## Próxima corrección — avisos de toma prematuros
