@@ -1,5 +1,9 @@
 # Changelog de El meu servei · motor
 
+## Balance 0.4.0 — frontal circular 9000
+
+La fotografía de 0.3.0 confirma recepción de los campos ricos, con iconos Unicode no soportados y desfase entre muestras. Diseño candidato: borde rojo, faros, franja clara, número mayor, iconos PNG de refresco y galones (simple/doble), temporización relativa a recepción y consulta cada 5 s sólo mientras está abierta. Motor 0.14.31 sin cambios y protocolo conservado. Prueba Node superada; pendiente compilación Zeus local e instalación real.
+
 ## 0.14.31 / Balance 0.3.0 — diseño Ull candidato
 
 El reloj reproduce los campos del TrainEyeView: estación, vía, modo, tren, código de estación, edad, intervalo, galones, cuenta atrás, vueltas proyectadas y franja horaria. En espera de tren asignado muestra «Nostre tren». Consulta BLE cada 10 s; segundos calculados localmente; no servicio de fondo permanente. Protocolo 1 compatible con el reloj 0.2.0. Pruebas Node y Java superadas; firma original y publicación verificadas en Actions 47512411617. SHA-256 APK 16948fca979975165fc691ba0f6086e7f8db9b63a1233793208bf2d5a499e832. ZIP Balance 0.3.0: fb3eef961494b524f403cd9288de92e39c1ef5b88ad768f798eaccd80ab7158f. Pendiente prueba real del diseño; instalar primero APK y luego QR. No cambia la lógica de seguimiento ni la versión validada.
