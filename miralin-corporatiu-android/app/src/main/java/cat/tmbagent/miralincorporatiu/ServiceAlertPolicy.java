@@ -18,6 +18,11 @@ final class ServiceAlertPolicy {
         if (kind != CorporateServicePlan.Selection.PICKUP
             && kind != CorporateServicePlan.Selection.TRANSFER_PICKUP) return null;
         if (receivedAt <= 0 || now - receivedAt > FRESH_MS || departureAt <= 0) return null;
+        // The same train passes the boarding platform repeatedly. Only alert
+        // for the live passage corresponding to the upcoming duty, not a prior lap.
+        CorporateProjection.Result plannedPassage = CorporateProjection.project(
+            departureAt, now, snapshot.selection.takeoverAt);
+        if (plannedPassage.timeMs != departureAt || plannedPassage.laps != 0) return null;
         long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
         if (now < departureAt - margin || now >= departureAt + PASS_GRACE_MS) return null;
         int row = snapshot.pickupRow;
@@ -43,6 +48,10 @@ final class ServiceAlertPolicy {
         String details = "Previsió de Miralín corporatiu " + time;
         return new CorporateServicePlan.Notice(liveTrainKey(row), "TREN " + snapshot.train,
             route, time, details, true);
+    }
+
+    static boolean liveNoticeExpired(long passageAt, long now) {
+        return passageAt <= 0 || now >= passageAt + PASS_GRACE_MS;
     }
 
     static String liveTrainKey(int row) { return "live-train-" + row; }
