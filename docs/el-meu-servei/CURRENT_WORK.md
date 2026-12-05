@@ -1,5 +1,9 @@
 # Trabajo en curso
 
+## 0.14.31 / Balance 0.3.0 — diseño Ull en desarrollo
+
+El reloj reproduce los campos del TrainEyeView: estación, vía, modo, tren, código de estación, edad, intervalo, galones, cuenta atrás, vueltas proyectadas y franja horaria. En espera de tren asignado muestra «Nostre tren». Consulta BLE cada 10 s; segundos calculados localmente; no servicio de fondo permanente. Protocolo 1 compatible con el reloj 0.2.0. Prueba Node superada; compilación firmada pendiente. No cambia la lógica de seguimiento ni la versión validada.
+
 ## Zepp Balance — integración en desarrollo (05-12-2026)
 
 Prototipo de comunicación confirmado por Róber, también con móvil bloqueado y sin Wi-Fi. Rama `zepp-bridge-integration`: código inicial del puente de sólo lectura 127.0.0.1:18766, snapshot de la notificación del motor y miniapp `zepp-el-meu-servei/`. La 0.14.30 (versionCode 47) está compilada, firmada con el certificado original y publicada como candidata. La prueba Node del refresco cada diez segundos, datos caducados y limpieza de temporizador pasó. La miniapp consulta al abrir, cada diez segundos mientras está visible y con botón Actualitza. Pruebas Java superadas en Actions; primera ejecución falló por expectativa antigua de estación numérica 417, ajustada a Selva de Mar sin modificar la política. Ver `ZEPP_BRIDGE.md`. Integración desde main sin cambios concurrentes según comparación GitHub. La ejecución 47509883555 completó firma y publicación; el artefacto descargado coincide con el SHA-256 registrado. No se considera validada ni cambia el enlace web de la candidata anterior. Siguiente paso: instalar 0.14.30 sobre el motor existente y miniapp Zepp 0.2.0. No desinstalar motor ni HA-Companion.
