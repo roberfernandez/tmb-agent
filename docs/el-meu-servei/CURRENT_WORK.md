@@ -1,5 +1,9 @@
 # Trabajo en curso
 
+## Zepp Balance — integración en desarrollo (05-12-2026)
+
+Prototipo de comunicación confirmado por Róber, también con móvil bloqueado y sin Wi-Fi. Rama `zepp-bridge-integration`: código inicial del puente de sólo lectura 127.0.0.1:18766, snapshot de la notificación del motor y miniapp `zepp-el-meu-servei/`. No se ha compilado todavía Android ni la miniapp real. Pruebas de regresión añadidas, pendientes de ejecución. Ver `ZEPP_BRIDGE.md`. No publicar ni alterar main hasta integrar correcciones concurrentes de avisos y verificar compilación firmada. La consulta automática periódica mientras la página está abierta queda pendiente; la primera implementación consulta al abrir y con botón Actualitza.
+
 ## Corrección general en desarrollo — aviso del tren en la estación de embarque
 
 Se corrigió `ServiceAlertPolicy` para que los avisos de una toma precedida por un traslado en el mismo tren se calculen en la estación real donde el trabajador debe embarcar, obtenida de la selección del traslado, y no en la estación donde comienza la conducción. Así, el caso Ciutadella → La Pau avisa cuando el tren pasa por Ciutadella y no vuelve a avisar al llegar a La Pau.
