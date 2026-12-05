@@ -1,5 +1,9 @@
 # Changelog de El meu servei · motor
 
+## Balance 0.5.0 — frontal 9000 con volumen
+
+Diseño aprobado por Róber como propuesta visual: carrocería roja con reflejos, parabrisas integrado, doble grupo óptico, franja metálica y TMB. Tres separadores nativos de 3 px gris #999DA3 (no sujetos a cuantización PNG). Se conserva la lógica, protocolo y actualización de 5 s de 0.4.0; no cambia el motor 0.14.31. Previsualización raster comprobada y regresión Node superada; instalación Zeus real pendiente. Fuente editable `zepp-el-meu-servei/front9000.svg`.
+
 ## Balance 0.4.0 — frontal circular 9000
 
 La fotografía de 0.3.0 confirma recepción de los campos ricos, con iconos Unicode no soportados y desfase entre muestras. Diseño candidato: borde rojo, faros, franja clara, número mayor, iconos PNG de refresco y galones (simple/doble), temporización relativa a recepción y consulta cada 5 s sólo mientras está abierta. Motor 0.14.31 sin cambios y protocolo conservado. Prueba Node superada; pendiente compilación Zeus local e instalación real.
