@@ -2,7 +2,7 @@
 
 ## Zepp Balance — integración en desarrollo (05-12-2026)
 
-Prototipo de comunicación confirmado por Róber, también con móvil bloqueado y sin Wi-Fi. Rama `zepp-bridge-integration`: código inicial del puente de sólo lectura 127.0.0.1:18766, snapshot de la notificación del motor y miniapp `zepp-el-meu-servei/`. No se ha compilado todavía Android ni la miniapp real. Pruebas de regresión añadidas, pendientes de ejecución. Ver `ZEPP_BRIDGE.md`. No publicar ni alterar main hasta integrar correcciones concurrentes de avisos y verificar compilación firmada. La consulta automática periódica mientras la página está abierta queda pendiente; la primera implementación consulta al abrir y con botón Actualitza.
+Prototipo de comunicación confirmado por Róber, también con móvil bloqueado y sin Wi-Fi. Rama `zepp-bridge-integration`: código inicial del puente de sólo lectura 127.0.0.1:18766, snapshot de la notificación del motor y miniapp `zepp-el-meu-servei/`. Se ha preparado 0.14.30 (versionCode 47) como candidata nueva, aún no firmada. La prueba Node del refresco cada diez segundos, datos caducados y limpieza de temporizador pasó. La miniapp consulta al abrir, cada diez segundos mientras está visible y con botón Actualitza. Pruebas Java incluidas, pendientes de Actions. Ver `ZEPP_BRIDGE.md`. Integración desde main sin cambios concurrentes según comparación GitHub. La compilación firmada se inicia mediante el manifiesto canónico; no se considera validada ni se cambia el enlace web de la candidata anterior.
 
 ## Corrección general en desarrollo — aviso del tren en la estación de embarque
 
