@@ -104,5 +104,18 @@
       "nodeRegression": "passed",
       "previousDesignFeedback": "0.4.0 looks good; gray dividers invisible; user requested sculpted body and finer details"
     }
+  },
+  "motorAlertFix": {
+    "version": "0.14.32",
+    "versionCode": 49,
+    "branch": "motor-alert-passage-fix-01432",
+    "status": "building",
+    "changes": [
+      "station Nostre tren",
+      "reject earlier projected laps",
+      "one-shot live reminders",
+      "expiry and migration",
+      "projected clock consistent with countdown"
+    ]
   }
 }
