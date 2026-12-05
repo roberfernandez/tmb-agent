@@ -27,13 +27,17 @@ final class ServiceAlertPolicy {
 
         String origin = CorporateServicePlan.stationName(driving.from);
         String destination = CorporateServicePlan.stationName(driving.to);
-        // The train may already be visible elsewhere on the line hours before
-        // the service pickup. That is useful for internal tracking, but it is
-        // not yet an actionable arrival notification. Wait until the live row
-        // is at the actual boarding station (the origin of this CON segment).
-        if (!CorporateDutyTracker.sameStation(liveTrain.station, origin)) return null;
         boolean transferPickup = kind == CorporateServicePlan.Selection.TRANSFER_PICKUP;
-        String route = transferPickup ? origin + " → " + destination
+        // For a same-train transfer, the actionable boarding station is the
+        // station where the worker is waiting, not the station where the
+        // driving piece starts. The live train must therefore be located at
+        // the transfer origin (the selection origin), so the alert fires before
+        // boarding and not again on arrival at the driving station.
+        String boardingStation = transferPickup
+            ? CorporateServicePlan.stationName(Integer.toString(snapshot.selection.origin))
+            : origin;
+        if (!CorporateDutyTracker.sameStation(liveTrain.station, boardingStation)) return null;
+        String route = transferPickup ? boardingStation + " → " + origin
             : origin + (snapshot.selection.via > 0 ? " · Via " + snapshot.selection.via : "");
         String time = OfficialDepartureCountdown.clock(departureAt);
         String details = "Previsió de Miralín corporatiu " + time;
