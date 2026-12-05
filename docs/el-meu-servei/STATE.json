@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-12-05",
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -50,12 +50,16 @@
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
-    "status": "development-not-built",
+    "status": "candidate-build-requested",
     "branch": "zepp-bridge-integration",
     "prototypeCommunication": "confirmed-by-rober-2026-12-05",
     "sourcePath": "zepp-el-meu-servei",
     "port": 18766,
     "haCompanionLongRun": "not-tested",
-    "androidReleaseChanged": false
+    "androidReleaseChanged": false,
+    "androidCandidateVersion": "0.14.30",
+    "androidCandidateCode": 47,
+    "nodeRegression": "passed",
+    "watchRefreshSeconds": 10
   }
 }
