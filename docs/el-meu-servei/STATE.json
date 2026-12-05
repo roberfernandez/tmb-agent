@@ -75,6 +75,14 @@
       "watch": "0.2.0",
       "observed": "403 · Llacuna · Via 2; La Pau ≈12:02; 9 min consistent with 8m43s motor display",
       "scope": "Zepp real-data integration confirmed by Róber; full motor service regression not yet validated"
+    },
+    "designCandidate": {
+      "motor": "0.14.31",
+      "watch": "0.3.0",
+      "status": "building",
+      "branch": "zepp-ull-design-v030",
+      "nodeRegression": "passed",
+      "preservesProtocol": 1
     }
   }
 }
