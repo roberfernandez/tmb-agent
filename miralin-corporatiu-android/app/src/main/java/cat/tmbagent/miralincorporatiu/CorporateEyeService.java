@@ -64,6 +64,7 @@ public final class CorporateEyeService extends Service {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private final CorporateMiralinClient client = new CorporateMiralinClient();
+    private final ZeppStatusBridge zeppBridge = new ZeppStatusBridge(18766);
 
     private WindowManager windows;
     private View overlay;
@@ -233,6 +234,7 @@ public final class CorporateEyeService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        zeppBridge.start();
         windows = (WindowManager) getSystemService(WINDOW_SERVICE);
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(
@@ -413,6 +415,7 @@ public final class CorporateEyeService extends Service {
         if (!gap.isEmpty()) details += "\n" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
             && exceedsMdm ? "2 galons" : "1 galó") + " · Interval " + formatHeadway(gap);
         if (fresh && !boardMdm.isEmpty()) details += " · MDM " + formatHeadway(boardMdm);
+        zeppBridge.publish(title, summary, now);
         String key = title + "\n" + details;
         if (key.equals(notificationKey)) return;
         boolean first = notificationKey.isEmpty();
@@ -924,6 +927,7 @@ public final class CorporateEyeService extends Service {
 
     @Override public void onDestroy() {
         stopped = true;
+        zeppBridge.close();
         isActive = false;
         activeMode = "off";
         activeDutyJson = "";
