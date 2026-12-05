@@ -10,10 +10,27 @@ final class ZeppStatusBridge implements AutoCloseable {
     private volatile ServerSocket server;
     private volatile boolean closed;
     private volatile String snapshot = "{\"protocol\":1,\"active\":false}";
+    private volatile String display = "null";
     ZeppStatusBridge(int port) { this.port = port; }
     void publish(String title, String summary, long timestamp) {
         snapshot = "{\"protocol\":1,\"active\":true,\"title\":" + quote(title)
             + ",\"summary\":" + quote(summary) + ",\"timestamp\":" + timestamp + "}";
+    }
+    void publishDisplay(String json) { display = json; }
+    static String attachDisplay(String legacy, String display) {
+        return legacy.substring(0, legacy.length() - 1) + ",\"display\":" + display + "}";
+    }
+    static String displayJson(String train, String station, String track, String age,
+            String activity, boolean stationWaiting, String stationCode, String headway,
+            boolean doubleChevron, String countdown, int projectedLaps, String clock,
+            long sampledAt) {
+        return "{\"train\":" + quote(train) + ",\"station\":" + quote(station)
+            + ",\"track\":" + quote(track) + ",\"age\":" + quote(age)
+            + ",\"activity\":" + quote(activity) + ",\"stationWaiting\":" + stationWaiting
+            + ",\"stationCode\":" + quote(stationCode) + ",\"headway\":" + quote(headway)
+            + ",\"doubleChevron\":" + doubleChevron + ",\"countdown\":" + quote(countdown)
+            + ",\"projectedLaps\":" + projectedLaps + ",\"clock\":" + quote(clock)
+            + ",\"sampledAt\":" + sampledAt + "}";
     }
     static String quote(String value) {
         StringBuilder out = new StringBuilder("\"");
@@ -54,7 +71,7 @@ final class ZeppStatusBridge implements AutoCloseable {
                         consecutiveNewlines = c == '\n' ? consecutiveNewlines + 1 : 0;
                     }
                     boolean ok = line.toString("US-ASCII").matches("GET /status HTTP/1\\.[01]");
-                    byte[] body = (ok ? snapshot : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
+                    byte[] body = (ok ? attachDisplay(snapshot, display) : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
                     OutputStream output = socket.getOutputStream();
                     output.write(("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found")
                         + "\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: "
@@ -68,6 +85,7 @@ final class ZeppStatusBridge implements AutoCloseable {
     }
     @Override public void close() {
         closed = true;
+        display = "null";
         snapshot = "{\"protocol\":1,\"active\":false}";
         ServerSocket listener = server;
         if (listener != null) try { listener.close(); } catch (IOException ignored) {}
