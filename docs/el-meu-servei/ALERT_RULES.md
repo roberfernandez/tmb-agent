@@ -15,13 +15,13 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 ## Tipo de aviso y fuente
 - A07. Toma directa: tren asignado, estación de embarque y vía correspondiente. Confirmado por Róber (06-12-2026): la referencia del aviso es la previsión actualizada del paso objetivo de Miralín, tanto si se adelanta como si se retrasa respecto al servicio; respetar A01, A02 y A03. El horario impreso identifica la actividad, no fija la hora de aviso. A07 revisada y confirmada.
 - A08. Confirmado por Róber (06-12-2026): si el traslado a otra estación tiene como finalidad exclusiva tomar el tren asignado y se puede viajar en ese mismo tren, avisar del paso objetivo por la estación y vía donde se espera, con previsión corporativa y margen A02, tanto en adelantos como en retrasos. No avisar otra vez al llegar al punto de relevo por el mismo embarque. Aplicable a todos los servicios, estaciones y trenes de este tipo, antes y después de medianoche. A08 revisada y confirmada.
-- A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas.
+- A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas. Confirmado por Róber (06-12-2026): La Pau y Trinitat Nova tienen una única vía operativa a efectos del servicio; nunca clasificar un traslado con destino a estas terminales como enlace por vía contraria por comparar las vías del horario. La casuística de enlace por vía contraria corresponde a estaciones intermedias. Pendiente confirmar frecuencia de avisos de enlace.
 - A10. Traslado independiente (caso 2 confirmado, destino pieza EST): usar exclusivamente la hora de inicio del servicio; no confundirlo con un traslado vinculado a un tren.
 - A11. Los avisos con tren usan exclusivamente Miralín corporativo, nunca horario teórico presentado como llegada real.
 - A12. Exigir datos corporativos frescos (máximo 60 segundos en la política actual).
 - A13. Usar la hora de la tabla de la estación y vía objetivo; la columna Estació/Via de la fila indica ubicación actual, no destino de la previsión.
 - A14. No exigir presencia física del tren en el andén para avisar anticipadamente.
-- A15. Respetar número de tren y alias M/P; en La Pau y Trinitat Nova conservar tratamiento de terminales.
+- A15. Respetar número de tren y alias M/P; en La Pau y Trinitat Nova conservar tratamiento de terminales. En ambas terminales ignorar la distinción vía 1/2 para la toma y clasificación del traslado, según confirmación expresa de Róber.
 - A16. No avisar de vueltas anteriores; solo del paso que corresponde a la actividad pendiente. Los 77 minutos por vuelta son una estimación, no una hora real.
 - A17. Recalcular la previsión ante retrasos y adelantos; cuenta atrás, hora inferior y aviso deben referirse al mismo paso.
 
@@ -55,7 +55,8 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Toma teórica 23:30, previsión 23:42 | Aviso 23:37 con margen 5 min |
 | Toma teórica 23:30, previsión 23:20 | Aviso 23:15 si cumple A01/A02/A03 y es el paso objetivo |
 | Traslado en el tren asignado | Aviso en origen; no repetir en relevo |
-| Traslado de enlace por vía contraria | Opciones válidas y márgenes |
+| Traslado de enlace por vía contraria en estación intermedia | Opciones válidas y márgenes |
+| Traslado con destino La Pau o Trinitat Nova | No clasificar como enlace por vía contraria por la numeración de vía |
 | Traslado con obligación horaria independiente | Aviso por horario |
 | Tren pasa una o dos vueltas antes | Ningún aviso |
 | Paso objetivo a 01:08, margen 5 min | Aviso a 01:03 si previsión se mantiene y datos válidos |
