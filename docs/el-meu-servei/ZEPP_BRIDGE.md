@@ -1,5 +1,9 @@
 # El meu servei — Zepp Bridge
 
+## Balance 0.6.0 — etiqueta
+
+ZIP preparado a partir de 0.5.0 y fuentes GitHub: El meu tren, app versionCode 6. Regresión Node superada; pendiente Zeus en Taronja. SHA-256 a85a771169057d2f32956c7b5f22f0e2bffa9a3ff063df50e482e4a2e19c2e90. Protocolo 1 sin cambios.
+
 ## Balance 0.5.0 — frontal 9000 con volumen
 
 Diseño aprobado por Róber como propuesta visual: carrocería roja con reflejos, parabrisas integrado, doble grupo óptico, franja metálica y TMB. Tres separadores nativos de 3 px gris #999DA3 (no sujetos a cuantización PNG). Se conserva la lógica, protocolo y actualización de 5 s de 0.4.0; no cambia el motor 0.14.31. Previsualización raster comprobada y regresión Node superada; instalación Zeus real pendiente. Fuente editable `zepp-el-meu-servei/front9000.svg`.
