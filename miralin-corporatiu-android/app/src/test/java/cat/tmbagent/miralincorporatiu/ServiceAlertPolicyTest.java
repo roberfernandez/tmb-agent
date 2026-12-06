@@ -71,7 +71,8 @@ public final class ServiceAlertPolicyTest {
     }
 
     @Test public void scheduledTransferAlertExpiresAtTheEndOfItsPiece() {
-        CorporateServicePlan plan = new CorporateServicePlan("2026-11-25", SCHEDULE);
+        CorporateServicePlan plan = new CorporateServicePlan("2026-11-25",
+            "1126,1146,EST,413,413,,,;1146,1156,TRA,413,417,,,;1156,1166,EST,417,417,,,;1166,1320,CON,417,413,413,1,2");
         CorporateDutyTracker tracker = new CorporateDutyTracker(plan);
         assertTrue(ServiceAlertPolicy.isRelevant("transfer-1", at(25, 19, 10),
             true, plan, tracker.at(at(25, 19, 10))));
