@@ -7,7 +7,6 @@ package cat.tmbagent.miralincorporatiu;
  */
 final class CorporateProjection {
     static final long LAP_MS = 77L * 60_000L;
-    static final int MAX_LAPS = 2;
     private CorporateProjection() {}
 
     static final class Result {
@@ -20,7 +19,7 @@ final class CorporateProjection {
     }
 
     /**
-     * Pick the next 0/1/2-lap passage closest to the actual upcoming duty time.
+     * Pick the next whole-lap passage closest to the actual upcoming duty time.
      * Ignore already-passed passages. Keeps reacting to delays in official SORTIDA,
      * instead of anchoring future laps to a fixed timetable.
      */
@@ -29,7 +28,10 @@ final class CorporateProjection {
         if (takeoverMs <= 0) return new Result(officialDepartureMs, 0);
         long bestTime = -1, bestDistance = Long.MAX_VALUE;
         int bestLaps = 0;
-        for (int laps = 0; laps <= MAX_LAPS; laps++) {
+        long nearest = Math.max(0, Math.round((takeoverMs - officialDepartureMs) / (double)LAP_MS));
+        long firstFuture = Math.max(0, (nowMs - 60_000L - officialDepartureMs + LAP_MS - 1) / LAP_MS);
+        int center = (int)Math.min(Integer.MAX_VALUE - 1, Math.max(nearest, firstFuture));
+        for (int laps = Math.max(0, center - 1); laps <= center + 1; laps++) {
             long candidate = officialDepartureMs + laps * LAP_MS;
             if (candidate < nowMs - 60_000L) continue;
             long distance = Math.abs(candidate - takeoverMs);
