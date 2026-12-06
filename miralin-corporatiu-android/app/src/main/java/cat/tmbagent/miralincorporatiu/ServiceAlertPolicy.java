@@ -9,14 +9,33 @@ final class ServiceAlertPolicy {
 
     private ServiceAlertPolicy() {}
 
+    // A02: only the ten-second polling tolerance, never a late catch-up.
+    static boolean inAlertWindow(long eventAt, long now, int marginMinutes) {
+        long remaining = eventAt - now;
+        long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
+        return remaining <= margin && remaining >= margin - 10_000L;
+    }
+
+    static boolean shouldRearm(long eventAt, long now, int marginMinutes) {
+        return eventAt - now > Math.max(1, Math.min(120, marginMinutes)) * 60_000L + 10_000L;
+    }
+
     static CorporateServicePlan.Notice liveTrainNotice(CorporateServicePlan plan,
             CorporateDutyTracker.Snapshot snapshot, CorporateTrainSelection.Train liveTrain,
             long receivedAt, long departureAt, long now, int marginMinutes) {
+        return liveTrainNotice(plan, snapshot, liveTrain, receivedAt, departureAt, now, marginMinutes, true);
+    }
+
+    static CorporateServicePlan.Notice liveTrainNotice(CorporateServicePlan plan,
+            CorporateDutyTracker.Snapshot snapshot, CorporateTrainSelection.Train liveTrain,
+            long receivedAt, long departureAt, long now, int marginMinutes, boolean requireWindow) {
         if (plan == null || snapshot == null || liveTrain == null || !snapshot.waiting
-            || snapshot.driving || snapshot.selection == null) return null;
+            || snapshot.driving || snapshot.selection == null || snapshot.preview
+            || "transfer-aboard".equals(snapshot.source)) return null;
         int kind = snapshot.selection.kind;
         if (kind != CorporateServicePlan.Selection.PICKUP
             && kind != CorporateServicePlan.Selection.TRANSFER_PICKUP) return null;
+        if (departureAt < plan.minuteMillis(plan.viewerSegments().get(0).start)) return null;
         if (receivedAt <= 0 || now - receivedAt > FRESH_MS || departureAt <= 0) return null;
         // The same train passes the boarding platform repeatedly. Only alert
         // for the live passage corresponding to the upcoming duty, not a prior lap.
@@ -24,7 +43,8 @@ final class ServiceAlertPolicy {
             departureAt, now, snapshot.selection.takeoverAt);
         if (plannedPassage.timeMs != departureAt || plannedPassage.laps != 0) return null;
         long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
-        if (now < departureAt - margin || now >= departureAt + PASS_GRACE_MS) return null;
+        if (requireWindow && !inAlertWindow(departureAt, now, marginMinutes)) return null;
+        if (liveNoticeExpired(departureAt, now)) return null;
         int row = snapshot.pickupRow;
         if (row < 0 || row >= plan.viewerSegments().size()) return null;
         CorporateServicePlan.Segment driving = plan.viewerSegments().get(row);
@@ -73,18 +93,20 @@ final class ServiceAlertPolicy {
 
     static boolean isRelevant(String key, long now, boolean alertsEnabled,
             CorporateServicePlan plan, CorporateDutyTracker.Snapshot snapshot) {
-        if (!alertsEnabled || plan == null || key == null) return false;
+        if (!alertsEnabled || plan == null || key == null || snapshot == null || snapshot.driving) return false;
         if (key.startsWith("transfer-")) {
             int row = suffix(key, "transfer-");
             if (row < 0 || row >= plan.viewerSegments().size()) return false;
             CorporateServicePlan.Segment segment = plan.viewerSegments().get(row);
             return "TRA".equals(segment.type) && now < plan.minuteMillis(segment.end)
-                && snapshot != null && snapshot.photoRow <= row;
+                && snapshot != null && snapshot.selection != null && snapshot.selection.kind == CorporateServicePlan.Selection.TRANSFER
+                && snapshot.selection.row == row;
         }
         if (key.startsWith("live-train-")) {
             int row = suffix(key, "live-train-");
             return snapshot != null && snapshot.waiting && !snapshot.driving
-                && snapshot.pickupRow == row;
+                && snapshot.pickupRow == row
+                && !"transfer-aboard".equals(snapshot.source);
         }
         if (key.startsWith("live-connection-")) {
             int row = suffix(key, "live-connection-");
