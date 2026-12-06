@@ -1,5 +1,9 @@
 # Changelog de El meu servei · motor
 
+## 0.14.35 — integración del reglamento de avisos
+
+Cambios de rama retomados: ventana estricta, filtro durante CON, relevancia por fila, terminales, aliases M/P, actualización y rearme según previsión válida, supresión de aviso secundario en traslado propio, proyección sin límite fijo, registro local y control de permisos. Balance 0.6.0 cambia etiqueta a El meu tren sin cambio de protocolo. Pendiente CI y validación real; la identidad de vuelta ante retrasos extremos sigue siendo una estimación (P02).
+
 ## 0.14.34 — aviso anticipado de paso
 
 Se elimina el filtro de posición física en estación: la previsión corresponde a la vía consultada, no a la ubicación actual del tren. Se conservan frescura, tren correcto, vuelta objetivo y deduplicación. Regresión nocturna superada. APK firmado y publicado, SHA-256 19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d, Actions 47587264376. Pendiente validación real.
