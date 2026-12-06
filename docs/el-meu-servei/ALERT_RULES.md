@@ -51,7 +51,7 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 - P02: proyección actual limitada a 0–2 vueltas de 77 minutos y elección de la más cercana a la toma teórica. Puede equivocarse con retrasos grandes, esperas largas y parciales. Renumeraciones excluidas expresamente del alcance (A15). Definir identificación del paso objetivo sin depender únicamente de proximidad horaria.
 - P03: clasificación actual de traslado vinculado exige continuidad exacta de horas y estación y compara sentido. Revisar casos con actividad intermedia, tiempo de estancia o terminal; no inferir automáticamente si hay obligación independiente.
 - P04: el aviso de enlace tiene generación separada; verificar que respeta bloqueo durante conducción y relevancia de fila, y qué hacer si una opción desaparece.
-- P05: la fecha de caducidad se fija al emitir; decidir actualización silenciosa o cancelación/rearme si la previsión cambia. Revisar la tolerancia de aviso tardío y recuperación de conexión.
+- P05: Confirmado por Róber (06-12-2026): actualizar siempre la notificación existente según la última previsión válida de Miralín corporativo para el mismo paso, silenciosamente y sin repetir vibración por el mero cambio de hora. Ejemplo: aviso a 01:03 para 01:08; a 01:05 previsión 01:10, quedan igualmente 5 min; actualizar a 01:10 sin nuevo aviso. Mantener P01 para rearme real, A02 para recuperación de conexión y A21 para caducidad. Pendiente comprobar implementación y ajustar caducidad a la previsión actualizada.
 - P06: implementar y verificar diagnóstico ya aprobado de motivos de emisión y supresión sin datos personales/credenciales; comprobar permisos y recepción real en móvil/reloj. Una publicación Android no garantiza recepción en el reloj.
 - P07: la regla de traslado independiente examina filas por horario; probar que no emite para piezas pasadas o saltadas manualmente.
 - P08: Confirmado por Róber (06-12-2026): si el tren asignado desaparece de las previsiones corporativas (p. ej. servicio parcial), conservar la actividad pendiente y su identidad, sin inventar hora ni emitir avisos de ese tren, hasta que reaparezca con previsión válida o se seleccione manualmente otra actividad. Al recuperar datos aplicar A02 y P01; no inferir embarque ni cambiar de tren automáticamente. Pendiente implementar/verificar y concretar presentación de incertidumbre.
@@ -83,6 +83,7 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 | Tren asignado desaparece por parcial | Mantener espera, sin avisos ni ETA inventada; recuperar seguimiento válido o cambio manual |
 | Miralín no disponible | No sustituir previsiones por horario impreso; mantener A10 para traslados independientes |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
+| Aviso 01:08; nueva previsión 01:10 con tiempo restante constante | Actualizar aviso existente sin vibración |
 | STOP: tiempo restante constante en 5 min pese al avance de la hora prevista | No repetir aviso |
 | Tiempo restante aumenta realmente y vuelve al margen A02 | Permitir nuevo aviso del mismo paso pendiente; evitar oscilaciones |
 | Actualizaciones repetidas / confirmación de toma | Un aviso, sin vibración secundaria |
