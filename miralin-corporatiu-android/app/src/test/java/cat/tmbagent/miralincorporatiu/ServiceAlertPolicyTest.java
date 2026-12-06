@@ -26,7 +26,7 @@ public final class ServiceAlertPolicyTest {
             "413", "19:28", "05:10", "La Pau", "Via 1");
 
         CorporateServicePlan.Notice notice = ServiceAlertPolicy.liveTrainNotice(
-            plan, waiting, live, now, at(25, 19, 28), now, 10);
+            plan, waiting, live, now, at(25, 19, 28), now, 8);
         assertNotNull(notice);
         assertEquals("live-train-2", notice.key);
         assertEquals("19:28", notice.time);
@@ -46,13 +46,13 @@ public final class ServiceAlertPolicyTest {
             "413", "19:28", "05:10", "Jaume I", "Via 1");
 
         assertNotNull(ServiceAlertPolicy.liveTrainNotice(
-            plan, waiting, live, now, at(25, 19, 28), now, 10));
+            plan, waiting, live, now, at(25, 19, 28), now, 8));
         assertNull(ServiceAlertPolicy.liveTrainNotice(
             plan, waiting, live, now, -1, now, 10));
         assertNull(ServiceAlertPolicy.liveTrainNotice(
             plan, waiting, live, now, at(25, 19, 28), now, 5));
         assertNull(ServiceAlertPolicy.liveTrainNotice(
-            plan, waiting, live, now - 61_000, at(25, 19, 28), now, 10));
+            plan, waiting, live, now - 61_000, at(25, 19, 28), now, 8));
     }
 
     @Test public void trainAlertExpiresAsSoonAsBoardingIsConfirmed() {
@@ -79,6 +79,18 @@ public final class ServiceAlertPolicyTest {
             true, plan, tracker.at(at(25, 19, 16))));
         assertFalse(ServiceAlertPolicy.isRelevant("transfer-1", at(25, 19, 10),
             false, plan, tracker.at(at(25, 19, 10))));
+    }
+
+    @Test public void strictWindowAppliesToEveryConfiguredMargin() {
+        long event = at(25, 19, 28);
+        for (int margin : new int[]{1, 5, 10, 120}) {
+            long threshold = event - margin * 60_000L;
+            assertFalse(ServiceAlertPolicy.inAlertWindow(event, threshold - 1, margin));
+            assertTrue(ServiceAlertPolicy.inAlertWindow(event, threshold, margin));
+            assertTrue(ServiceAlertPolicy.inAlertWindow(event, threshold + 10_000, margin));
+            assertFalse(ServiceAlertPolicy.inAlertWindow(event, threshold + 10_001, margin));
+            assertFalse(ServiceAlertPolicy.inAlertWindow(event, event, margin));
+        }
     }
 
     @Test public void notificationTagCannotLeakIntoANewServicePlan() {
