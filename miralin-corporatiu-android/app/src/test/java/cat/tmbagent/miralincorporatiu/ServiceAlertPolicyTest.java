@@ -37,7 +37,7 @@ public final class ServiceAlertPolicyTest {
             plan, waiting, live, now, at(25, 19, 40), now, 10));
     }
 
-    @Test public void trainSeenBeforeBoardingStationDoesNotNotifyEarly() {
+    @Test public void forecastAlertsWhileTrainIsStillApproaching() {
         CorporateServicePlan plan = new CorporateServicePlan("2026-11-25", SCHEDULE);
         CorporateDutyTracker tracker = new CorporateDutyTracker(plan);
         long now = at(25, 19, 20);
@@ -45,8 +45,14 @@ public final class ServiceAlertPolicyTest {
         CorporateTrainSelection.Train live = new CorporateTrainSelection.Train(
             "413", "19:28", "05:10", "Jaume I", "Via 1");
 
-        assertNull(ServiceAlertPolicy.liveTrainNotice(
+        assertNotNull(ServiceAlertPolicy.liveTrainNotice(
             plan, waiting, live, now, at(25, 19, 28), now, 10));
+        assertNull(ServiceAlertPolicy.liveTrainNotice(
+            plan, waiting, live, now, -1, now, 10));
+        assertNull(ServiceAlertPolicy.liveTrainNotice(
+            plan, waiting, live, now, at(25, 19, 28), now, 5));
+        assertNull(ServiceAlertPolicy.liveTrainNotice(
+            plan, waiting, live, now - 61_000, at(25, 19, 28), now, 10));
     }
 
     @Test public void trainAlertExpiresAsSoonAsBoardingIsConfirmed() {
@@ -93,7 +99,7 @@ public final class ServiceAlertPolicyTest {
             first, early, at(25, 20, 53), early, 5));
         long later = at(26, 0, 12);
         CorporateTrainSelection.Train boarding = new CorporateTrainSelection.Train(
-            "407", "00:17", "05:10", "Jaume I", "Via 2");
+            "407", "00:17", "05:10", "Bogatell", "Via 1");
         CorporateServicePlan.Notice notice = ServiceAlertPolicy.liveTrainNotice(
             plan, tracker.at(later), boarding, later, at(26, 0, 17), later, 5);
         assertNotNull(notice);
