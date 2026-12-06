@@ -6,7 +6,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 
 ## Activación y prioridad
 - A01. Avisos habilitados expresamente, servicio válido cargado y seguimiento automático activo; no en modo de simple previsualización. Confirmado por Róber (06-12-2026): nunca se puede iniciar una actividad laboral antes de la hora oficial de inicio de jornada, aunque se abra el motor antes. No elegir un paso que implique comenzar a trabajar antes de esa hora. Confirmado por Róber: la activación expresa de avisos indica que desea recibirlos; no imponer un bloqueo adicional por hora de inicio a la emisión de un recordatorio válido. El recordatorio jamás autoriza iniciar trabajo antes del horario. Si los avisos están desactivados no emitir. A01 revisada y confirmada por el usuario.
-- A02. Margen configurable, cinco minutos por defecto (código actual: 1–120 minutos). Confirmado por Róber (06-12-2026): respetar la antelación elegida; si un cambio brusco de previsión deja solo un minuto y el margen es cinco, no emitir aviso tardío. Una excepción solo sería admisible si el usuario la configura expresamente; no se solicita implementar esa opción ahora. Pendiente concretar tolerancia técnica de segundos del sondeo.
+- A02. Margen configurable, cinco minutos por defecto (código actual: 1–120 minutos). Confirmado por Róber (06-12-2026): respetar la antelación elegida; si un cambio brusco de previsión deja solo un minuto y el margen es cinco, no emitir aviso tardío. Una excepción solo sería admisible si el usuario la configura expresamente; no se solicita implementar esa opción ahora. Confirmado por Róber: tolerancia técnica máxima de 10 segundos por el sondeo; con margen de 5 minutos se admite emitir entre 5:00 y 4:50 restantes, inclusive, nunca más tarde. A02 revisada y confirmada.
 - A03. Identificar la actividad real pendiente y su fila; no anticipar piezas posteriores mientras se conduce.
 - A04. El reloj teórico no confirma la toma de un tren retrasado: requiere evidencia corporativa o selección manual.
 - A05. La selección manual de fila debe conservar las mismas reglas que la automática.
@@ -57,6 +57,8 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Tren pasa una o dos vueltas antes | Ningún aviso |
 | Paso objetivo a 01:08, margen 5 min | Aviso a 01:03 si previsión se mantiene y datos válidos |
 | Salto de previsión de más de 5 min a solo 1 min | No emitir aviso tardío con margen 5 min |
+| Margen 5 min, quedan 4:50 por sondeo | Emitir si cumple las demás reglas |
+| Margen 5 min, quedan 4:49 | No emitir aviso tardío |
 | Jornada empieza antes de medianoche | Mantener identidad, filas y orden tras 00:00 |
 | Conducción aún activa o selección manual | No anunciar pieza posterior prematuramente |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
