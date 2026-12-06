@@ -178,7 +178,7 @@ final class TrainEyeView extends View {
         }
         if (hasTrain && stationWaiting) {
             text.setColor(WHITE);
-            drawMetric(canvas, "Nostre tren", 87f, 32f, 8.5f, 46f);
+            drawMetric(canvas, "El meu tren", 87f, 32f, 8.5f, 46f);
             drawMetric(canvas, train, 87f, 45f, 18f, 46f);
         } else if (hasTrain) {
             ink.setColor(WHITE);
