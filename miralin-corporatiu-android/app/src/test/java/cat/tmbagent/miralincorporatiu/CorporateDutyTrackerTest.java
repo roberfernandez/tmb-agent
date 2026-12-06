@@ -337,19 +337,17 @@ public final class CorporateDutyTrackerTest {
         assertEquals(CorporateServicePlan.Selection.PICKUP, track.at(at(17,19,6)).selection.kind);
     }
 
-    @Test public void selectingReverseTransferReleasesDelayedTrainAndShowsViaTwo() {
+    @Test public void terminalTransferIgnoresPrintedDrivingVia() {
         String schedule = "1126,1146,CON,413,422,420,1,1;"
             + "1146,1166,TRA,422,413,,,;1166,1190,CON,413,434,405,1,RET";
-        CorporateDutyTracker track = new CorporateDutyTracker(new CorporateServicePlan("2026-11-17", schedule));
-        assertTrue(track.selectRow(at(17,18,55), 0));
-        assertEquals("420", track.at(at(17,19,8)).train);
+        CorporateServicePlan plan = new CorporateServicePlan("2026-11-17", schedule);
+        assertTrue(plan.sameTrainTransfer(1));
+        assertFalse(plan.oppositeTransfer(1));
+        CorporateDutyTracker track = new CorporateDutyTracker(plan);
+        assertTrue(track.selectRow(at(17,19,5), 0));
         assertTrue(track.selectRow(at(17,19,8), 1));
-        CorporateServicePlan.Selection transfer = track.at(at(17,19,8)).selection;
-        assertFalse(transfer.watchesTrain());
-        assertEquals("", transfer.train);
-        assertEquals(2, transfer.via);
-        assertEquals(at(17,19,6), transfer.takeoverAt);
-        assertEquals("405", track.at(at(17,19,26)).train);
+        assertEquals("405", track.at(at(17,19,8)).selection.train);
+        assertEquals(0, track.at(at(17,19,8)).selection.via);
     }
 
     @Test public void scheduledPickupDoesNotReplaceAnOngoingTransfer() {
