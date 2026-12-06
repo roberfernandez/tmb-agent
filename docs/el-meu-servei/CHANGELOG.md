@@ -1,5 +1,9 @@
 # Changelog de El meu servei · motor
 
+## 0.14.34 — aviso anticipado de paso
+
+Se elimina el filtro de posición física en estación: la previsión corresponde a la vía consultada, no a la ubicación actual del tren. Se conservan frescura, tren correcto, vuelta objetivo y deduplicación. Regresión nocturna superada. APK firmado y publicado, SHA-256 19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d, Actions 47587264376. Pendiente validación real.
+
 ## 0.14.33 — traslado vinculado al tren
 
 La selección manual de EST/TRA utiliza el mismo seguimiento del tren asignado que la resolución automática. Se conserva el punto de embarque de origen y se representa el paso proyectado de Miralín en vez de la hora fija cuando el traslado está vinculado al tren. Regresión nocturna y pruebas Android superadas. Firma original, APK SHA-256 53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435, Actions 47581682014. Pendiente validación real; Zepp no cambia.
