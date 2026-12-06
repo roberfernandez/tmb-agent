@@ -5,7 +5,7 @@ Estado: pendiente de aprobación de Róber. No modifica la APK.
 Este documento organiza 24 reglas de referencia; las propuestas pendientes no son reglas aprobadas.
 
 ## Activación y prioridad
-- A01. Avisos habilitados expresamente, servicio válido cargado y seguimiento automático activo; no en modo de simple previsualización. Confirmado por Róber (06-12-2026): nunca se puede iniciar una actividad laboral antes de la hora oficial de inicio de jornada, aunque se abra el motor antes. No elegir un paso que implique comenzar a trabajar antes de esa hora. Pendiente concretar si se permite un aviso meramente anticipatorio de la primera actividad sin adelantar su ejecución.
+- A01. Avisos habilitados expresamente, servicio válido cargado y seguimiento automático activo; no en modo de simple previsualización. Confirmado por Róber (06-12-2026): nunca se puede iniciar una actividad laboral antes de la hora oficial de inicio de jornada, aunque se abra el motor antes. No elegir un paso que implique comenzar a trabajar antes de esa hora. Confirmado por Róber: la activación expresa de avisos indica que desea recibirlos; no imponer un bloqueo adicional por hora de inicio a la emisión de un recordatorio válido. El recordatorio jamás autoriza iniciar trabajo antes del horario. Si los avisos están desactivados no emitir. A01 revisada y confirmada por el usuario.
 - A02. Margen configurable, cinco minutos por defecto (código actual: 1–120 minutos).
 - A03. Identificar la actividad real pendiente y su fila; no anticipar piezas posteriores mientras se conduce.
 - A04. El reloj teórico no confirma la toma de un tren retrasado: requiere evidencia corporativa o selección manual.
@@ -48,6 +48,8 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Caso | Resultado esperado |
 |---|---|
 | Paso anterior al inicio oficial de jornada | No seleccionar como actividad laboral |
+| Avisos activados expresamente antes del inicio | Permitir recordatorio válido de actividad posterior o a la hora de inicio; nunca anticipar trabajo |
+| Avisos desactivados | No emitir |
 | Toma directa, tren aún lejos | Aviso a 5 min del paso objetivo |
 | Traslado en el tren asignado | Aviso en origen; no repetir en relevo |
 | Traslado de enlace por vía contraria | Opciones válidas y márgenes |
