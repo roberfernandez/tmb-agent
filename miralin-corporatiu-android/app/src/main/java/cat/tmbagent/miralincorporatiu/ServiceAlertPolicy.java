@@ -9,6 +9,13 @@ final class ServiceAlertPolicy {
 
     private ServiceAlertPolicy() {}
 
+    // A02: only the ten-second polling tolerance, never a late catch-up.
+    static boolean inAlertWindow(long eventAt, long now, int marginMinutes) {
+        long remaining = eventAt - now;
+        long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
+        return remaining <= margin && remaining >= margin - 10_000L;
+    }
+
     static CorporateServicePlan.Notice liveTrainNotice(CorporateServicePlan plan,
             CorporateDutyTracker.Snapshot snapshot, CorporateTrainSelection.Train liveTrain,
             long receivedAt, long departureAt, long now, int marginMinutes) {
@@ -24,7 +31,7 @@ final class ServiceAlertPolicy {
             departureAt, now, snapshot.selection.takeoverAt);
         if (plannedPassage.timeMs != departureAt || plannedPassage.laps != 0) return null;
         long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
-        if (now < departureAt - margin || now >= departureAt + PASS_GRACE_MS) return null;
+        if (!inAlertWindow(departureAt, now, marginMinutes)) return null;
         int row = snapshot.pickupRow;
         if (row < 0 || row >= plan.viewerSegments().size()) return null;
         CorporateServicePlan.Segment driving = plan.viewerSegments().get(row);
@@ -73,7 +80,7 @@ final class ServiceAlertPolicy {
 
     static boolean isRelevant(String key, long now, boolean alertsEnabled,
             CorporateServicePlan plan, CorporateDutyTracker.Snapshot snapshot) {
-        if (!alertsEnabled || plan == null || key == null) return false;
+        if (!alertsEnabled || plan == null || key == null || snapshot == null || snapshot.driving) return false;
         if (key.startsWith("transfer-")) {
             int row = suffix(key, "transfer-");
             if (row < 0 || row >= plan.viewerSegments().size()) return false;
