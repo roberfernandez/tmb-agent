@@ -47,7 +47,7 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 - Punto oral 24 (A24): cualquier contradicción de las reglas confirmadas se considera incidencia pendiente hasta corregirse. Confirmado.
 
 ## Lagunas por decidir y verificar (no aprobadas)
-- P01: deduplicación persistente por fila puede silenciar el aviso correcto tras uno erróneo o un cambio sustancial de previsión. Diseñar rearme controlado sin vibraciones repetitivas; acordar umbral y comportamiento.
+- P01: Confirmado por Róber (06-12-2026): si tras emitir el aviso el tiempo restante estimado permanece en el margen (p. ej. STOP con 5 minutos constantes), no repetirlo aunque cambie la hora prevista. Si el tiempo restante realmente aumenta por encima del margen y luego vuelve a entrar en la ventana A02 para el mismo paso pendiente, permitir un nuevo aviso. Pendiente concretar filtro de oscilaciones y verificar implementación; no inferir aumento únicamente por desplazamiento de la hora prevista.
 - P02: proyección actual limitada a 0–2 vueltas de 77 minutos y elección de la más cercana a la toma teórica. Puede equivocarse con retrasos grandes, esperas largas, parciales y renumeraciones. Definir identificación del paso objetivo sin depender únicamente de proximidad horaria.
 - P03: clasificación actual de traslado vinculado exige continuidad exacta de horas y estación y compara sentido. Revisar casos con actividad intermedia, tiempo de estancia o terminal; no inferir automáticamente si hay obligación independiente.
 - P04: el aviso de enlace tiene generación separada; verificar que respeta bloqueo durante conducción y relevancia de fila, y qué hacer si una opción desaparece.
@@ -82,6 +82,8 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 | Selección manual | No anunciar pieza posterior prematuramente |
 | Miralín no disponible | No sustituir previsiones por horario impreso; mantener A10 para traslados independientes |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
+| STOP: tiempo restante constante en 5 min pese al avance de la hora prevista | No repetir aviso |
+| Tiempo restante aumenta realmente y vuelve al margen A02 | Permitir nuevo aviso del mismo paso pendiente; evitar oscilaciones |
 | Actualizaciones repetidas / confirmación de toma | Un aviso, sin vibración secundaria |
 | Cambio de servicio, fin, desactivación | Limpiar avisos sin borrar notificación permanente indebidamente |
 | Retraso tras primer aviso, gran retraso, pérdida de red | Casos pendientes P01/P02/P05/P08; no declarar resueltos |
