@@ -14,7 +14,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 
 ## Tipo de aviso y fuente
 - A07. Toma directa: tren asignado, estación de embarque y vía correspondiente. Confirmado por Róber (06-12-2026): la referencia del aviso es la previsión actualizada del paso objetivo de Miralín, tanto si se adelanta como si se retrasa respecto al servicio; respetar A01, A02 y A03. El horario impreso identifica la actividad, no fija la hora de aviso. A07 revisada y confirmada.
-- A08. Traslado en el mismo tren: avisar del paso por la estación donde se espera, no de la llegada al punto de relevo; no generar un aviso adicional allí por el mismo embarque.
+- A08. Confirmado por Róber (06-12-2026): si el traslado a otra estación tiene como finalidad exclusiva tomar el tren asignado y se puede viajar en ese mismo tren, avisar del paso objetivo por la estación y vía donde se espera, con previsión corporativa y margen A02, tanto en adelantos como en retrasos. No avisar otra vez al llegar al punto de relevo por el mismo embarque. Aplicable a todos los servicios, estaciones y trenes de este tipo, antes y después de medianoche. A08 revisada y confirmada.
 - A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas.
 - A10. Traslado independiente (caso 2 confirmado, destino pieza EST): usar exclusivamente la hora de inicio del servicio; no confundirlo con un traslado vinculado a un tren.
 - A11. Los avisos con tren usan exclusivamente Miralín corporativo, nunca horario teórico presentado como llegada real.
