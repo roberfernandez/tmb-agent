@@ -21,7 +21,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A12. Confirmado por Róber (06-12-2026): consultar Miralín cada 10 segundos y no emitir avisos de tren con datos de más de 60 segundos de antigüedad. A12 revisada y confirmada.
 - A13. Confirmado por Róber (06-12-2026): consultar la tabla de Miralín de la estación y vía de embarque real; la columna Hora indica el paso previsto por esa estación/vía, mientras Estació/Via de la fila indica la posición actual del tren. En traslado en el propio tren, usar la estación de origen del traslado y su sentido, no la estación de comienzo de conducción. Aplicar margen A02 al paso objetivo. A13 revisada y confirmada.
 - A14. Confirmado por Róber junto con A13: no exigir presencia física del tren en el andén para emitir el aviso anticipado; basta previsión corporativa válida del paso objetivo, respetando A01–A03. A14 revisada y confirmada.
-- A15. Respetar número de tren y alias M/P; en La Pau y Trinitat Nova conservar tratamiento de terminales. En ambas terminales ignorar la distinción vía 1/2 para la toma y clasificación del traslado, según confirmación expresa de Róber.
+- A15. Confirmado por Róber (06-12-2026): identificar el número asignado también con prefijos M/P (405, M405 y P405), respetar vía objetivo en estaciones intermedias y no distinguir vía 1/2 en La Pau y Trinitat Nova, terminales de vía operativa única. A15 revisada y confirmada.
 - A16. No avisar de vueltas anteriores; solo del paso que corresponde a la actividad pendiente. Los 77 minutos por vuelta son una estimación, no una hora real.
 - A17. Recalcular la previsión ante retrasos y adelantos; cuenta atrás, hora inferior y aviso deben referirse al mismo paso.
 
