@@ -1,7 +1,7 @@
 # Reglamento único de avisos — borrador 0.1
 
 Fecha: 2026-12-06. Base auditada: motor 0.14.34 (candidato, no validado en servicio).
-Estado: pendiente de aprobación de Róber. No modifica la APK.
+Estado: revisión oral de los 24 puntos completada el 06-12-2026; decisiones confirmadas recogidas abajo. Las cuestiones técnicas pendientes permanecen abiertas. No modifica la APK.
 Este documento organiza 24 reglas de referencia; las propuestas pendientes no son reglas aprobadas.
 
 ## Activación y prioridad
@@ -22,7 +22,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A13. Confirmado por Róber (06-12-2026): consultar la tabla de Miralín de la estación y vía de embarque real; la columna Hora indica el paso previsto por esa estación/vía, mientras Estació/Via de la fila indica la posición actual del tren. En traslado en el propio tren, usar la estación de origen del traslado y su sentido, no la estación de comienzo de conducción. Aplicar margen A02 al paso objetivo. A13 revisada y confirmada.
 - A14. Confirmado por Róber junto con A13: no exigir presencia física del tren en el andén para emitir el aviso anticipado; basta previsión corporativa válida del paso objetivo, respetando A01–A03. A14 revisada y confirmada.
 - A15. Confirmado por Róber (06-12-2026): identificar el número asignado también con prefijos M/P (405, M405 y P405), respetar vía objetivo en estaciones intermedias y no distinguir vía 1/2 en La Pau y Trinitat Nova, terminales de vía operativa única. A15 revisada y confirmada.
-- A16. No avisar de vueltas anteriores; solo del paso que corresponde a la actividad pendiente. Los 77 minutos por vuelta son una estimación, no una hora real.
+- A16. No avisar de vueltas anteriores; solo del paso que corresponde a la actividad pendiente. Confirmado por Róber: 77 minutos por vuelta como referencia estimada, no como hora real. No se aprueba un límite de dos vueltas.
 - A17. Recalcular la previsión ante retrasos y adelantos; cuenta atrás, hora inferior y aviso deben referirse al mismo paso.
 
 ## Ciclo de vida
@@ -34,13 +34,25 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A23. Mantener iconos diferenciados de tren y traslado; aviso y notificación permanente son distintos y no deben producir vibraciones repetidas por actualizaciones normales.
 - A24. Toda corrección debe conservar reglas anteriores, vincularse a sus identificadores, añadir pruebas de regresión y documentar las excepciones; no modificar APK ni declarar validación sin confirmación expresa del usuario.
 
+## Confirmaciones finales de la revisión oral (06-12-2026)
+Se conserva la numeración técnica A01–A24 para no romper referencias; la numeración oral posterior a A16 difirió.
+- Punto oral 17 (A21): retirar aviso de tren como máximo un minuto después del paso previsto registrado al emitir. Confirmado.
+- Punto oral 18 (A05/A22): selección manual de otra actividad elimina inmediatamente el aviso de la actividad anterior. Confirmado.
+- La propuesta oral de prioridad por cercanía entre traslado independiente y tren fue descartada por redundante. Si se puede viajar en el mismo tren asignado, solo se avisa de este; viajar voluntariamente en otro anterior no requiere detección ni cambia el aviso. Se conserva A09 para enlaces necesarios.
+- Punto oral 19 (A22): desactivar avisos elimina notificaciones de tren y traslado pendientes; motor, visor y reloj continúan actualizándose. Confirmado.
+- Punto oral 20 (A01/A02/A05): reactivar avisos recalcula desde la pieza actual y los últimos datos válidos de Miralín, sin arrastrar avisos anteriores ni emitir fuera del margen. Confirmado.
+- Punto oral 21 (A12): datos de más de 60 segundos bloquean nuevos avisos de tren; mantener última información visible sin presentarla como actualizada hasta recuperar datos recientes. Confirmado.
+- Punto oral 22 (A02): mismo margen configurable para todos los avisos y tolerancia máxima de 10 segundos para cualquier margen. Confirmado.
+- Punto oral 23 (P06): registrar internamente candidatos elegidos y rechazados y el motivo de cada decisión, sin credenciales ni datos personales. Confirmado.
+- Punto oral 24 (A24): cualquier contradicción de las reglas confirmadas se considera incidencia pendiente hasta corregirse. Confirmado.
+
 ## Lagunas por decidir y verificar (no aprobadas)
 - P01: deduplicación persistente por fila puede silenciar el aviso correcto tras uno erróneo o un cambio sustancial de previsión. Diseñar rearme controlado sin vibraciones repetitivas; acordar umbral y comportamiento.
 - P02: proyección actual limitada a 0–2 vueltas de 77 minutos y elección de la más cercana a la toma teórica. Puede equivocarse con retrasos grandes, esperas largas, parciales y renumeraciones. Definir identificación del paso objetivo sin depender únicamente de proximidad horaria.
 - P03: clasificación actual de traslado vinculado exige continuidad exacta de horas y estación y compara sentido. Revisar casos con actividad intermedia, tiempo de estancia o terminal; no inferir automáticamente si hay obligación independiente.
 - P04: el aviso de enlace tiene generación separada; verificar que respeta bloqueo durante conducción y relevancia de fila, y qué hacer si una opción desaparece.
 - P05: la fecha de caducidad se fija al emitir; decidir actualización silenciosa o cancelación/rearme si la previsión cambia. Revisar la tolerancia de aviso tardío y recuperación de conexión.
-- P06: documentar diagnóstico de motivos de emisión y supresión sin datos personales/credenciales; comprobar permisos y recepción real en móvil/reloj. Una publicación Android no garantiza recepción en el reloj.
+- P06: implementar y verificar diagnóstico ya aprobado de motivos de emisión y supresión sin datos personales/credenciales; comprobar permisos y recepción real en móvil/reloj. Una publicación Android no garantiza recepción en el reloj.
 - P07: la regla de traslado independiente examina filas por horario; probar que no emite para piezas pasadas o saltadas manualmente.
 - P08: confirmar comportamiento ante ausencia de datos; proponer mostrar incertidumbre sin inventar llegada o confirmar embarque.
 
