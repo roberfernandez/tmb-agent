@@ -73,7 +73,7 @@ Page(BasePage({
   this.put('track',present(d.track)?'Via '+d.track:'')
   this.put('mode',mode)
   this.put('train',d.stationWaiting?d.stationCode:hasTrain?d.train:mode||'—')
-  this.put('leftLabel',waitingTrain?'Nostre tren':'')
+  this.put('leftLabel',waitingTrain?'El meu tren':'')
   this.showIcon('single',!!(hasTrain&&!waiting&&!d.doubleChevron))
   this.showIcon('double',!!(hasTrain&&!waiting&&d.doubleChevron))
   this.put('left',waitingTrain?d.train:hasTrain&&!waiting?d.headway:'')
