@@ -129,7 +129,8 @@ final class CorporateServicePlan {
         Segment transfer = segments.get(index), drive = segments.get(index + 1);
         return "TRA".equals(transfer.type) && drive.driving() && transfer.end == drive.start
             && transfer.to.equals(drive.from)
-            && Integer.toString(directionVia(transfer.from, transfer.to)).equals(drive.via);
+            && (terminal(Integer.parseInt(drive.from))
+                || Integer.toString(directionVia(transfer.from, transfer.to)).equals(drive.via));
     }
 
     boolean oppositeTransfer(int index) {
@@ -137,7 +138,8 @@ final class CorporateServicePlan {
         Segment leg = segments.get(index), drive = segments.get(index + 1);
         int via = directionVia(leg.from, leg.to);
         return "TRA".equals(leg.type) && drive.driving() && leg.to.equals(drive.from)
-            && leg.end == drive.start && via != 0 && !Integer.toString(via).equals(drive.via);
+            && leg.end == drive.start && via != 0 && !terminal(Integer.parseInt(drive.from))
+            && !Integer.toString(via).equals(drive.via);
     }
 
     /** Scheduled reminders only for transfers that do not depend on a train. */
@@ -151,7 +153,7 @@ final class CorporateServicePlan {
             // corporate observations by CorporateEyeService.
             if (oppositeTransfer(i) || sameTrainTransfer(i)) continue;
             long start = minuteMillis(row.start);
-            if (nowMillis < start - margin * 60_000L || nowMillis >= start + 60_000L) continue;
+            if (!ServiceAlertPolicy.inAlertWindow(start, nowMillis, margin)) continue;
             String fromName = stationName(row.from), toName = stationName(row.to);
             String time = formatMinute(row.start);
             int via = directionVia(row.from, row.to);
