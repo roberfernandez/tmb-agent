@@ -1,0 +1,64 @@
+# Reglamento único de avisos — borrador 0.1
+
+Fecha: 2026-12-06. Base auditada: motor 0.14.34 (candidato, no validado en servicio).
+Estado: pendiente de aprobación de Róber. No modifica la APK.
+Este documento organiza 24 reglas de referencia; las propuestas pendientes no son reglas aprobadas.
+
+## Activación y prioridad
+- A01. Avisos habilitados expresamente, servicio válido cargado y seguimiento automático activo; no en modo de simple previsualización.
+- A02. Margen configurable, cinco minutos por defecto (código actual: 1–120 minutos).
+- A03. Identificar la actividad real pendiente y su fila; no anticipar piezas posteriores mientras se conduce.
+- A04. El reloj teórico no confirma la toma de un tren retrasado: requiere evidencia corporativa o selección manual.
+- A05. La selección manual de fila debe conservar las mismas reglas que la automática.
+- A06. El día de servicio no cambia al cruzar medianoche: 24:35 equivale a 00:35 del día siguiente; conservar identidad de servicio y fila.
+
+## Tipo de aviso y fuente
+- A07. Toma directa: tren asignado, estación de embarque y vía correspondiente.
+- A08. Traslado en el mismo tren: avisar del paso por la estación donde se espera, no de la llegada al punto de relevo; no generar un aviso adicional allí por el mismo embarque.
+- A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas.
+- A10. Traslado independiente: usar exclusivamente la hora de inicio del servicio; no confundirlo con un traslado vinculado a un tren.
+- A11. Los avisos con tren usan exclusivamente Miralín corporativo, nunca horario teórico presentado como llegada real.
+- A12. Exigir datos corporativos frescos (máximo 60 segundos en la política actual).
+- A13. Usar la hora de la tabla de la estación y vía objetivo; la columna Estació/Via de la fila indica ubicación actual, no destino de la previsión.
+- A14. No exigir presencia física del tren en el andén para avisar anticipadamente.
+- A15. Respetar número de tren y alias M/P; en La Pau y Trinitat Nova conservar tratamiento de terminales.
+- A16. No avisar de vueltas anteriores; solo del paso que corresponde a la actividad pendiente. Los 77 minutos por vuelta son una estimación, no una hora real.
+- A17. Recalcular la previsión ante retrasos y adelantos; cuenta atrás, hora inferior y aviso deben referirse al mismo paso.
+
+## Ciclo de vida
+- A18. Emitir dentro del margen configurado; el código de toma directa acepta hasta un minuto tras el paso, y el de traslado independiente hasta un minuto tras el inicio.
+- A19. Evitar republicaciones periódicas y vibraciones duplicadas; identidad estable por servicio, tipo y fila.
+- A20. No generar aviso secundario de llegada confirmada al tomar el tren.
+- A21. Retirar aviso de tren al minuto del paso registrado al publicarlo, o al dejar de ser relevante; traslado independiente al finalizar su pieza o dejar de ser relevante.
+- A22. Limpiar avisos al cambiar servicio, confirmar transición, desactivar avisos o detener seguimiento; mantener separada la notificación permanente.
+- A23. Mantener iconos diferenciados de tren y traslado; aviso y notificación permanente son distintos y no deben producir vibraciones repetidas por actualizaciones normales.
+- A24. Toda corrección debe conservar reglas anteriores, vincularse a sus identificadores, añadir pruebas de regresión y documentar las excepciones; no modificar APK ni declarar validación sin confirmación expresa del usuario.
+
+## Lagunas por decidir y verificar (no aprobadas)
+- P01: deduplicación persistente por fila puede silenciar el aviso correcto tras uno erróneo o un cambio sustancial de previsión. Diseñar rearme controlado sin vibraciones repetitivas; acordar umbral y comportamiento.
+- P02: proyección actual limitada a 0–2 vueltas de 77 minutos y elección de la más cercana a la toma teórica. Puede equivocarse con retrasos grandes, esperas largas, parciales y renumeraciones. Definir identificación del paso objetivo sin depender únicamente de proximidad horaria.
+- P03: clasificación actual de traslado vinculado exige continuidad exacta de horas y estación y compara sentido. Revisar casos con actividad intermedia, tiempo de estancia o terminal; no inferir automáticamente si hay obligación independiente.
+- P04: el aviso de enlace tiene generación separada; verificar que respeta bloqueo durante conducción y relevancia de fila, y qué hacer si una opción desaparece.
+- P05: la fecha de caducidad se fija al emitir; decidir actualización silenciosa o cancelación/rearme si la previsión cambia. Revisar la tolerancia de aviso tardío y recuperación de conexión.
+- P06: documentar diagnóstico de motivos de emisión y supresión sin datos personales/credenciales; comprobar permisos y recepción real en móvil/reloj. Una publicación Android no garantiza recepción en el reloj.
+- P07: la regla de traslado independiente examina filas por horario; probar que no emite para piezas pasadas o saltadas manualmente.
+- P08: confirmar comportamiento ante ausencia de datos; proponer mostrar incertidumbre sin inventar llegada o confirmar embarque.
+
+## Matriz mínima de regresión
+| Caso | Resultado esperado |
+|---|---|
+| Toma directa, tren aún lejos | Aviso a 5 min del paso objetivo |
+| Traslado en el tren asignado | Aviso en origen; no repetir en relevo |
+| Traslado de enlace por vía contraria | Opciones válidas y márgenes |
+| Traslado con obligación horaria independiente | Aviso por horario |
+| Tren pasa una o dos vueltas antes | Ningún aviso |
+| Paso objetivo a 01:08, margen 5 min | Aviso a 01:03 si previsión se mantiene y datos válidos |
+| Jornada empieza antes de medianoche | Mantener identidad, filas y orden tras 00:00 |
+| Conducción aún activa o selección manual | No anunciar pieza posterior prematuramente |
+| Datos >60 s o tren incorrecto | No emitir aviso de toma |
+| Actualizaciones repetidas / confirmación de toma | Un aviso, sin vibración secundaria |
+| Cambio de servicio, fin, desactivación | Limpiar avisos sin borrar notificación permanente indebidamente |
+| Retraso tras primer aviso, gran retraso, pérdida de red | Casos pendientes P01/P02/P05/P08; no declarar resueltos |
+
+## Fuentes internas
+DECISIONS.md, CURRENT_WORK.md, CHANGELOG.md, STATE.json; código canónico ServiceAlertPolicy.java, CorporateEyeService.java, CorporateServicePlan.java, CorporateProjection.java bajo miralin-corporatiu-android. Esta revisión es documental; no se han ejecutado nuevas pruebas ni compilaciones.
