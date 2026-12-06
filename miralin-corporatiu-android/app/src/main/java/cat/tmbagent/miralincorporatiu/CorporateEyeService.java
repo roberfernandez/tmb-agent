@@ -633,6 +633,28 @@ public final class CorporateEyeService extends Service {
             snapshot != null && snapshot.driving
                 ? new java.util.ArrayList<>()
                 : servicePlan.noticesAt(now, alertMargin);
+        CorporateServicePlan.Notice currentForecast = ServiceAlertPolicy.liveTrainNotice(
+            servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin, false);
+        if (currentForecast != null && sentAlerts.contains(currentForecast.key)) {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            String tag = ServiceAlertPolicy.tag(servicePlan.identity(), currentForecast.key);
+            // P01: a real excursion outside the margin rearms the reminder.
+            // The extra ten seconds filters normal polling jitter.
+            if (departureAt - now > alertMargin * 60_000L + 10_000L) {
+                sentAlerts.remove(currentForecast.key);
+                getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE).edit()
+                    .putStringSet("sent", new HashSet<>(sentAlerts)).apply();
+                manager.cancel(tag, ServiceAlertPolicy.NOTIFICATION_ID);
+                android.util.Log.d("MotorAlert", "rearm " + currentForecast.key);
+            } else {
+                for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
+                    if (tag.equals(active.getTag()) && active.getNotification().extras.getLong(ALERT_PASSAGE_AT, -1) != departureAt) {
+                        postServiceNotification(currentForecast, currentForecast.body);
+                        break;
+                    }
+                }
+            }
+        }
         CorporateServicePlan.Notice liveTrainNotice = ServiceAlertPolicy.liveTrainNotice(
             servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin);
         if (liveTrainNotice != null) notices.add(liveTrainNotice);
