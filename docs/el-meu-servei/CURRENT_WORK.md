@@ -2,7 +2,7 @@
 
 ## 0.14.34 — aviso de paso previsto
 
-La columna Estació indica posición actual, no la estación consultada de la previsión. Se elimina ese filtro erróneo en avisos; se conserva la hora obtenida de la tabla de la vía objetivo, tren correcto, frescura, margen y vuelta objetivo. Regresión nocturna y de aproximación. Pendiente CI y validación real.
+La columna Estació indica posición actual, no la estación consultada de la previsión. Se elimina ese filtro erróneo en avisos; se conserva la hora obtenida de la tabla de la vía objetivo, tren correcto, frescura, margen y vuelta objetivo. Regresión nocturna y de aproximación. CI, firma original y publicación verificadas. Pendiente validación real. SHA-256 19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d.
 
 ## 0.14.33 — traslado vinculado al tren
 
