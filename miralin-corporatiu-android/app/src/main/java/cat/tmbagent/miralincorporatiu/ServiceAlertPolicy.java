@@ -19,6 +19,12 @@ final class ServiceAlertPolicy {
     static CorporateServicePlan.Notice liveTrainNotice(CorporateServicePlan plan,
             CorporateDutyTracker.Snapshot snapshot, CorporateTrainSelection.Train liveTrain,
             long receivedAt, long departureAt, long now, int marginMinutes) {
+        return liveTrainNotice(plan, snapshot, liveTrain, receivedAt, departureAt, now, marginMinutes, true);
+    }
+
+    static CorporateServicePlan.Notice liveTrainNotice(CorporateServicePlan plan,
+            CorporateDutyTracker.Snapshot snapshot, CorporateTrainSelection.Train liveTrain,
+            long receivedAt, long departureAt, long now, int marginMinutes, boolean requireWindow) {
         if (plan == null || snapshot == null || liveTrain == null || !snapshot.waiting
             || snapshot.driving || snapshot.selection == null) return null;
         int kind = snapshot.selection.kind;
@@ -31,7 +37,8 @@ final class ServiceAlertPolicy {
             departureAt, now, snapshot.selection.takeoverAt);
         if (plannedPassage.timeMs != departureAt || plannedPassage.laps != 0) return null;
         long margin = Math.max(1, Math.min(120, marginMinutes)) * 60_000L;
-        if (!inAlertWindow(departureAt, now, marginMinutes)) return null;
+        if (requireWindow && !inAlertWindow(departureAt, now, marginMinutes)) return null;
+        if (liveNoticeExpired(departureAt, now)) return null;
         int row = snapshot.pickupRow;
         if (row < 0 || row >= plan.viewerSegments().size()) return null;
         CorporateServicePlan.Segment driving = plan.viewerSegments().get(row);
