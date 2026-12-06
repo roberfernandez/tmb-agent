@@ -43,7 +43,8 @@ final class CorporateTrainSelection {
     }
 
     static String canonicalId(String id) {
-        return id.matches("[MP][0-9]{2}") ? "4" + id.substring(1) : id;
+        return id.matches("[MP]4[0-9]{2}") ? id.substring(1)
+            : id.matches("[MP][0-9]{2}") ? "4" + id.substring(1) : id;
     }
 
     private static Train findOnTrack(CorporateBoardParser.Track track, String sought) {
