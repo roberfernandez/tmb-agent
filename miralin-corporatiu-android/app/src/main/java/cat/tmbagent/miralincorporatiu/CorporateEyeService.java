@@ -547,6 +547,7 @@ public final class CorporateEyeService extends Service {
 
     private void configureAlerts() {
         SharedPreferences settings = getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE);
+        boolean previouslyEnabled = alertsEnabled;
         alertsEnabled = settings.getBoolean("enabled", false);
         alertMargin = Math.max(1, Math.min(120, settings.getInt("margin", 5)));
         String key = servicePlan == null ? "" : servicePlan.identity();
@@ -559,6 +560,10 @@ public final class CorporateEyeService extends Service {
                 sentAlerts.clear();
                 settings.edit().putString("planIdentity", key).remove("sent").apply();
             }
+        }
+        if (previouslyEnabled && !alertsEnabled) {
+            sentAlerts.clear();
+            settings.edit().remove("sent").apply();
         }
         if (!key.isEmpty() && !settings.getBoolean("projected-passage-alerts-v2", false)) {
             // Older builds could mark an earlier lap as sent for this same row.
@@ -623,49 +628,83 @@ public final class CorporateEyeService extends Service {
     }
 
     private void tickServiceAlerts(long now) {
-        cleanupServiceNotifications(now);
-        if (previewOnly || !alertsEnabled || servicePlan == null || !"service".equals(mode)) return;
+        if (previewOnly || !alertsEnabled || servicePlan == null || !"service".equals(mode)) {
+            cleanupServiceNotifications(now);
+            return;
+        }
         CorporateDutyTracker.Snapshot snapshot = duty == null ? null : duty.at(now);
-        // Never announce a later service piece while the current CON is still
-        // active; reminders resume only after the driving piece finishes.
-        java.util.List<CorporateServicePlan.Notice> notices =
-            snapshot != null && snapshot.driving
-                ? new java.util.ArrayList<>()
-                : servicePlan.noticesAt(now, alertMargin);
-        CorporateServicePlan.Notice liveTrainNotice = ServiceAlertPolicy.liveTrainNotice(
-            servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin);
-        if (liveTrainNotice != null) notices.add(liveTrainNotice);
-        if (selectionKind == CorporateServicePlan.Selection.CONNECTION && now - receivedAt <= 60_000) {
+        if (snapshot == null || snapshot.driving) {
+            cleanupServiceNotifications(now);
+            return;
+        }
+        java.util.List<CorporateServicePlan.Notice> notices = servicePlan.noticesAt(now, alertMargin);
+        CorporateServicePlan.Notice forecast = ServiceAlertPolicy.liveTrainNotice(
+            servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin, false);
+        long eventAt = departureAt;
+        if (snapshot.waiting && selectionKind == CorporateServicePlan.Selection.CONNECTION
+            && snapshot.selection.kind == CorporateServicePlan.Selection.CONNECTION
+            && receivedAt > 0 && now - receivedAt <= 60_000) {
             StringBuilder details = new StringBuilder();
             long first = 0;
             for (ConnectionOptions.Option option : options) {
                 if (option.departure <= now) continue;
                 if (first == 0) first = option.departure;
-                if (details.length() > 0) details.append("\n");
-                details.append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
+                details.append("\n").append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
                     .append(" · marge ").append(option.margin / 60_000L).append(" min");
             }
-            if (first > now && first - now <= alertMargin * 60_000L) {
+            if (first > 0) {
                 String route = CorporateServicePlan.stationName(Integer.toString(stop)) + " · Via " + targetVia
                     + " → " + CorporateServicePlan.stationName(Integer.toString(connectionDestination));
-                int row = snapshot == null ? notificationRow : snapshot.pickupRow;
-                notices.add(new CorporateServicePlan.Notice(ServiceAlertPolicy.connectionKey(row),
+                forecast = new CorporateServicePlan.Notice(ServiceAlertPolicy.connectionKey(snapshot.pickupRow),
                     "TREN · enllaç amb el " + train, route, OfficialDepartureCountdown.clock(first),
-                    "Previsions de Miralín corporatiu\n" + details, true));
+                    "Previsions de Miralín corporatiu" + details, true);
+                eventAt = first;
             }
         }
+        if (forecast != null) {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            String tag = ServiceAlertPolicy.tag(servicePlan.identity(), forecast.key);
+            if (sentAlerts.contains(forecast.key) && ServiceAlertPolicy.shouldRearm(eventAt, now, alertMargin)) {
+                sentAlerts.remove(forecast.key);
+                getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE).edit()
+                    .putStringSet("sent", new HashSet<>(sentAlerts)).apply();
+                traceAlert("rearm " + forecast.key);
+            }
+            // Update in place before cleanup, so the new forecast sets expiry.
+            for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
+                if (tag.equals(active.getTag())
+                    && (active.getNotification().extras.getLong(ALERT_PASSAGE_AT, -1) != eventAt
+                    || !forecast.body.equals(active.getNotification().extras.getString(Notification.EXTRA_BIG_TEXT)))) {
+                    if (ServiceAlertPolicy.isRelevant(forecast.key, now, alertsEnabled, servicePlan, snapshot))
+                        postServiceNotification(forecast, forecast.body);
+                    break;
+                }
+            }
+            if (ServiceAlertPolicy.inAlertWindow(eventAt, now, alertMargin)) notices.add(forecast);
+            else traceAlert("outside-window " + forecast.key);
+        } else traceAlert("no-valid-live-forecast kind=" + selectionKind);
+        cleanupServiceNotifications(now);
         for (CorporateServicePlan.Notice notice : notices) {
-            String content = notice.body;
-            if (notice.key.startsWith("live-train-") && departureAt > now && lastTrain != null) {
-                String countdown = OfficialDepartureCountdown.display(departureAt, now);
-                if (!"--".equals(countdown))
-                    content += "\nPas previst " + countdown;
+            if (!ServiceAlertPolicy.isRelevant(notice.key, now, alertsEnabled, servicePlan, snapshot)) {
+                traceAlert("irrelevant " + notice.key);
+                continue;
             }
-            // Reposting even an onlyAlertOnce notification can produce another
-            // mirrored wearable alert. Publish a single actionable reminder per row.
-            if (sentAlerts.contains(notice.key)) continue;
-            sendServiceNoticeOnce(notice, content);
+            if (sentAlerts.contains(notice.key)) {
+                traceAlert("already-sent " + notice.key);
+                continue;
+            }
+            traceAlert("emit " + notice.key);
+            if (notice.key.startsWith("live-")) getSystemService(NotificationManager.class).cancel(
+                ServiceAlertPolicy.tag(servicePlan.identity(), notice.key), ServiceAlertPolicy.NOTIFICATION_ID);
+            sendServiceNoticeOnce(notice, notice.body);
         }
+    }
+
+    private String lastAlertTrace = "";
+    private void traceAlert(String reason) {
+        if (reason.equals(lastAlertTrace)) return;
+        lastAlertTrace = reason;
+        android.util.Log.d("MotorAlert", reason);
     }
 
     private void sendServiceNoticeOnce(CorporateServicePlan.Notice notice, String content) {
@@ -686,7 +725,13 @@ public final class CorporateEyeService extends Service {
                     if (option.departure > now) { passageAt = option.departure; break; }
                 }
             }
-            getSystemService(NotificationManager.class).notify(
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            android.app.NotificationChannel channel = manager.getNotificationChannel(ALERTS_CHANNEL);
+            if (!manager.areNotificationsEnabled() || channel == null || channel.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+                traceAlert("notification-disabled");
+                return false;
+            }
+            manager.notify(
                 ServiceAlertPolicy.tag(servicePlan.identity(), notice.key),
                 ServiceAlertPolicy.NOTIFICATION_ID,
                 serviceNotification(this, notice, body, passageAt));
@@ -796,6 +841,7 @@ public final class CorporateEyeService extends Service {
             previewOnly = duty.isPreviewOnly();
             applyServiceSelection(now, true);
             publishDutyStatus(now);
+            cleanupServiceNotifications(now);
         } else if ("manual".equals(mode) && viewerPlan != null
             && row >= 0 && row < viewerPlan.viewerSegments().size()) {
             // The independent manual train watch keeps following its selected
