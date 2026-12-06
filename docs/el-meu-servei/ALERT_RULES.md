@@ -7,7 +7,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 ## Activación y prioridad
 - A01. Avisos habilitados expresamente, servicio válido cargado y seguimiento automático activo; no en modo de simple previsualización. Confirmado por Róber (06-12-2026): nunca se puede iniciar una actividad laboral antes de la hora oficial de inicio de jornada, aunque se abra el motor antes. No elegir un paso que implique comenzar a trabajar antes de esa hora. Confirmado por Róber: la activación expresa de avisos indica que desea recibirlos; no imponer un bloqueo adicional por hora de inicio a la emisión de un recordatorio válido. El recordatorio jamás autoriza iniciar trabajo antes del horario. Si los avisos están desactivados no emitir. A01 revisada y confirmada por el usuario.
 - A02. Margen configurable, cinco minutos por defecto (código actual: 1–120 minutos). Confirmado por Róber (06-12-2026): respetar la antelación elegida; si un cambio brusco de previsión deja solo un minuto y el margen es cinco, no emitir aviso tardío. Una excepción solo sería admisible si el usuario la configura expresamente; no se solicita implementar esa opción ahora. Confirmado por Róber: tolerancia técnica máxima de 10 segundos por el sondeo; con margen de 5 minutos se admite emitir entre 5:00 y 4:50 restantes, inclusive, nunca más tarde. A02 revisada y confirmada.
-- A03. Identificar la actividad real pendiente y su fila; no anticipar piezas posteriores mientras se conduce.
+- A03. Identificar la actividad real pendiente y su fila. Confirmado por Róber (06-12-2026): ningún aviso del motor durante la conducción real, incluso cuando se supera la hora teórica de finalización. Bloqueo global de avisos de toma, traslados y enlaces hasta finalizar efectivamente la conducción. Al finalizar, evaluar de nuevo A02; no recuperar avisos fuera de margen. Mantener información de seguimiento sin generar avisos. No afecta a sistemas oficiales de seguridad. A03 revisada y confirmada.
 - A04. El reloj teórico no confirma la toma de un tren retrasado: requiere evidencia corporativa o selección manual.
 - A05. La selección manual de fila debe conservar las mismas reglas que la automática.
 - A06. El día de servicio no cambia al cruzar medianoche: 24:35 equivale a 00:35 del día siguiente; conservar identidad de servicio y fila.
@@ -60,7 +60,9 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Margen 5 min, quedan 4:50 por sondeo | Emitir si cumple las demás reglas |
 | Margen 5 min, quedan 4:49 | No emitir aviso tardío |
 | Jornada empieza antes de medianoche | Mantener identidad, filas y orden tras 00:00 |
-| Conducción aún activa o selección manual | No anunciar pieza posterior prematuramente |
+| Conducción aún activa, incluso tras fin teórico | Ningún aviso del motor de ningún tipo |
+| Fin real de conducción con siguiente aviso fuera de margen | No recuperar aviso tardío (A02) |
+| Selección manual | No anunciar pieza posterior prematuramente |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
 | Actualizaciones repetidas / confirmación de toma | Un aviso, sin vibración secundaria |
 | Cambio de servicio, fin, desactivación | Limpiar avisos sin borrar notificación permanente indebidamente |
