@@ -34,6 +34,12 @@ public class CorporateProjectionTest {
         assertEquals(2, r.laps);
     }
 
+    @Test public void canProjectBeyondTwoLaps() {
+        CorporateProjection.Result r = CorporateProjection.project(minutes(18, 0), minutes(17, 30), minutes(23, 8));
+        assertEquals(4, r.laps);
+        assertEquals(minutes(23, 8), r.timeMs);
+    }
+
     @Test public void neverProjectsMissingDataOrManualMode() {
         assertEquals(-1, CorporateProjection.project(-1, minutes(17, 0), minutes(20, 0)).timeMs);
         CorporateProjection.Result r = CorporateProjection.project(
