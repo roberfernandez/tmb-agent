@@ -341,7 +341,7 @@ final class CorporateDutyTracker {
         int photo = explicitPhoto >= 0 ? explicitPhoto
             : !riding && i > 0 && "EST".equals(rows.get(i-1).type) ? i-1 : i;
         CorporateServicePlan.Selection target = riding ? plan.selectionFor(i+1, false)
-            : new CorporateServicePlan.Selection(drive.train, origin, Integer.parseInt(drive.via),
+            : new CorporateServicePlan.Selection(drive.train, origin, CorporateServicePlan.terminal(origin) ? 0 : CorporateServicePlan.directionVia(leg.from, leg.to),
                 false, plan.minuteMillis(leg.start), CorporateServicePlan.Selection.TRANSFER_PICKUP,
                 i, origin, dest);
         return new Snapshot(photo, i+1, true, false, drive.train, drive.from,
@@ -408,13 +408,13 @@ final class CorporateDutyTracker {
         if (snapshot.selection.kind == CorporateServicePlan.Selection.TRANSFER_PICKUP) {
             CorporateServicePlan.Selection target = snapshot.selection;
 
-            int direction = target.via == 1 ? 1 : -1;
+            int direction = target.destination > target.origin ? 1 : -1;
             for (int stop = CorporateServicePlan.FIRST_STOP; stop <= CorporateServicePlan.LAST_STOP; stop++) {
                 if (!sameStation(location, CorporateServicePlan.stationName(Integer.toString(stop)))) continue;
                 boolean onOriginPlatform = stop == target.origin && CorporateServicePlan.terminal(stop);
-                if (!onOriginPlatform && !sameTrack(reportedTrack, Integer.toString(target.via))) return false;
+                if (!onOriginPlatform && !sameTrack(reportedTrack, direction > 0 ? "1" : "2")) return false;
                 int offset = (stop - target.origin) * direction;
-                if (offset == 0 && CorporateProjection.project(now, now, target.takeoverAt).laps == 0) {
+                if (offset == 0 && now >= plan.minuteMillis(rows.get(0).start) && CorporateProjection.project(now, now, target.takeoverAt).laps == 0) {
                     riding = true;
                     selectedRow = -1;
                     resetObservations();
@@ -437,7 +437,7 @@ final class CorporateDutyTracker {
             return false;
         }
         if (snapshot.waiting) {
-            if ((!riding && now < snapshot.plannedStart - EARLY_WINDOW_MS)
+            if (now < plan.minuteMillis(rows.get(0).start) || (!riding && now < snapshot.plannedStart - EARLY_WINDOW_MS)
                 || !sameStation(location, CorporateServicePlan.stationName(row.from))) {
                 resetObservations();
                 return false;
