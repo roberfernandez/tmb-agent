@@ -13,7 +13,7 @@ test('Ull fields, live countdown, station waiting, stale state and timer cleanup
  assert.equal(val('train'),'403');assert.equal(val('left'),'5′11″');assert.equal(val('leftLabel'),'');assert.equal(page.icons.double.visible,true);assert.equal(page.icons.single.visible,false);assert.equal(val('right'),'~8′43″');assert.equal(val('clock'),'≈12:02');assert.equal(val('laps'),'+1×77′');
  now+=1000;timers[1]();assert.equal(val('right'),'~8′42″');assert.equal(val('age'),'9s');assert.equal(queries,1);
  response={...response,timestamp:now,display:{...display,activity:'EST',stationWaiting:true,waitingForTrain:true,train:'413',sampledAt:now}};timers[0]();await new Promise(setImmediate);
- assert.equal(val('mode'),'EST');assert.equal(val('train'),'421');assert.equal(val('leftLabel'),'Nostre tren');assert.equal(val('left'),'413');assert.equal(page.icons.double.visible,false);assert.equal(page.icons.single.visible,false);
+ assert.equal(val('mode'),'EST');assert.equal(val('train'),'421');assert.equal(val('leftLabel'),'El meu tren');assert.equal(val('left'),'413');assert.equal(page.icons.double.visible,false);assert.equal(page.icons.single.visible,false);
  now+=31000;timers[0]();await new Promise(setImmediate);timers[1]();assert.equal(val('station'),'Dades antigues');assert.equal(val('train'),'');
  page.onDestroy();assert.deepEqual(cleared,[1,2]);timers[0]();assert.equal(queries,3);
 });
