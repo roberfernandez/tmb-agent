@@ -635,18 +635,18 @@ public final class CorporateEyeService extends Service {
                 : servicePlan.noticesAt(now, alertMargin);
         CorporateServicePlan.Notice currentForecast = ServiceAlertPolicy.liveTrainNotice(
             servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin, false);
-        if (currentForecast != null && sentAlerts.contains(currentForecast.key)) {
+        if (currentForecast != null) {
             NotificationManager manager = getSystemService(NotificationManager.class);
             String tag = ServiceAlertPolicy.tag(servicePlan.identity(), currentForecast.key);
             // P01: a real excursion outside the margin rearms the reminder.
             // The extra ten seconds filters normal polling jitter.
-            if (departureAt - now > alertMargin * 60_000L + 10_000L) {
+            if (sentAlerts.contains(currentForecast.key) && departureAt - now > alertMargin * 60_000L + 10_000L) {
                 sentAlerts.remove(currentForecast.key);
                 getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE).edit()
                     .putStringSet("sent", new HashSet<>(sentAlerts)).apply();
-                manager.cancel(tag, ServiceAlertPolicy.NOTIFICATION_ID);
                 android.util.Log.d("MotorAlert", "rearm " + currentForecast.key);
-            } else {
+            }
+            {
                 for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
                     if (tag.equals(active.getTag()) && active.getNotification().extras.getLong(ALERT_PASSAGE_AT, -1) != departureAt) {
                         postServiceNotification(currentForecast, currentForecast.body);
@@ -689,6 +689,9 @@ public final class CorporateEyeService extends Service {
             // mirrored wearable alert. Publish a single actionable reminder per row.
             if (sentAlerts.contains(notice.key)) continue;
             android.util.Log.d("MotorAlert", "emit " + notice.key + " kind=" + selectionKind);
+            // A rearmed reminder must be a new alert, not a silent update.
+            if (notice.key.startsWith("live-")) getSystemService(NotificationManager.class).cancel(
+                ServiceAlertPolicy.tag(servicePlan.identity(), notice.key), ServiceAlertPolicy.NOTIFICATION_ID);
             sendServiceNoticeOnce(notice, content);
         }
     }
