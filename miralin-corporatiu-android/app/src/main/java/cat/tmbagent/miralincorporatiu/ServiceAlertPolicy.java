@@ -41,7 +41,11 @@ final class ServiceAlertPolicy {
         String boardingStation = transferPickup
             ? CorporateServicePlan.stationName(Integer.toString(snapshot.selection.origin))
             : origin;
-        if (!CorporateDutyTracker.sameStation(liveTrain.station, boardingStation)) return null;
+        // The board's Hora is the forecast at the queried stop/platform.
+        // Estació and Via in the train row describe its current position.
+        // The caller supplies departureAt only for the matching platform board.
+        if (!CorporateTrainSelection.canonicalId(liveTrain.id)
+            .equals(CorporateTrainSelection.canonicalId(snapshot.train))) return null;
         String route = transferPickup ? boardingStation + " → " + origin
             : origin + (snapshot.selection.via > 0 ? " · Via " + snapshot.selection.via : "");
         String time = OfficialDepartureCountdown.clock(departureAt);
