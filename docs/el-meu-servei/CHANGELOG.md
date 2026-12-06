@@ -2,7 +2,7 @@
 
 ## 0.14.35 — integración del reglamento de avisos
 
-Cambios de rama retomados: ventana estricta, filtro durante CON, relevancia por fila, terminales, aliases M/P, actualización y rearme según previsión válida, supresión de aviso secundario en traslado propio, proyección sin límite fijo, registro local y control de permisos. Balance 0.6.0 cambia etiqueta a El meu tren sin cambio de protocolo. Pendiente CI y validación real; la identidad de vuelta ante retrasos extremos sigue siendo una estimación (P02).
+Cambios de rama retomados: ventana estricta, filtro durante CON, relevancia por fila, terminales, aliases M/P, actualización y rearme según previsión válida, supresión de aviso secundario en traslado propio, proyección sin límite fijo, registro local y control de permisos. Balance 0.6.0 cambia etiqueta a El meu tren sin cambio de protocolo. CI Android superada, firma original y publicación verificadas (Actions 47606708167, SHA-256 d325729f661f95689d409c52c6f9a75fefdb4ff11704c87dc4fd9386ddf87719). La primera ejecución detectó expectativa antigua de aviso a cuatro minutos y fue corregida para verificar el margen estricto. Pendiente validación real; la identidad de vuelta ante retrasos extremos sigue siendo una estimación (P02).
 
 ## 0.14.34 — aviso anticipado de paso
 
