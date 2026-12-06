@@ -31,6 +31,8 @@ expresa de Róber registrada en este archivo y en el changelog.
 
 ## Avisos
 
+- Referencia de trabajo: [Reglamento único de avisos](ALERT_RULES.md), borrador 0.1 pendiente de aprobación. Antes de cambiar avisos, contrastar las reglas numeradas y regresiones; las lagunas propuestas no sustituyen acuerdos vigentes.
+
 - La notificación permanente describe el seguimiento actual.
 - Un aviso caducado se retira cuando termina su pieza o se confirma la transición.
 - Los avisos con tren se basan en Miralín corporativo y se adaptan a adelantos,
