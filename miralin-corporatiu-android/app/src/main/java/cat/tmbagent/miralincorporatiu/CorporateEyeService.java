@@ -626,6 +626,7 @@ public final class CorporateEyeService extends Service {
         cleanupServiceNotifications(now);
         if (previewOnly || !alertsEnabled || servicePlan == null || !"service".equals(mode)) return;
         CorporateDutyTracker.Snapshot snapshot = duty == null ? null : duty.at(now);
+        if (snapshot == null || snapshot.driving) return;
         // Never announce a later service piece while the current CON is still
         // active; reminders resume only after the driving piece finishes.
         java.util.List<CorporateServicePlan.Notice> notices =
@@ -635,7 +636,7 @@ public final class CorporateEyeService extends Service {
         CorporateServicePlan.Notice liveTrainNotice = ServiceAlertPolicy.liveTrainNotice(
             servicePlan, snapshot, lastTrain, receivedAt, departureAt, now, alertMargin);
         if (liveTrainNotice != null) notices.add(liveTrainNotice);
-        if (selectionKind == CorporateServicePlan.Selection.CONNECTION && now - receivedAt <= 60_000) {
+        if (snapshot.waiting && selectionKind == CorporateServicePlan.Selection.CONNECTION && receivedAt > 0 && now - receivedAt <= 60_000) {
             StringBuilder details = new StringBuilder();
             long first = 0;
             for (ConnectionOptions.Option option : options) {
@@ -645,7 +646,7 @@ public final class CorporateEyeService extends Service {
                 details.append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
                     .append(" · marge ").append(option.margin / 60_000L).append(" min");
             }
-            if (first > now && first - now <= alertMargin * 60_000L) {
+            if (ServiceAlertPolicy.inAlertWindow(first, now, alertMargin)) {
                 String route = CorporateServicePlan.stationName(Integer.toString(stop)) + " · Via " + targetVia
                     + " → " + CorporateServicePlan.stationName(Integer.toString(connectionDestination));
                 int row = snapshot == null ? notificationRow : snapshot.pickupRow;
@@ -655,6 +656,7 @@ public final class CorporateEyeService extends Service {
             }
         }
         for (CorporateServicePlan.Notice notice : notices) {
+            if (!ServiceAlertPolicy.isRelevant(notice.key, now, alertsEnabled, servicePlan, snapshot)) continue;
             String content = notice.body;
             if (notice.key.startsWith("live-train-") && departureAt > now && lastTrain != null) {
                 String countdown = OfficialDepartureCountdown.display(departureAt, now);
@@ -664,6 +666,7 @@ public final class CorporateEyeService extends Service {
             // Reposting even an onlyAlertOnce notification can produce another
             // mirrored wearable alert. Publish a single actionable reminder per row.
             if (sentAlerts.contains(notice.key)) continue;
+            android.util.Log.d("MotorAlert", "emit " + notice.key + " kind=" + selectionKind);
             sendServiceNoticeOnce(notice, content);
         }
     }
