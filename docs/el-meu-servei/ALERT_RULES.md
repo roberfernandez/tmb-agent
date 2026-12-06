@@ -10,7 +10,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A03. Identificar la actividad real pendiente y su fila. Confirmado por Róber (06-12-2026): ningún aviso del motor durante la conducción real, incluso cuando se supera la hora teórica de finalización. Bloqueo global de avisos de toma, traslados y enlaces hasta finalizar efectivamente la conducción. Al finalizar, evaluar de nuevo A02; no recuperar avisos fuera de margen. Mantener información de seguimiento sin generar avisos. No afecta a sistemas oficiales de seguridad. A03 revisada y confirmada. Aclaración confirmada por Róber (06-12-2026): exactamente tres situaciones de aviso: (1) estando en una estación, tomar el tren que se conducirá desde esa misma estación; (2) desplazarse a otra estación para realizar una pieza EST, sin toma de tren asignado como finalidad; (3) desplazarse a otra estación para tomar el tren asignado allí, tanto si el traslado se realiza en ese mismo tren como si requiere enlace (A08/A09). Ningún aviso durante conducción. Sustituye la interpretación anterior limitada a desplazamientos.
 - A04. Confirmado por Róber (06-12-2026): si el tren asignado se retrasa, mantener espera aunque haya pasado la hora teórica de toma; cambiar a conducción al detectar el paso/llegada correspondiente en Miralín en el punto de toma o mediante selección manual de la pieza de conducción. La detección es una inferencia del motor, no confirmación física del trabajador ni autorización operativa. A04 revisada y confirmada.
 - A05. Confirmado por Róber (06-12-2026): al seleccionar manualmente la pieza correcta en el visor, respetar esa elección y continuar automáticamente desde ella, sin volver inmediatamente a la actividad indicada por el horario teórico; aplicar las mismas reglas de avisos que en automático. A05 revisada y confirmada.
-- A06. El día de servicio no cambia al cruzar medianoche: 24:35 equivale a 00:35 del día siguiente; conservar identidad de servicio y fila.
+- A06. Confirmado por Róber (06-12-2026): la jornada es continua al cruzar medianoche cualquier día de la semana, no solo fines de semana; habitualmente trabaja después de las 00:00. 24:35 equivale a 00:35 del día siguiente. Conservar identidad de servicio, fila, seguimiento y estado de avisos, sin reinicios ni cambio de jornada por fecha civil. A06 revisada y confirmada.
 
 ## Tipo de aviso y fuente
 - A07. Toma directa (caso 1 confirmado por Róber): tren asignado, estación de embarque y vía correspondiente.
@@ -60,7 +60,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Salto de previsión de más de 5 min a solo 1 min | No emitir aviso tardío con margen 5 min |
 | Margen 5 min, quedan 4:50 por sondeo | Emitir si cumple las demás reglas |
 | Margen 5 min, quedan 4:49 | No emitir aviso tardío |
-| Jornada empieza antes de medianoche | Mantener identidad, filas y orden tras 00:00 |
+| Jornada empieza antes de medianoche (cualquier día de la semana) | Mantener identidad, filas y orden tras 00:00 |
 | Conducción aún activa, incluso tras fin teórico | Ningún aviso del motor de ningún tipo |
 | Fin real de conducción con siguiente aviso fuera de margen | No recuperar aviso tardío (A02) |
 | Selección manual | No anunciar pieza posterior prematuramente |
