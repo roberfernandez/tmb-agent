@@ -1,5 +1,9 @@
 # Trabajo en curso
 
+## 0.14.35 — implementación integral de ALERT_RULES.md
+
+Autorizada por Róber el 06-12-2026 como una única actualización sobre 0.14.34. Rama `motor-rules-01435`, iniciada desde main. Primer avance de código: ventana estricta de 10 s para avisos de tren, traslado y enlace; bloqueo global durante conducción; clasificación de terminales de vía única; filtro de relevancia y primer registro de emisión. Commits 6605688ce56bcb7fdbc0ee41eff637cd13ace4f7, 61f50a3e6ea0f96c0f1c9ac159fb75b9733bb645 y 7952097621d15681a93ec52dcc8d299a89f5a36f. Pendiente completar auditoría de todas las reglas, rearme real, actualización silenciosa y caducidad, identidad del paso, trazabilidad de rechazos y pruebas de regresión; no se ha compilado ni publicado. Mantener firma original y protocolo Zepp, no modificar la versión validada ni el enlace de descarga existente. No publicar hasta superar pruebas. La rama contiene cambios parciales, no una candidata instalable.
+
 ## 0.14.34 — aviso de paso previsto
 
 La columna Estació indica posición actual, no la estación consultada de la previsión. Se elimina ese filtro erróneo en avisos; se conserva la hora obtenida de la tabla de la vía objetivo, tren correcto, frescura, margen y vuelta objetivo. Regresión nocturna y de aproximación. CI, firma original y publicación verificadas. Pendiente validación real. SHA-256 19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d.
