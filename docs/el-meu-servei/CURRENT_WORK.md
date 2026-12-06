@@ -1,5 +1,9 @@
 # Trabajo en curso
 
+## 0.14.35 — integración del reglamento de avisos
+
+Cambios de rama retomados: ventana estricta, filtro durante CON, relevancia por fila, terminales, aliases M/P, actualización y rearme según previsión válida, supresión de aviso secundario en traslado propio, proyección sin límite fijo, registro local y control de permisos. Balance 0.6.0 cambia etiqueta a El meu tren sin cambio de protocolo. Pendiente CI y validación real; la identidad de vuelta ante retrasos extremos sigue siendo una estimación (P02).
+
 ## 0.14.35 — implementación integral de ALERT_RULES.md
 
 Petición adicional confirmada: sustituir «Nostre tren» por «El meu tren» en Ull Android y miniapp Balance. Cambios de texto y expectativa de prueba guardados en rama motor-rules-01435 (a6b8322d059cea913cfcfd60f37334d176eab94b, 9447ffdab721254cb192129b9b4c5e2872d37fb4, 43ac918426fb2cbca9c55cf4b7fa4d081f4696d5). El reloj requiere actualizar su miniapp para cambiar la etiqueta local; no cambia protocolo. Pendiente prueba y empaquetado.
