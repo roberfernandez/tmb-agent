@@ -17,7 +17,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A08. Confirmado por Róber (06-12-2026): si el traslado a otra estación tiene como finalidad exclusiva tomar el tren asignado y se puede viajar en ese mismo tren, avisar del paso objetivo por la estación y vía donde se espera, con previsión corporativa y margen A02, tanto en adelantos como en retrasos. No avisar otra vez al llegar al punto de relevo por el mismo embarque. Aplicable a todos los servicios, estaciones y trenes de este tipo, antes y después de medianoche. A08 revisada y confirmada.
 - A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas. Confirmado por Róber (06-12-2026): La Pau y Trinitat Nova tienen una única vía operativa a efectos del servicio; nunca clasificar un traslado con destino a estas terminales como enlace por vía contraria por comparar las vías del horario. La casuística de enlace por vía contraria corresponde a estaciones intermedias. Confirmado por Róber: un único aviso agrupando todas las opciones válidas de traslado, no un aviso por tren. Confirmado por Róber: aplicar A02 al primer tren válido de enlace y agrupar todas las opciones válidas en el único aviso. A09 revisada y confirmada.
 - A10. Confirmado por Róber (06-12-2026): cuando el traslado tiene como finalidad realizar una pieza EST en otra estación, sin toma de tren asignado, respetar el horario impreso del servicio independientemente de la circulación (aunque se viaje en metro). Avisar con margen A02 respecto al inicio previsto del traslado; preservar la hora de presencia y duración de la pieza EST. A10 revisada y confirmada.
-- A11. Los avisos con tren usan exclusivamente Miralín corporativo, nunca horario teórico presentado como llegada real.
+- A11. Confirmado por Róber (06-12-2026): todas las predicciones y avisos dependientes de tren usan exclusivamente Miralín corporativo real. Su disponibilidad es condición fundamental de funcionamiento; nunca sustituirla por horarios teóricos ni otras fuentes. Sin datos válidos no inventar previsión ni emitir aviso de tren basado en horario; conservar A10 para traslados independientes. A11 revisada y confirmada.
 - A12. Exigir datos corporativos frescos (máximo 60 segundos en la política actual).
 - A13. Usar la hora de la tabla de la estación y vía objetivo; la columna Estació/Via de la fila indica ubicación actual, no destino de la previsión.
 - A14. No exigir presencia física del tren en el andén para avisar anticipadamente.
@@ -68,6 +68,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Conducción aún activa, incluso tras fin teórico | Ningún aviso del motor de ningún tipo |
 | Fin real de conducción con siguiente aviso fuera de margen | No recuperar aviso tardío (A02) |
 | Selección manual | No anunciar pieza posterior prematuramente |
+| Miralín no disponible | No sustituir previsiones por horario impreso; mantener A10 para traslados independientes |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
 | Actualizaciones repetidas / confirmación de toma | Un aviso, sin vibración secundaria |
 | Cambio de servicio, fin, desactivación | Limpiar avisos sin borrar notificación permanente indebidamente |
