@@ -13,7 +13,7 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 - A06. Confirmado por Róber (06-12-2026): la jornada es continua al cruzar medianoche cualquier día de la semana, no solo fines de semana; habitualmente trabaja después de las 00:00. 24:35 equivale a 00:35 del día siguiente. Conservar identidad de servicio, fila, seguimiento y estado de avisos, sin reinicios ni cambio de jornada por fecha civil. A06 revisada y confirmada.
 
 ## Tipo de aviso y fuente
-- A07. Toma directa (caso 1 confirmado por Róber): tren asignado, estación de embarque y vía correspondiente.
+- A07. Toma directa: tren asignado, estación de embarque y vía correspondiente. Confirmado por Róber (06-12-2026): la referencia del aviso es la previsión actualizada del paso objetivo de Miralín, tanto si se adelanta como si se retrasa respecto al servicio; respetar A01, A02 y A03. El horario impreso identifica la actividad, no fija la hora de aviso. A07 revisada y confirmada.
 - A08. Traslado en el mismo tren: avisar del paso por la estación donde se espera, no de la llegada al punto de relevo; no generar un aviso adicional allí por el mismo embarque.
 - A09. Traslado en sentido contrario para enlazar: usar opciones reales de enlace, indicando trenes, horas y márgenes; el Ull muestra la última opción válida conforme a decisiones previas.
 - A10. Traslado independiente (caso 2 confirmado, destino pieza EST): usar exclusivamente la hora de inicio del servicio; no confundirlo con un traslado vinculado a un tren.
@@ -52,6 +52,8 @@ Este documento organiza 24 reglas de referencia; las propuestas pendientes no so
 | Avisos desactivados | No emitir |
 | Hora teórica de toma superada, tren todavía no llega | Mantener espera hasta evidencia de llegada correcta o selección manual (A04) |
 | Toma directa, tren aún lejos | Aviso a 5 min del paso objetivo |
+| Toma teórica 23:30, previsión 23:42 | Aviso 23:37 con margen 5 min |
+| Toma teórica 23:30, previsión 23:20 | Aviso 23:15 si cumple A01/A02/A03 y es el paso objetivo |
 | Traslado en el tren asignado | Aviso en origen; no repetir en relevo |
 | Traslado de enlace por vía contraria | Opciones válidas y márgenes |
 | Traslado con obligación horaria independiente | Aviso por horario |
