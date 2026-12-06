@@ -13,16 +13,16 @@
     "signingCertificateSha256": "8892fa0f4f446685f24eda202b4ee5493792f064291e2bddd7e33060046b7f56",
     "historicalLocalCommit": "83a45fd2091656dfe43db7fed26a3bc55580242e",
     "validatedGithubCommit": "3f832ac469f54e6e5f5e61377bb88f9febfef74e",
-    "nextVersion": "0.14.34",
-    "candidateCommit": "0b285e27d34ba2876d010a2c7050e2bd9f49e4ae",
-    "candidateVersionCode": 51,
-    "candidateApkSha256": "19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d",
+    "nextVersion": "0.14.35",
+    "candidateCommit": "241fd49b593425a58a065679bff65de01d443381",
+    "candidateVersionCode": 52,
+    "candidateApkSha256": "d325729f661f95689d409c52c6f9a75fefdb4ff11704c87dc4fd9386ddf87719",
     "status": "candidate-awaiting-user-validation",
     "previousCandidate": {
-      "version": "0.14.33",
-      "versionCode": 50,
-      "apkSha256": "53eb0662dd4e1628335db3452439e1b31a716065c1f593e02a84fc29977f8435",
-      "commit": "2c1e02911669c3ede3f3ee8540fcbed62d6e0191"
+      "version": "0.14.34",
+      "versionCode": 51,
+      "apkSha256": "19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d",
+      "commit": "0b285e27d34ba2876d010a2c7050e2bd9f49e4ae"
     }
   },
   "ios": {
@@ -45,13 +45,13 @@
     ],
     "status": "operational-verified",
     "normalChatTriggerVerified": true,
-    "verifiedCommit": "0b285e27d34ba2876d010a2c7050e2bd9f49e4ae",
-    "verifiedRunId": 47587264376,
-    "artifactId": 15961405110,
-    "artifactName": "El-meu-servei-motor-0.14.34-signed",
-    "releaseTag": "el-meu-servei-motor-v0.14.34",
-    "releaseApkSha256": "19f3df9f3205f8102f74329e0fd6c107b7507cddec99657c3e563ffb9551e12d",
-    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.34/El-meu-servei-motor-0.14.34.apk"
+    "verifiedCommit": "241fd49b593425a58a065679bff65de01d443381",
+    "verifiedRunId": 47606708167,
+    "artifactId": 15969572471,
+    "artifactName": "El-meu-servei-motor-0.14.35-signed",
+    "releaseTag": "el-meu-servei-motor-v0.14.35",
+    "releaseApkSha256": "d325729f661f95689d409c52c6f9a75fefdb4ff11704c87dc4fd9386ddf87719",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.35/El-meu-servei-motor-0.14.35.apk"
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
@@ -103,6 +103,17 @@
       "status": "candidate-awaiting-real-device-test",
       "nodeRegression": "passed",
       "previousDesignFeedback": "0.4.0 looks good; gray dividers invisible; user requested sculpted body and finer details"
+    },
+    "design060": {
+      "watch": "0.6.0",
+      "motor": "0.14.35",
+      "status": "zip-tested-awaiting-local-zeus-and-device",
+      "nodeRegression": "passed",
+      "watchPackageSha256": "a85a771169057d2f32956c7b5f22f0e2bffa9a3ff063df50e482e4a2e19c2e90",
+      "changes": [
+        "El meu tren"
+      ],
+      "protocol": 1
     }
   },
   "motorAlertFix": {
@@ -140,5 +151,13 @@
       "Use matching platform forecast even when train position is another station",
       "Preserve projected lap filter, deduplication and freshness"
     ]
+  },
+  "motorRules": {
+    "version": "0.14.35",
+    "status": "signed-candidate-awaiting-real-test",
+    "runId": 47606708167,
+    "artifactId": 15969572471,
+    "reference": "ALERT_RULES.md",
+    "remaining": "P02 exact lap identification under extreme delays remains estimated; real Android/Zepp delivery unverified"
   }
 }
