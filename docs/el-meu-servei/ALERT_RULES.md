@@ -54,7 +54,7 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 - P05: la fecha de caducidad se fija al emitir; decidir actualización silenciosa o cancelación/rearme si la previsión cambia. Revisar la tolerancia de aviso tardío y recuperación de conexión.
 - P06: implementar y verificar diagnóstico ya aprobado de motivos de emisión y supresión sin datos personales/credenciales; comprobar permisos y recepción real en móvil/reloj. Una publicación Android no garantiza recepción en el reloj.
 - P07: la regla de traslado independiente examina filas por horario; probar que no emite para piezas pasadas o saltadas manualmente.
-- P08: confirmar comportamiento ante ausencia de datos; proponer mostrar incertidumbre sin inventar llegada o confirmar embarque.
+- P08: Confirmado por Róber (06-12-2026): si el tren asignado desaparece de las previsiones corporativas (p. ej. servicio parcial), conservar la actividad pendiente y su identidad, sin inventar hora ni emitir avisos de ese tren, hasta que reaparezca con previsión válida o se seleccione manualmente otra actividad. Al recuperar datos aplicar A02 y P01; no inferir embarque ni cambiar de tren automáticamente. Pendiente implementar/verificar y concretar presentación de incertidumbre.
 
 ## Matriz mínima de regresión
 | Caso | Resultado esperado |
@@ -80,6 +80,7 @@ Se conserva la numeración técnica A01–A24 para no romper referencias; la num
 | Conducción aún activa, incluso tras fin teórico | Ningún aviso del motor de ningún tipo |
 | Fin real de conducción con siguiente aviso fuera de margen | No recuperar aviso tardío (A02) |
 | Selección manual | No anunciar pieza posterior prematuramente |
+| Tren asignado desaparece por parcial | Mantener espera, sin avisos ni ETA inventada; recuperar seguimiento válido o cambio manual |
 | Miralín no disponible | No sustituir previsiones por horario impreso; mantener A10 para traslados independientes |
 | Datos >60 s o tren incorrecto | No emitir aviso de toma |
 | STOP: tiempo restante constante en 5 min pese al avance de la hora prevista | No repetir aviso |
