@@ -11,12 +11,33 @@ final class ZeppStatusBridge implements AutoCloseable {
     private volatile boolean closed;
     private volatile String snapshot = "{\"protocol\":1,\"active\":false}";
     private volatile String display = "null";
+    private volatile String board = "{\"protocol\":1,\"rows\":[]}";
     ZeppStatusBridge(int port) { this.port = port; }
     void publish(String title, String summary, long timestamp) {
         snapshot = "{\"protocol\":1,\"active\":true,\"title\":" + quote(title)
             + ",\"summary\":" + quote(summary) + ",\"timestamp\":" + timestamp + "}";
     }
     void publishDisplay(String json) { display = json; }
+    void publishBoard(CorporateBoardParser.Board value, String station, long timestamp) {
+        StringBuilder out = new StringBuilder("{\"protocol\":1,\"station\":");
+        out.append(quote(station)).append(",\"updatedAt\":").append(timestamp).append(",\"rows\":[");
+        boolean first = true;
+        for (CorporateBoardParser.Track track : new CorporateBoardParser.Track[]{value.via1, value.via2}) {
+            for (java.util.List<String> cells : track.rows) {
+                if (!first) out.append(",");
+                first = false;
+                String train = cell(cells, 0), time = cell(cells, 1), gap = cell(cells, 2);
+                String place = cell(cells, 3), via = cell(cells, 4);
+                out.append("{\"train\":").append(quote(train)).append(",\"time\":").append(quote(time))
+                    .append(",\"gap\":").append(quote(gap)).append(",\"station\":").append(quote(place))
+                    .append(",\"track\":").append(quote(via.isEmpty() ? "Via " + track.number : via)).append("}");
+            }
+        }
+        board = out.append("]}").toString();
+    }
+    private static String cell(java.util.List<String> cells, int index) {
+        return index < cells.size() ? cells.get(index) : "";
+    }
     static String attachDisplay(String legacy, String display) {
         return legacy.substring(0, legacy.length() - 1) + ",\"display\":" + display + "}";
     }
