@@ -209,7 +209,7 @@ public final class CorporateEyeService extends Service {
                             || error instanceof SecurityException) blocked = true;
                     }
                     render();
-                    if (!blocked && watchesTrain()) {
+                    if (!blocked && (watchesTrain() || "board".equals(mode))) {
                         ui.removeCallbacks(poll);
                         ui.postDelayed(poll, REFRESH_MS);
                     }
@@ -278,7 +278,7 @@ public final class CorporateEyeService extends Service {
         }
         if (intent != null) {
             String requestedMode = intent.getStringExtra(EXTRA_MODE);
-            if ("service".equals(requestedMode)) {
+            if ("board".equals(requestedMode)) {\n                mode = "board";\n                selectionKind = CorporateServicePlan.Selection.IDLE;\n                servicePlan = null;\n                duty = null;\n                previewOnly = false;\n                activeDutyJson = "";\n                takeoverAt = -1;\n                viewerPlan = null;\n                stop = CorporateServicePlan.FIRST_STOP;\n                targetVia = 0;\n            } else if ("service".equals(requestedMode)) {
                 String schedule = intent.getStringExtra(EXTRA_SCHEDULE);
                 String date = intent.getStringExtra(EXTRA_SERVICE_DATE);
                 try {
@@ -337,7 +337,7 @@ public final class CorporateEyeService extends Service {
             serviceRowBounds = intent.getStringExtra(EXTRA_SERVICE_ROW_BOUNDS);
         }
         if (viewer != null) { viewer.close(); viewer = null; }
-        if (!Settings.canDrawOverlays(this)) {
+        if (!"board".equals(mode) && !Settings.canDrawOverlays(this)) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -359,7 +359,7 @@ public final class CorporateEyeService extends Service {
         selectionGeneration++;
         ui.removeCallbacks(poll);
         ui.removeCallbacks(ageTick);
-        if (watchesTrain()) ui.post(poll);
+        if (watchesTrain() || "board".equals(mode)) ui.post(poll);
         ui.post(ageTick);
         return START_NOT_STICKY;
     }
