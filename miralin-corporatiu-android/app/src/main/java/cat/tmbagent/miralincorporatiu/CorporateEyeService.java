@@ -131,6 +131,7 @@ public final class CorporateEyeService extends Service {
                     CredentialVault.Login login = new CredentialVault(CorporateEyeService.this).load();
                     if (login == null) throw new SecurityException("Cal iniciar sessió a l'aplicació.");
                     CorporateBoardParser.Board board = client.fetch(login.username, login.password, requestedStop);
+                    zeppBridge.publishBoard(board, CorporateServicePlan.stationName(Integer.toString(requestedStop)), System.currentTimeMillis());
                     mdm = board.mdm;
                     if (requestedKind == CorporateServicePlan.Selection.CONNECTION) {
                         CorporateBoardParser.Board other = client.fetch(login.username, login.password, destination);
