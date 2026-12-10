@@ -154,24 +154,38 @@ Page(BasePage({
 
 '@
 $side = @'
-Page({
+import { BaseSideService } from '@zeppos/zml/base-side'
+
+AppSideService(BaseSideService({
   onRequest(req, res) {
-    if (req.method === 'miralin.consultar') {
-      res(null, {
-        station: req.params && req.params.station ? req.params.station : 'La Pau',
-        rows: [
-          { train: '403', time: '20:53', gap: '05:26', station: 'Jaume I', track: 'Via 2' },
-          { train: '404', time: '20:59', gap: '05:49', station: 'Verdaguer', track: 'Via 2' },
-          { train: '405', time: '21:02', gap: '03:06', station: 'Alfons X', track: 'Via 2' },
-          { train: '407', time: '21:09', gap: '07:26', station: 'Via Júlia', track: 'Via 2' },
-          { train: '410', time: '21:15', gap: '06:14', station: 'Llucmajor', track: 'Via 1' },
-        ],
-      })
-    } else {
-      res(null, { connected: true })
+    if (req.method !== 'miralin.consultar') {
+      res(null, { ok: false, error: 'Peticio desconeguda' })
+      return
     }
+    fetch({
+      url: 'http://127.0.0.1:18766/board',
+      method: 'GET',
+    }).then((response) => {
+      const body = typeof response.body === 'string'
+        ? JSON.parse(response.body)
+        : response.body
+      if (!body || body.protocol !== 1 || !Array.isArray(body.rows)) {
+        throw new Error('Resposta invalida')
+      }
+      res(null, {
+        ok: true,
+        station: body.station || (req.params && req.params.station) || 'La Pau',
+        rows: body.rows,
+        updatedAt: body.updatedAt || 0,
+      })
+    }).catch((error) => {
+      res(null, {
+        ok: false,
+        error: String(error).slice(0, 100),
+      })
+    })
   },
-})
+}))
 
 '@
 Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
