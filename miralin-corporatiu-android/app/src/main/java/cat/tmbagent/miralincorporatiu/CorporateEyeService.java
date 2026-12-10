@@ -204,9 +204,10 @@ public final class CorporateEyeService extends Service {
                             || error instanceof CorporateMiralinClient.AuthenticationRedirect
                             || error instanceof SecurityException
                             ? "Accés no disponible · obre l'aplicació" : "Sense connexió · dades anteriors";
-                        if (error instanceof CorporateMiralinClient.AccessDenied
+                        if (!"board".equals(mode)
+                            && (error instanceof CorporateMiralinClient.AccessDenied
                             || error instanceof CorporateMiralinClient.AuthenticationRedirect
-                            || error instanceof SecurityException) blocked = true;
+                            || error instanceof SecurityException)) blocked = true;
                     }
                     render();
                     if (!blocked && (watchesTrain() || "board".equals(mode))) {
