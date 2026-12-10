@@ -40,6 +40,12 @@ public final class ServiceBridgeActivity extends Activity {
         Intent intent = getIntent();
         if (Intent.ACTION_MAIN.equals(intent.getAction())
             && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            Intent bridge = new Intent(this, CorporateEyeService.class)
+                .putExtra(CorporateEyeService.EXTRA_MODE, "board");
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(bridge);
+                else startService(bridge);
+            } catch (Exception ignored) {}
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(VIEWER)));
             finish();
             return;
