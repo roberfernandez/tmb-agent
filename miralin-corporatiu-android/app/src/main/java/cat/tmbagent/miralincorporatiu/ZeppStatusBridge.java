@@ -91,8 +91,12 @@ final class ZeppStatusBridge implements AutoCloseable {
                         if (c == '\r') continue;
                         consecutiveNewlines = c == '\n' ? consecutiveNewlines + 1 : 0;
                     }
-                    boolean ok = line.toString("US-ASCII").matches("GET /status HTTP/1\\.[01]");
-                    byte[] body = (ok ? attachDisplay(snapshot, display) : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
+                    String request = line.toString("US-ASCII");
+                    boolean status = request.matches("GET /status HTTP/1\\.[01]");
+                    boolean boardRequest = request.matches("GET /board HTTP/1\\.[01]");
+                    boolean ok = status || boardRequest;
+                    byte[] body = (status ? attachDisplay(snapshot, display)
+                        : boardRequest ? board : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
                     OutputStream output = socket.getOutputStream();
                     output.write(("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found")
                         + "\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: "
