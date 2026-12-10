@@ -278,7 +278,18 @@ public final class CorporateEyeService extends Service {
         }
         if (intent != null) {
             String requestedMode = intent.getStringExtra(EXTRA_MODE);
-            if ("board".equals(requestedMode)) {\n                mode = "board";\n                selectionKind = CorporateServicePlan.Selection.IDLE;\n                servicePlan = null;\n                duty = null;\n                previewOnly = false;\n                activeDutyJson = "";\n                takeoverAt = -1;\n                viewerPlan = null;\n                stop = CorporateServicePlan.FIRST_STOP;\n                targetVia = 0;\n            } else if ("service".equals(requestedMode)) {
+            if ("board".equals(requestedMode)) {
+                mode = "board";
+                selectionKind = CorporateServicePlan.Selection.IDLE;
+                servicePlan = null;
+                duty = null;
+                previewOnly = false;
+                activeDutyJson = "";
+                takeoverAt = -1;
+                viewerPlan = null;
+                stop = CorporateServicePlan.FIRST_STOP;
+                targetVia = 0;
+            } else if ("service".equals(requestedMode)) {
                 String schedule = intent.getStringExtra(EXTRA_SCHEDULE);
                 String date = intent.getStringExtra(EXTRA_SERVICE_DATE);
                 try {
