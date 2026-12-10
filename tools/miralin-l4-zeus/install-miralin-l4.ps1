@@ -63,7 +63,7 @@ Page(BasePage({
       align_h: align.CENTER_H, align_v: align.CENTER_V,
     })
     const cols = ['Tren', 'Hora', 'Temps', 'Estació', 'Via']
-    const widths = [58, 60, 62, 150, 58]
+    const widths = [64, 76, 72, 174, 76]
     let x = 10
     cols.forEach((label, i) => {
       this.add(widget.TEXT, {
@@ -89,16 +89,16 @@ Page(BasePage({
       })
       return
     }
-    const rows = this.state.rows.slice(this.state.offset, this.state.offset + 5)
+    const rows = this.state.rows.slice(this.state.offset, this.state.offset + 4)
     rows.forEach((row, i) => {
-      const y = 112 + i * 48
+      const y = 120 + i * 62
       this.add(widget.LINE, { x: 8, y: y - 2, x2: W - 8, y2: y - 2, color: 0xff334052, line_width: 1 })
       const values = [row.train, row.time, row.gap, row.station, row.track]
       let px = 10
       values.forEach((value, col) => {
         this.add(widget.TEXT, {
           x: px, y, w: widths[col], h: 42,
-          text: String(value || '—'), text_size: col === 3 ? 12 : 15,
+          text: String(value || '—'), text_size: col === 3 ? 15 : 20,
           color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V,
         })
         px += widths[col]
@@ -140,7 +140,7 @@ Page(BasePage({
       this.render()
     })
     onGesture(GESTURE_DOWN, () => {
-      this.state.offset = Math.min(Math.max(0, this.state.rows.length - 5), this.state.offset + 1)
+      this.state.offset = Math.min(Math.max(0, this.state.rows.length - 4), this.state.offset + 1)
       this.render()
     })
   },
