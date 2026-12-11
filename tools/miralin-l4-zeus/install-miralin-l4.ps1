@@ -255,11 +255,15 @@ if ($manifest.app.appId -eq 71264193) { throw 'App ID belongs to El meu servei; 
 if (-not $manifest.app.icon) { throw 'No existing icon configured in app.json' }
 $iconPaths = @()
 foreach ($target in $manifest.targets.PSObject.Properties.Name) {
-    $iconPath = Join-Path (Join-Path (Join-Path $root 'assets') $target) $manifest.app.icon
-    if (-not (Test-Path -LiteralPath $iconPath -PathType Leaf)) { throw "Existing target icon not found: $iconPath" }
-    $iconPaths += $iconPath
+    $assetsRoot = Join-Path $root 'assets'
+    $directories = @(Get-ChildItem -LiteralPath $assetsRoot -Directory | Where-Object { $_.Name -eq $target -or $_.Name.StartsWith($target + '.') })
+    foreach ($directory in $directories) {
+        $iconPath = Join-Path $directory.FullName $manifest.app.icon
+        if (Test-Path -LiteralPath $iconPath -PathType Leaf) { $iconPaths += $iconPath }
+    }
 }
-if ($iconPaths.Count -eq 0) { throw 'No Zepp target icons found' }
+$iconPaths = @($iconPaths | Sort-Object -Unique)
+if ($iconPaths.Count -eq 0) { throw 'No existing Zepp target icons found' }
 Add-Type -AssemblyName System.Drawing
 $work = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 [void](New-Item -ItemType Directory -Path $work)
