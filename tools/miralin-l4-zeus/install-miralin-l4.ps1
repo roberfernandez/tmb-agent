@@ -12,6 +12,10 @@ const GOLD = 0xffffd400
 const WHITE = 0xffffffff
 const MUTED = 0xffb7c1d1
 const BG = 0xff081321
+const HEADER = 0xffffa800
+const ROW_A = 0xfffff4c2
+const ROW_B = 0xffffd86a
+const DARK = 0xff151515
 
 function textStyle(x, y, w, h, value, size, color, alignH = align.CENTER_H) {
   return createWidget(widget.TEXT, {
@@ -50,25 +54,20 @@ Page(BasePage({
     this.clear()
     setStatusBarVisible(false)
     this.add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
+    this.add(widget.FILL_RECT, { x: 8, y: 8, w: W - 16, h: 38, color: HEADER })
     this.add(widget.TEXT, {
-      x: 18, y: 10, w: W - 36, h: 34,
-      text: 'MIRALÍN L4',
-      text_size: 22, color: GOLD,
-      align_h: align.CENTER_H, align_v: align.CENTER_V,
-    })
-    this.add(widget.TEXT, {
-      x: 18, y: 45, w: W - 36, h: 28,
-      text: this.state.station,
-      text_size: 18, color: WHITE,
+      x: 18, y: 8, w: W - 36, h: 38,
+      text: this.state.station + ' ▾',
+      text_size: 22, color: DARK,
       align_h: align.CENTER_H, align_v: align.CENTER_V,
     })
     const cols = ['Tren', 'Hora', 'Temps', 'Estació', 'Via']
-    const widths = [64, 76, 72, 174, 76]
+    const widths = [62, 72, 72, 180, 62]
     let x = 10
     cols.forEach((label, i) => {
       this.add(widget.TEXT, {
-        x, y: 82, w: widths[i], h: 24,
-        text: label, text_size: 12, color: GOLD,
+        x, y: 52, w: widths[i], h: 24,
+        text: label, text_size: 14, color: GOLD,
         align_h: align.CENTER_H, align_v: align.CENTER_V,
       })
       x += widths[i]
@@ -91,24 +90,42 @@ Page(BasePage({
     }
     const rows = this.state.rows.slice(this.state.offset, this.state.offset + 4)
     rows.forEach((row, i) => {
-      const y = 120 + i * 62
-      this.add(widget.LINE, { x: 8, y: y - 2, x2: W - 8, y2: y - 2, color: 0xff334052, line_width: 1 })
+      const y = 84 + i * 58
+      this.add(widget.FILL_RECT, { x: 8, y: y - 2, w: W - 16, h: 54, color: i % 2 === 0 ? ROW_A : ROW_B })
       const values = [row.train, row.time, row.gap, row.station, row.track]
       let px = 10
       values.forEach((value, col) => {
         this.add(widget.TEXT, {
           x: px, y, w: widths[col], h: 42,
-          text: String(value || '—'), text_size: col === 3 ? 15 : 20,
-          color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V,
+          text: String(value || '—'), text_size: col === 3 ? 17 : 23,
+          color: DARK, align_h: align.CENTER_H, align_v: align.CENTER_V,
         })
         px += widths[col]
       })
     })
     this.add(widget.TEXT, {
-      x: 25, y: H - 34, w: W - 50, h: 24,
-      text: '↑↓ desplaçar · actualització real',
-      text_size: 11, color: MUTED,
+      x: 25, y: H - 32, w: W - 50, h: 24,
+      text: '▲ / ▼ tocar per desplaçar · dades reals',
+      text_size: 11, color: WHITE,
       align_h: align.CENTER_H, align_v: align.CENTER_V,
+    })
+    this.add(widget.TEXT, {
+      x: W - 48, y: 8, w: 36, h: 36,
+      text: '▲', text_size: 20, color: DARK,
+      align_h: align.CENTER_H, align_v: align.CENTER_V,
+      click_func: () => {
+        this.state.offset = Math.max(0, this.state.offset - 1)
+        this.render()
+      },
+    })
+    this.add(widget.TEXT, {
+      x: W - 48, y: H - 40, w: 36, h: 30,
+      text: '▼', text_size: 20, color: WHITE,
+      align_h: align.CENTER_H, align_v: align.CENTER_V,
+      click_func: () => {
+        this.state.offset = Math.min(Math.max(0, this.state.rows.length - 4), this.state.offset + 1)
+        this.render()
+      },
     })
   },
 
