@@ -60,10 +60,10 @@ Page(BasePage({
     this.clear()
     setStatusBarVisible(false)
     this.add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
-    this.add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN', text_size: 23, color: GOLD, align_h: align.CENTER_H })
+    this.add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.6', text_size: 23, color: GOLD, align_h: align.CENTER_H })
     this.add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
-      text: this.picking ? 'Torna' : this.state.station,
-      click_func: () => { this.picking = !this.picking; this.render() } })
+      text: this.picking ? 'Tria una estació' : this.state.station,
+      click_func: () => { if (!this.picking) { this.picking = true; this.render() } } })
     if (this.picking) {
       this.add(widget.SCROLL_LIST, { x: 56, y: 98, w: W-112, h: H-190,
         item_config: [{ type_id: 1, item_height: 50, item_bg_color: ROW_A, item_bg_radius: 4,
@@ -185,10 +185,10 @@ Page(BasePage({
 
   build() {
     this.generation = 0
-    this.picking = false
+    this.picking = true
     this.widgets = []
     this.footer = []
-    this.load()
+    this.render()
   },
 
   onDestroy() {
@@ -238,4 +238,9 @@ AppSideService(BaseSideService({
 '@
 Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
 Set-Content (Join-Path $root 'app-side\index.js') $side -Encoding UTF8
-Write-Output 'MiralinL4 preparado'
+$manifestPath = Join-Path $root 'app.json'
+$manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$manifest.app.version.code = 7
+$manifest.app.version.name = '1.0.6'
+[IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
+Write-Output 'MiralinL4 1.0.6 preparado'
