@@ -10,3 +10,7 @@ Decisión de Róber: el único selector es la estación. Presentar los datos tal
 
 ## Candidata 0.14.36 · Miralín L4
 Selector por estación y consulta independiente por código 413–434. Cabeceras de vía en la lista nativa y pie corporativo. Validar La Pau (un bloque visible) y Selva de Mar (dos), datos del pie y seguimiento en paralelo en Balance.
+
+## 11-12-2026 — reanudación desde ChatGPT normal
+
+Róber informó de que la miniapp Miralín L4 1.0.6 instalada no permite seleccionar estación ni carga los trenes. Candidata no validada. Código de referencia: `2f96ce93014fd2295d5643a1ab970fb5dba3b29d` (`install-miralin-l4.ps1`), que establece `picking=true` en `build()`, renderiza «MIRALÍN 1.0.6» y «Tria una estació» antes de iniciar cualquier consulta, y solo llama a `load()` tras elegir una estación. Si el reloj muestra «Consultant Miralín» inmediatamente al abrir, no coincide con esa ruta inicial: comprobar primero pantalla real, artefacto instalado y ejecución del instalador; no atribuirlo todavía a BLE ni al motor. Si aparece el selector, comprobar toque en una fila y después consulta al puente. Mantener versión funcional de scroll `446e0bc0118275bd966b0d56197b2f4328b7098c` como referencia. No eliminar filas por número de tren sin contrastar la consulta corporativa. No se modificó código ni se compiló ninguna candidata en esta reanudación; siguiente prueba: abrir miniapp y observar pantalla inicial antes de tocar nada.
