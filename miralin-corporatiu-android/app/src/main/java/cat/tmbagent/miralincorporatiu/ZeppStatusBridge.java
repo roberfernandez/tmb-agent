@@ -13,27 +13,59 @@ final class ZeppStatusBridge implements AutoCloseable {
     private volatile String display = "null";
     private volatile String board = "{\"protocol\":1,\"rows\":[]}";
     ZeppStatusBridge(int port) { this.port = port; }
+    interface StationReader { CorporateBoardParser.Board read(int stop) throws Exception; }
+    private StationReader stationReader;
+    private final java.util.concurrent.ExecutorService stationWorker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private int cachedStop;
+    private long cachedAt;
+    private String cachedBoard;
+    private boolean reading;
+    void setStationReader(StationReader reader) { stationReader = reader; }
+    private synchronized String stationBoard(int stop) {
+        long now = System.currentTimeMillis();
+        if (cachedStop == stop && now - cachedAt < 15000) return cachedBoard;
+        if (!reading && !closed && stationReader != null) {
+            reading = true;
+            stationWorker.execute(() -> {
+                String result;
+                try {
+                    result = boardJson(stationReader.read(stop), CorporateServicePlan.stationName(String.valueOf(stop)), System.currentTimeMillis());
+                } catch (Exception ex) { result = "{\"error\":\"Consulta no disponible\"}"; }
+                synchronized (this) {
+                    cachedBoard = result;
+                    cachedStop = stop;
+                    cachedAt = System.currentTimeMillis();
+                    reading = false;
+                }
+            });
+        }
+        return "{\"pending\":true}";
+    }
     void publish(String title, String summary, long timestamp) {
         snapshot = "{\"protocol\":1,\"active\":true,\"title\":" + quote(title)
             + ",\"summary\":" + quote(summary) + ",\"timestamp\":" + timestamp + "}";
     }
     void publishDisplay(String json) { display = json; }
     void publishBoard(CorporateBoardParser.Board value, String station, long timestamp) {
+        board = boardJson(value, station, timestamp);
+    }
+    static String boardJson(CorporateBoardParser.Board value, String station, long timestamp) {
         StringBuilder out = new StringBuilder("{\"protocol\":1,\"station\":");
-        out.append(quote(station)).append(",\"updatedAt\":").append(timestamp).append(",\"rows\":[");
+        out.append(quote(station)).append(",\"mdm\":").append(quote(value.mdm)).append(",\"footer\":").append(quote(value.footer)).append(",\"updatedAt\":").append(timestamp).append(",\"rows\":[");
         boolean first = true;
         for (CorporateBoardParser.Track track : new CorporateBoardParser.Track[]{value.via1, value.via2}) {
+            if (!track.visible) continue;
             for (java.util.List<String> cells : track.rows) {
                 if (!first) out.append(",");
                 first = false;
                 String train = cell(cells, 0), time = cell(cells, 1), gap = cell(cells, 2);
                 String place = cell(cells, 3), via = cell(cells, 4);
-                out.append("{\"train\":").append(quote(train)).append(",\"time\":").append(quote(time))
+                out.append("{\"section\":").append(track.number).append(",\"train\":").append(quote(train)).append(",\"time\":").append(quote(time))
                     .append(",\"gap\":").append(quote(gap)).append(",\"station\":").append(quote(place))
                     .append(",\"track\":").append(quote(via.isEmpty() ? "Via " + track.number : via)).append("}");
             }
         }
-        board = out.append("]}").toString();
+        return out.append("]}").toString();
     }
     private static String cell(java.util.List<String> cells, int index) {
         return index < cells.size() ? cells.get(index) : "";
@@ -94,9 +126,12 @@ final class ZeppStatusBridge implements AutoCloseable {
                     String request = line.toString("US-ASCII");
                     boolean status = request.matches("GET /status HTTP/1\\.[01]");
                     boolean boardRequest = request.matches("GET /board HTTP/1\\.[01]");
-                    boolean ok = status || boardRequest;
+                    java.util.regex.Matcher selected = java.util.regex.Pattern.compile("GET /board/([0-9]{3}) HTTP/1\\.[01]").matcher(request);
+                    int stop = selected.matches() ? Integer.parseInt(selected.group(1)) : 0;
+                    boolean stationRequest = stop >= 413 && stop <= 434;
+                    boolean ok = status || boardRequest || stationRequest;
                     byte[] body = (status ? attachDisplay(snapshot, display)
-                        : boardRequest ? board : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
+                        : stationRequest ? stationBoard(stop) : boardRequest ? board : "{\"error\":\"not found\"}").getBytes(StandardCharsets.UTF_8);
                     OutputStream output = socket.getOutputStream();
                     output.write(("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found")
                         + "\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: "
@@ -110,6 +145,7 @@ final class ZeppStatusBridge implements AutoCloseable {
     }
     @Override public void close() {
         closed = true;
+        stationWorker.shutdownNow();
         display = "null";
         snapshot = "{\"protocol\":1,\"active\":false}";
         ServerSocket listener = server;

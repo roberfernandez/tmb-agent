@@ -187,3 +187,6 @@ nativa firmada; una PWA sin servidor no puede eludir esa política.
 
 - La 0.14.29 deberá probarse sobre una 0.14.28 instalada, sin desinstalar.
 - La PWA iPhone deberá probarse en Safari real de un compañero.
+
+## Candidata 0.14.36 · Miralín L4
+Selector por estación y consulta independiente por código 413–434. Cabeceras de vía en la lista nativa y pie corporativo. Validar La Pau (un bloque visible) y Selva de Mar (dos), datos del pie y seguimiento en paralelo en Balance.

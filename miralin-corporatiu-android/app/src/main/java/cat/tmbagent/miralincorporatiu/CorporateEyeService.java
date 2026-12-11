@@ -237,6 +237,11 @@ public final class CorporateEyeService extends Service {
 
     @Override public void onCreate() {
         super.onCreate();
+        zeppBridge.setStationReader(boardStop -> {
+            CredentialVault.Login login = new CredentialVault(this).load();
+            if (login == null) throw new SecurityException();
+            return client.fetch(login.username, login.password, boardStop);
+        });
         zeppBridge.start();
         windows = (WindowManager) getSystemService(WINDOW_SERVICE);
         NotificationManager manager = getSystemService(NotificationManager.class);

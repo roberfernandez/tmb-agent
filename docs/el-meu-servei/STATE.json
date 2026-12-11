@@ -159,5 +159,9 @@
     "artifactId": 15969572471,
     "reference": "ALERT_RULES.md",
     "remaining": "P02 exact lap identification under extreme delays remains estimated; real Android/Zepp delivery unverified"
+  },
+  "zeppStationCandidate": {
+    "version": "0.14.36",
+    "status": "awaiting-build-and-device-test"
   }
 }

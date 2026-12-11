@@ -25,7 +25,18 @@ final class CorporateBoardParser {
             throw new IllegalArgumentException(
                 "No s'han trobat les taules del Miralín corporatiu. Pot haver canviat la pàgina o la sessió.");
         }
-        return new Board(via1, via2, readMdm(doc));
+        Board result = new Board(via1, via2, readMdm(doc));
+        String text = doc.text();
+        result.footer = field(text, "(?i)\\b(?:DESCONNECTADA|CONNECTADA)\\b") + "|" +
+            field(text, "(?i)L[ií]nia\\s+(?:OK|KO)") + "|" +
+            field(text, "(?i)Trens\\s*:\\s*[0-9]+") + "|" +
+            field(text, "(?i)Ind\\.?\\s*Reg\\.?\\s*:\\s*[0-9]+");
+        return result;
+    }
+
+    private static String field(String text, String pattern) {
+        java.util.regex.Matcher match = java.util.regex.Pattern.compile(pattern).matcher(text);
+        return match.find() ? match.group() : "";
     }
 
     private static final java.util.regex.Pattern MDM = java.util.regex.Pattern.compile(
@@ -63,6 +74,15 @@ final class CorporateBoardParser {
     private static Track parseTrack(Document doc, String tableId, int number) {
         Element root = doc.getElementById(tableId);
         if (root == null) root = doc.getElementById(tableId + "_data");
+        boolean visible = true;
+        for (Element ancestor = root; ancestor != null; ancestor = ancestor.parent()) {
+            String style = ancestor.attr("style").replaceAll("\\s+", "").toLowerCase(java.util.Locale.ROOT);
+            if (ancestor.hasAttr("hidden") || ancestor.hasClass("ui-helper-hidden") ||
+                "true".equals(ancestor.attr("aria-hidden")) || style.contains("display:none")) {
+                visible = false;
+                break;
+            }
+        }
         if (root == null) return new Track(number, false, Collections.emptyList(), Collections.emptyList());
 
         Element table = root.tagName().equalsIgnoreCase("table") ? root : root.selectFirst("table");
@@ -105,7 +125,9 @@ final class CorporateBoardParser {
             }
             if (rows.size() > 150) throw new IllegalArgumentException("Taula de la via " + number + " massa gran.");
         }
-        return new Track(number, true, Collections.unmodifiableList(new ArrayList<>(headers)), Collections.unmodifiableList(new ArrayList<>(rows)));
+        Track track = new Track(number, true, Collections.unmodifiableList(new ArrayList<>(headers)), Collections.unmodifiableList(new ArrayList<>(rows)));
+        track.visible = visible;
+        return track;
     }
 
     private static String cleanText(Element element) {
@@ -118,6 +140,7 @@ final class CorporateBoardParser {
     static final class Track {
         final int number;
         final boolean present;
+        boolean visible = true;
         final List<String> headers;
         final List<List<String>> rows;
 
@@ -134,6 +157,7 @@ final class CorporateBoardParser {
         final Track via2;
 
         final String mdm;
+        String footer = "|||";
 
         Board(Track via1, Track via2) { this(via1, via2, ""); }
 

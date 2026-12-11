@@ -7,3 +7,6 @@ El puente /board concatena via1.rows y via2.rows. Se observó el 413 al principi
 Siguiente cambio pendiente: cabecera Miralín, selector de estación L4 independiente del seguimiento, pie con conexión corporativa, MDM, estado de línea, Trens e Ind. Reg. Leer valores de la consulta de esa estación. Mostrar ausencia de dato si falta. Probar en paralelo con El meu servei. La cifra de filas recibidas no es el contador corporativo de trenes.
 
 Decisión de Róber: el único selector es la estación. Presentar los datos tal como los devuelve Miralín corporativo para esa estación, en su orden y con su agrupación original. La vía se muestra como información. No añadir pestañas ni filtros por vía. Verificar el 413 contra la misma consulta antes de eliminar ninguna fila.
+
+## Candidata 0.14.36 · Miralín L4
+Selector por estación y consulta independiente por código 413–434. Cabeceras de vía en la lista nativa y pie corporativo. Validar La Pau (un bloque visible) y Selva de Mar (dos), datos del pie y seguimiento en paralelo en Balance.

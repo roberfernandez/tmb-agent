@@ -94,3 +94,6 @@ El historial técnico completo permanece en Git. Las primeras versiones incorpor
 progresivamente autenticación corporativa, parser de ambas vías, motor flotante,
 cuenta atrás de SORTIDA, servicio automático, visor, persistencia y seguimiento de
 relevos. Los APK conservados se enumeran en `artifacts/el-meu-servei-motor/APK_INDEX.md`.
+
+## Candidata 0.14.36 · Miralín L4
+Selector por estación y consulta independiente por código 413–434. Cabeceras de vía en la lista nativa y pie corporativo. Validar La Pau (un bloque visible) y Selva de Mar (dos), datos del pie y seguimiento en paralelo en Balance.

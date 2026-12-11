@@ -4,6 +4,11 @@ import { createWidget, deleteWidget, widget, align, setStatusBarVisible } from '
 import { BasePage } from '@zeppos/zml/base-page'
 import { getDeviceInfo } from '@zos/device'
 
+const stops = ["La Pau","Besòs","Besòs Mar","El Maresme · Fòrum",
+            "Selva de Mar","Poblenou","Llacuna","Bogatell","Ciutadella · Vila Olímpica",
+            "Barceloneta","Jaume I","Urquinaona","Passeig de Gràcia","Girona",
+            "Verdaguer","Joanic","Alfons X","Guinardó · Hospital de Sant Pau",
+            "Maragall","Llucmajor","Via Júlia","Trinitat Nova"]
 const info = getDeviceInfo()
 const W = info.width
 const H = info.height
@@ -36,6 +41,9 @@ Page(BasePage({
   },
 
   widgets: [],
+  picking: false,
+  generation: 0,
+  footer: [],
 
   clear() {
     this.widgets.forEach((item) => { deleteWidget(item) })
@@ -52,13 +60,23 @@ Page(BasePage({
     this.clear()
     setStatusBarVisible(false)
     this.add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
-    this.add(widget.FILL_RECT, { x: 8, y: 8, w: W - 16, h: 38, color: HEADER })
-    this.add(widget.TEXT, {
-      x: 18, y: 8, w: W - 36, h: 38,
-      text: this.state.station + ' ▾',
-      text_size: 22, color: DARK,
-      align_h: align.CENTER_H, align_v: align.CENTER_V,
-    })
+    this.add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN', text_size: 23, color: GOLD, align_h: align.CENTER_H })
+    this.add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
+      text: this.picking ? 'Torna' : this.state.station,
+      click_func: () => { this.picking = !this.picking; this.render() } })
+    if (this.picking) {
+      this.add(widget.SCROLL_LIST, { x: 56, y: 98, w: W-112, h: H-190,
+        item_config: [{ type_id: 1, item_height: 50, item_bg_color: ROW_A, item_bg_radius: 4,
+          text_view_count: 1, text_view: [{ x: 12, y: 8, w: W-136, h: 38, key: 'name', text_size: 21, color: DARK, action: true }] }],
+        item_config_count: 1, item_space: 3, data_array: stops.map(name => ({ name })), data_count: stops.length,
+        item_click_func: (_, index) => {
+          if (!stops[index]) return
+          this.state.station = stops[index]
+          this.picking = false
+          this.load()
+        } })
+      return
+    }
     const cols = ['Tren', 'Hora', 'Temps', 'Estació', 'Via']
     const widths = [54, 72, 72, W - 316, 38]
     let x = 40
@@ -86,13 +104,19 @@ Page(BasePage({
       })
       return
     }
-    const rows = this.state.rows.map(row => ({
-      ...row, track: String(row.track || '').replace(/^Via\s+/i, '')
-    }))
-    this.add(widget.TEXT, {
-      x: 65, y: H - 80, w: W - 130, h: 30, text: rows.length + ' files',
-      text_size: 18, color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V
+    const rows = []
+    let section = 0
+    this.state.rows.forEach(row => {
+      if (row.section !== section) {
+        section = row.section
+        rows.push({ label: 'Via ' + section })
+      }
+      rows.push({ ...row, track: String(row.track || '').replace(/^Via\s+/i, '') })
     })
+    this.footer.forEach((text, i) => this.add(widget.TEXT, {
+      x: 40, y: H-99+i*25, w: W-80, h: 26, text, text_size: 17,
+      color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V
+    }))
     if (!rows.length) return
     let left = 0
     const columns = ['train', 'time', 'gap', 'station', 'track'].map((key, index) => {
@@ -105,9 +129,11 @@ Page(BasePage({
       type_id: i + 1, item_height: 58, item_bg_color: color, item_bg_radius: 0,
       text_view: columns, text_view_count: columns.length
     }))
-    const stripes = rows.map((row, i) => ({ start: i, end: i, type_id: 1 + i % 2 }))
+    styles.push({ type_id: 3, item_height: 34, item_bg_color: HEADER, item_bg_radius: 0,
+      text_view_count: 1, text_view: [{ x: 16, y: 3, w: 200, h: 29, key: 'label', text_size: 20, color: DARK }] })
+    const stripes = rows.map((row, i) => ({ start: i, end: i, type_id: row.label ? 3 : 1 + i % 2 }))
     this.add(widget.SCROLL_LIST, {
-      x: 40, y: 116, w: W - 80, h: H - 202, item_space: 2,
+      x: 40, y: 116, w: W - 80, h: H - 220, item_space: 2,
       item_config: styles, item_config_count: styles.length,
       data_array: rows, data_count: rows.length,
       data_type_config: stripes, data_type_config_count: stripes.length,
@@ -116,22 +142,33 @@ Page(BasePage({
   },
 
   load() {
+    const generation = ++this.generation
+    clearTimeout(this.retry)
     this.state.loading = true
     this.state.error = ''
     this.render()
-    this.request({
+    const query = (attempt) => this.request({
       method: 'miralin.consultar',
-      params: { station: this.state.station },
+      params: { stop: 413 + stops.indexOf(this.state.station) },
     }).then((result) => {
+      if (generation !== this.generation) return
+      if (result && result.pending && attempt < 30) {
+        this.retry = setTimeout(() => query(attempt+1), 1000)
+        return
+      }
       if (!result || !Array.isArray(result.rows)) throw new Error('Sense dades')
+      const f = (result.footer || '').split('|')
+      this.footer = [[f[0], 'MDM: ' + (result.mdm || '—'), f[1]], [f[2] || 'Trens: —', f[3] || 'Ind. Reg: —']].map(parts => parts.filter(Boolean).join(' · '))
       this.state.rows = result.rows
       this.state.loading = false
       this.render()
     }).catch(() => {
+      if (generation !== this.generation) return
       this.state.loading = false
       this.state.error = 'Motor no connectat'
       this.render()
     })
+    query(0)
   },
 
   onInit() {
@@ -140,6 +177,8 @@ Page(BasePage({
   },
 
   onDestroy() {
+    this.generation++
+    clearTimeout(this.retry)
     this.clear()
   },
 }))
@@ -155,12 +194,13 @@ AppSideService(BaseSideService({
       return
     }
     fetch({
-      url: 'http://127.0.0.1:18766/board',
+      url: 'http://127.0.0.1:18766/board/' + req.params.stop,
       method: 'GET',
     }).then((response) => {
       const body = typeof response.body === 'string'
         ? JSON.parse(response.body)
         : response.body
+      if (body && body.pending) { res(null, { pending: true }); return }
       if (!body || body.protocol !== 1 || !Array.isArray(body.rows)) {
         throw new Error('Resposta invalida')
       }
@@ -168,6 +208,7 @@ AppSideService(BaseSideService({
         ok: true,
         station: body.station || (req.params && req.params.station) || 'La Pau',
         rows: body.rows,
+        mdm: body.mdm, footer: body.footer,
         updatedAt: body.updatedAt || 0,
       })
     }).catch((error) => {
