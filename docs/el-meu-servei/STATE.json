@@ -114,6 +114,18 @@
         "El meu tren"
       ],
       "protocol": 1
+    },
+    "icon061": {
+      "watch": "0.6.1",
+      "versionCode": 7,
+      "appId": 71264193,
+      "status": "installer-prepared-awaiting-local-build-and-device-test",
+      "sourceIcon": "public/assets/icons/el-meu-servei-512.webp",
+      "sourceIconBlob": "877550e639de6c3929726585fb10f27328a62d17",
+      "installer": "zepp-el-meu-servei/update-tmbagent-icon.ps1",
+      "commit": "93adf9aab80888c19fca43c9e8113cb88b7c3cea",
+      "changes": "Launcher icon only; local source 0.6.0 preserved; WebP decoded via local Chrome canvas; manifest version bumped locally; canonical 0.6.0 remains historical reference; backup before replacing; no motor change",
+      "validation": "Not run on local Windows/Zeus; exact local project path unknown; discover unique appId; stop on mismatch"
     }
   },
   "motorAlertFix": {
