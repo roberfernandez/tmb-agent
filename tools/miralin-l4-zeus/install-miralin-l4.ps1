@@ -44,7 +44,8 @@ const state = {
 let widgets = []
 let picking = true
 let generationCounter = 0
-let footer = []
+let footer = ''
+let disconnected = false
 let retry = null
 let deadline = null
 let sendRequest = null
@@ -52,8 +53,7 @@ let selectedTrain = ''
 let refresh = null
 let boardList = null
 let shownRows = []
-let footerWidgets = []
-let statusWidget = null
+let footerWidget = null
 let hasBoard = false
 let inFlight = false
 let stale = false
@@ -63,8 +63,7 @@ function clear() {
     widgets.forEach((item) => { deleteWidget(item) })
     widgets = []
     boardList = null
-    footerWidgets = []
-    statusWidget = null
+    footerWidget = null
     shownRows = []
 }
 
@@ -78,7 +77,7 @@ function render() {
     clear()
     setStatusBarVisible(false)
     add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
-    add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.9', text_size: 23, color: GOLD, align_h: align.CENTER_H })
+    add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.10', text_size: 23, color: GOLD, align_h: align.CENTER_H })
     add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
       text: picking ? 'Tria una estació' : state.station,
       click_func: () => { if (!picking) { generationCounter++; cancelTimers(); inFlight = false; picking = true; render() } } })
@@ -124,14 +123,11 @@ function render() {
       })
       return
     }
-    statusWidget = add(widget.TEXT, {
-      x: 45, y: H-126, w: W-90, h: 24, text: '', text_size: 16,
-      color: GOLD, align_h: align.CENTER_H, align_v: align.CENTER_V
+    footerWidget = add(widget.TEXT, {
+      x: Math.round(W*0.25), y: H-39, w: Math.round(W*0.5), h: 22,
+      text: footer, text_size: 17, color: WHITE,
+      align_h: align.CENTER_H, align_v: align.CENTER_V
     })
-    for (let i=0; i<2; i++) footerWidgets.push(add(widget.TEXT, {
-      x: 40, y: H-99+i*25, w: W-80, h: 26, text: footer[i] || '', text_size: 17,
-      color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V
-    }))
     let left = 0
     const columns = ['train', 'time', 'gap', 'station', 'track'].map((key, index) => {
       const field = { x: left, y: 13, w: widths[index], h: 36, key,
@@ -157,7 +153,7 @@ function render() {
     }))
     const data = tableData()
     boardList = add(widget.SCROLL_LIST, {
-      x: 40, y: 116, w: W - 80, h: H - 245, item_space: 2,
+      x: 40, y: 116, w: W - 80, h: H - 159, item_space: 2,
       item_config: styles, item_config_count: styles.length,
       ...data,
       item_click_func: (_, index) => {
@@ -197,13 +193,23 @@ function tableData() {
       data_type_config:stripes, data_type_config_count:stripes.length}
 }
 
+function compactFooter(result) {
+    const f = String(result.footer || '').split('|')
+    const mdm = String(result.mdm == null ? '' : result.mdm).trim().match(/^(\d{1,3})[.:]([0-5]\d)$/)
+    const trains = String(f[2] || '').match(/Trens\s*:\s*(\d+)/i)
+    const regularity = String(f[3] || '').match(/Ind\.?\s*Reg\.?\s*:\s*(\d+)/i)
+    return 'M:' + (mdm ? Number(mdm[1]) + ':' + mdm[2] : '—') +
+      ' T:' + (trains ? trains[1] : '—') +
+      ' I.R:' + (regularity ? regularity[1] : '—')
+}
+
 function updateStatus() {
-    if (!statusWidget) return
-    const label = stale ? 'Dades no actualitzades' :
+    if (!footerWidget) return
+    const warning = disconnected ? 'Desconnectada' :
+      stale ? 'Dades antigues' :
       selectedTrain && !state.rows.some(r => trainId(r.train) === selectedTrain)
       ? 'Tren ' + selectedTrain + ' no visible' : ''
-    statusWidget.setProperty(prop.MORE,{text:label})
-    footerWidgets.forEach((item,i) => item.setProperty(prop.MORE,{text:footer[i] || ''}))
+    footerWidget.setProperty(prop.MORE,{text:warning || footer,color:warning ? GOLD : WHITE})
 }
 
 function updateBoard() {
@@ -259,8 +265,8 @@ function load(background = false) {
         return
       }
       if (!result || !Array.isArray(result.rows)) throw new Error('Sense dades')
-      const f = (result.footer || '').split('|')
-      footer = [[f[0], 'MDM: ' + (result.mdm || '—'), f[1]], [f[2] || 'Trens: —', f[3] || 'Ind. Reg: —']].map(parts => parts.filter(Boolean).join(' · '))
+      footer = compactFooter(result)
+      disconnected = /^DESCONNECTADA$/i.test(String(result.footer || '').split('|')[0].trim())
       cancelTimers()
       state.rows = result.rows
       state.loading = false
@@ -296,7 +302,8 @@ Page(BasePage({
     state.rows = []
     state.loading = false
     state.error = ''
-    footer = []
+    footer = ''
+    disconnected = false
     sendRequest = (args) => this.request(args)
     render()
   },
@@ -350,16 +357,16 @@ AppSideService(BaseSideService({
 $ErrorActionPreference = 'Stop'
 $manifestPath = Join-Path $root 'app.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($manifest.app.version.name -notin @('1.0.8','1.0.9') -or $manifest.app.appId -ne 26217) { throw 'Expected existing MiralinL4 1.0.8 or 1.0.9; no files modified' }
-$backup = Join-Path (Join-Path (Split-Path -Parent $root) 'icon-backups') ('MiralinL4-1.0.8-' + [Guid]::NewGuid().ToString())
+if ($manifest.app.version.name -notin @('1.0.8','1.0.9','1.0.10') -or $manifest.app.appId -ne 26217) { throw 'Expected existing MiralinL4 1.0.8, 1.0.9 or 1.0.10; no files modified' }
+$backup = Join-Path (Join-Path (Split-Path -Parent $root) 'icon-backups') (('MiralinL4-' + $manifest.app.version.name + '-') + [Guid]::NewGuid().ToString())
 [void](New-Item -ItemType Directory -Path $backup -Force)
 Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $backup 'app.json')
 Copy-Item -LiteralPath (Join-Path $root 'page\index.js') -Destination (Join-Path $backup 'page-index.js')
 Copy-Item -LiteralPath (Join-Path $root 'app-side\index.js') -Destination (Join-Path $backup 'side-index.js')
 Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
 Set-Content (Join-Path $root 'app-side\index.js') $side -Encoding UTF8
-$manifest.app.version.code = 10
-$manifest.app.version.name = '1.0.9'
+$manifest.app.version.code = 11
+$manifest.app.version.name = '1.0.10'
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
-Write-Output 'MiralinL4 1.0.9 preparado'
+Write-Output 'MiralinL4 1.0.10 preparado'
 Write-Output ("Copia anterior: " + $backup)
