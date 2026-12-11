@@ -131,8 +131,10 @@
         "installer": "zepp-el-meu-servei/restore-and-update-icon.ps1",
         "source": "2f96ce93014fd2295d5643a1ab970fb5dba3b29d",
         "localPath": "Documents/zeus-local/ElMeuServei",
-        "status": "source-files-and-graphics-verified-in-github; local-install-pending",
-        "reason": "Local inventory only has unpacked 0.3.0 and ZIPs through 0.5.0. Restore 0.6.0 independently, then apply icon updater. Preserve old sources and IDs."
+        "status": "local source recovered, npm ci passed, original WebP converted and PNG replaced; Zeus compilation stopped because app.js omitted from restore",
+        "reason": "Local inventory only has unpacked 0.3.0 and ZIPs through 0.5.0. Restore 0.6.0 independently, then apply icon updater. Preserve old sources and IDs.",
+        "fixCommit": "a5cf273320d56ee2fd8e05e9928fbfe936dab38a",
+        "next": "Download canonical app.js from 2f96ce93014fd2295d5643a1ab970fb5dba3b29d into existing ElMeuServei root, then Zeus preview; no repeat icon conversion or restoration"
       }
     }
   },
