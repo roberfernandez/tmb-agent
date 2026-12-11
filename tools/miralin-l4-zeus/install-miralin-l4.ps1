@@ -32,48 +32,51 @@ function textStyle(x, y, w, h, value, size, color, alignH = align.CENTER_H) {
   })
 }
 
-Page(BasePage({
-  state: {
+// Local UI state is deliberately independent of BasePage's lifecycle receiver.
+const state = {
     station: 'La Pau',
     rows: [],
     loading: true,
     error: '',
-  },
+}
+let widgets = []
+let picking = true
+let generationCounter = 0
+let footer = []
+let retry = null
+let deadline = null
+let sendRequest = null
 
-  widgets: [],
-  picking: false,
-  generation: 0,
-  footer: [],
 
-  clear() {
-    this.widgets.forEach((item) => { deleteWidget(item) })
-    this.widgets = []
-  },
+function clear() {
+    widgets.forEach((item) => { deleteWidget(item) })
+    widgets = []
+}
 
-  add(type, props) {
+function add(type, props) {
     const item = createWidget(type, props)
-    this.widgets.push(item)
+    widgets.push(item)
     return item
-  },
+}
 
-  render() {
-    this.clear()
+function render() {
+    clear()
     setStatusBarVisible(false)
-    this.add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
-    this.add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.6', text_size: 23, color: GOLD, align_h: align.CENTER_H })
-    this.add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
-      text: this.picking ? 'Tria una estació' : this.state.station,
-      click_func: () => { if (!this.picking) { this.picking = true; this.render() } } })
-    if (this.picking) {
-      this.add(widget.SCROLL_LIST, { x: 56, y: 98, w: W-112, h: H-190,
+    add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
+    add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.7', text_size: 23, color: GOLD, align_h: align.CENTER_H })
+    add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
+      text: picking ? 'Tria una estació' : state.station,
+      click_func: () => { if (!picking) { generationCounter++; cancelTimers(); picking = true; render() } } })
+    if (picking) {
+      add(widget.SCROLL_LIST, { x: 56, y: 98, w: W-112, h: H-190,
         item_config: [{ type_id: 1, item_height: 50, item_bg_color: ROW_A, item_bg_radius: 4,
           text_view_count: 1, text_view: [{ x: 12, y: 8, w: W-136, h: 38, key: 'name', text_size: 21, color: DARK, action: true }] }],
         item_config_count: 1, item_space: 3, data_array: stops.map(name => ({ name })), data_count: stops.length,
         item_click_func: (_, index) => {
           if (!stops[index]) return
-          this.state.station = stops[index]
-          this.picking = false
-          this.load()
+          state.station = stops[index]
+          picking = false
+          load()
         } })
       return
     }
@@ -81,39 +84,39 @@ Page(BasePage({
     const widths = [54, 72, 72, W - 316, 38]
     let x = 40
     cols.forEach((label, i) => {
-      this.add(widget.TEXT, {
+      add(widget.TEXT, {
         x, y: 88, w: widths[i], h: 24,
         text: label, text_size: 17, color: GOLD,
         align_h: align.CENTER_H, align_v: align.CENTER_V,
       })
       x += widths[i]
     })
-    if (this.state.loading) {
-      this.add(widget.TEXT, {
+    if (state.loading) {
+      add(widget.TEXT, {
         x: 30, y: 135, w: W - 60, h: 50,
         text: 'Consultant Miralín…', text_size: 16, color: MUTED,
         align_h: align.CENTER_H, align_v: align.CENTER_V,
       })
       return
     }
-    if (this.state.error) {
-      this.add(widget.TEXT, {
+    if (state.error) {
+      add(widget.TEXT, {
         x: 25, y: 135, w: W - 50, h: 60,
-        text: this.state.error, text_size: 15, color: WHITE,
+        text: state.error, text_size: 15, color: WHITE,
         align_h: align.CENTER_H, align_v: align.CENTER_V,
       })
       return
     }
     const rows = []
     let section = 0
-    this.state.rows.forEach(row => {
+    state.rows.forEach(row => {
       if (row.section !== section) {
         section = row.section
         rows.push({ label: 'Via ' + section })
       }
       rows.push({ ...row, track: String(row.track || '').replace(/^Via\s+/i, '') })
     })
-    this.footer.forEach((text, i) => this.add(widget.TEXT, {
+    footer.forEach((text, i) => add(widget.TEXT, {
       x: 40, y: H-99+i*25, w: W-80, h: 26, text, text_size: 17,
       color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V
     }))
@@ -132,69 +135,76 @@ Page(BasePage({
     styles.push({ type_id: 3, item_height: 34, item_bg_color: HEADER, item_bg_radius: 0,
       text_view_count: 1, text_view: [{ x: 16, y: 3, w: 200, h: 29, key: 'label', text_size: 20, color: DARK }] })
     const stripes = rows.map((row, i) => ({ start: i, end: i, type_id: row.label ? 3 : 1 + i % 2 }))
-    this.add(widget.SCROLL_LIST, {
+    add(widget.SCROLL_LIST, {
       x: 40, y: 116, w: W - 80, h: H - 220, item_space: 2,
       item_config: styles, item_config_count: styles.length,
       data_array: rows, data_count: rows.length,
       data_type_config: stripes, data_type_config_count: stripes.length,
       item_enable_horizon_drag: false, snap_to_center: false
     })
-  },
+}
 
-  load() {
-    const generation = ++this.generation
-    this.cancelTimers()
-    this.state.loading = true
-    this.state.error = ''
-    this.render()
+function load() {
+    const generation = ++generationCounter
+    cancelTimers()
+    state.loading = true
+    state.error = ''
+    render()
     const fail = (message) => {
-      if (generation !== this.generation) return
-      this.generation++
-      this.cancelTimers()
-      this.state.loading = false
-      this.state.error = message
-      if (!this.picking) this.render()
+      if (generation !== generationCounter) return
+      generationCounter++
+      cancelTimers()
+      state.loading = false
+      state.error = message
+      if (!picking) render()
     }
-    this.deadline = setTimeout(() => fail('Temps exhaurit · toca l’estació'), 35000)
-    const query = (attempt) => Promise.resolve().then(() => this.request({
+    deadline = setTimeout(() => fail('Temps exhaurit · toca l’estació'), 35000)
+    const query = (attempt) => Promise.resolve().then(() => sendRequest({
       method: 'miralin.consultar',
-      params: { stop: 413 + stops.indexOf(this.state.station) },
+      params: { stop: 413 + stops.indexOf(state.station) },
     })).then((result) => {
-      if (generation !== this.generation) return
+      if (generation !== generationCounter) return
       if (result && result.pending && attempt < 30) {
-        this.retry = setTimeout(() => query(attempt+1), 1000)
+        retry = setTimeout(() => query(attempt+1), 1000)
         return
       }
       if (!result || !Array.isArray(result.rows)) throw new Error('Sense dades')
       const f = (result.footer || '').split('|')
-      this.footer = [[f[0], 'MDM: ' + (result.mdm || '—'), f[1]], [f[2] || 'Trens: —', f[3] || 'Ind. Reg: —']].map(parts => parts.filter(Boolean).join(' · '))
-      this.cancelTimers()
-      this.state.rows = result.rows
-      this.state.loading = false
-      if (!this.picking) this.render()
+      footer = [[f[0], 'MDM: ' + (result.mdm || '—'), f[1]], [f[2] || 'Trens: —', f[3] || 'Ind. Reg: —']].map(parts => parts.filter(Boolean).join(' · '))
+      cancelTimers()
+      state.rows = result.rows
+      state.loading = false
+      if (!picking) render()
     }).catch(() => fail('Consulta fallida · toca l’estació'))
     query(0)
-  },
+}
 
-  cancelTimers() {
-    if (this.retry != null) clearTimeout(this.retry)
-    if (this.deadline != null) clearTimeout(this.deadline)
-    this.retry = null
-    this.deadline = null
-  },
+function cancelTimers() {
+    if (retry != null) clearTimeout(retry)
+    if (deadline != null) clearTimeout(deadline)
+    retry = null
+    deadline = null
+}
 
+Page(BasePage({
   build() {
-    this.generation = 0
-    this.picking = true
-    this.widgets = []
-    this.footer = []
-    this.render()
+    generationCounter++
+    cancelTimers()
+    clear()
+    picking = true
+    state.station = 'La Pau'
+    state.rows = []
+    state.loading = false
+    state.error = ''
+    footer = []
+    sendRequest = (args) => this.request(args)
+    render()
   },
-
   onDestroy() {
-    this.generation++
-    this.cancelTimers()
-    this.clear()
+    generationCounter++
+    cancelTimers()
+    clear()
+    sendRequest = null
   },
 }))
 
@@ -240,7 +250,7 @@ Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
 Set-Content (Join-Path $root 'app-side\index.js') $side -Encoding UTF8
 $manifestPath = Join-Path $root 'app.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$manifest.app.version.code = 7
-$manifest.app.version.name = '1.0.6'
+$manifest.app.version.code = 8
+$manifest.app.version.name = '1.0.7'
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
-Write-Output 'MiralinL4 1.0.6 preparado'
+Write-Output 'MiralinL4 1.0.7 preparado'
