@@ -63,7 +63,7 @@ function render() {
     clear()
     setStatusBarVisible(false)
     add(widget.FILL_RECT, { x: 0, y: 0, w: W, h: H, color: BG })
-    add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.7', text_size: 23, color: GOLD, align_h: align.CENTER_H })
+    add(widget.TEXT, { x: 80, y: 6, w: W-160, h: 32, text: 'MIRALÍN 1.0.8', text_size: 23, color: GOLD, align_h: align.CENTER_H })
     add(widget.BUTTON, { x: 70, y: 40, w: W-140, h: 44, radius: 12, normal_color: HEADER, press_color: ROW_B, color: DARK, text_size: 21,
       text: picking ? 'Tria una estació' : state.station,
       click_func: () => { if (!picking) { generationCounter++; cancelTimers(); picking = true; render() } } })
@@ -246,11 +246,61 @@ AppSideService(BaseSideService({
 }))
 
 '@
-Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
-Set-Content (Join-Path $root 'app-side\index.js') $side -Encoding UTF8
+# Reuse the exact TMBAgent Miralin icon, preserving the existing Zepp icon dimensions.
+$ErrorActionPreference = 'Stop'
 $manifestPath = Join-Path $root 'app.json'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$manifest.app.version.code = 8
-$manifest.app.version.name = '1.0.7'
+if ($manifest.app.version.name -notin @('1.0.7','1.0.8')) { throw 'Expected MiralinL4 1.0.7 or 1.0.8' }
+if ($manifest.app.appId -eq 71264193) { throw 'App ID belongs to El meu servei; do not overwrite it' }
+if (-not $manifest.app.icon) { throw 'No existing icon configured in app.json' }
+$iconPaths = @()
+foreach ($target in $manifest.targets.PSObject.Properties.Name) {
+    $iconPath = Join-Path (Join-Path (Join-Path $root 'assets') $target) $manifest.app.icon
+    if (-not (Test-Path -LiteralPath $iconPath -PathType Leaf)) { throw "Existing target icon not found: $iconPath" }
+    $iconPaths += $iconPath
+}
+if ($iconPaths.Count -eq 0) { throw 'No Zepp target icons found' }
+Add-Type -AssemblyName System.Drawing
+$work = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
+[void](New-Item -ItemType Directory -Path $work)
+try {
+    $original = Join-Path $work 'miralin-192.png'
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/roberfernandez/tmb-agent/2f96ce93014fd2295d5643a1ab970fb5dba3b29d/public/assets/icons/miralin-192.png' -OutFile $original
+    $source = [System.Drawing.Image]::FromFile($original)
+    try {
+        if ($source.Width -ne 192 -or $source.Height -ne 192) { throw 'Unexpected TMBAgent icon dimensions' }
+        $i = 0
+        foreach ($iconPath in $iconPaths) {
+            $current = [System.Drawing.Image]::FromFile($iconPath)
+            try { $w = $current.Width; $h = $current.Height } finally { $current.Dispose() }
+            if ($w -ne $h -or $w -le 0) { throw "Unexpected existing icon dimensions: $iconPath" }
+            $output = Join-Path $work ("icon-" + $i + ".png")
+            if ($w -eq 192) {
+                Copy-Item -LiteralPath $original -Destination $output
+            } else {
+                $bmp = [System.Drawing.Bitmap]::new($w,$h,[System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+                try {
+                    $g = [System.Drawing.Graphics]::FromImage($bmp)
+                    try {
+                        $g.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+                        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                        $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+                        $g.DrawImage($source,0,0,$w,$h)
+                    } finally { $g.Dispose() }
+                    $bmp.Save($output,[System.Drawing.Imaging.ImageFormat]::Png)
+                } finally { $bmp.Dispose() }
+            }
+            $i++
+        }
+    } finally { $source.Dispose() }
+    for ($i = 0; $i -lt $iconPaths.Count; $i++) {
+        Copy-Item -LiteralPath (Join-Path $work ("icon-" + $i + ".png")) -Destination $iconPaths[$i] -Force
+        Write-Output ("Icono Miralin actualizado: " + $iconPaths[$i])
+    }
+} finally { Remove-Item -LiteralPath $work -Recurse -Force }
+Set-Content (Join-Path $root 'page\index.js') $page -Encoding UTF8
+Set-Content (Join-Path $root 'app-side\index.js') $side -Encoding UTF8
+$manifest.app.version.code = 9
+$manifest.app.version.name = '1.0.8'
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 30), (New-Object System.Text.UTF8Encoding($false)))
-Write-Output 'MiralinL4 1.0.7 preparado'
+Write-Output 'MiralinL4 1.0.8 preparado'
