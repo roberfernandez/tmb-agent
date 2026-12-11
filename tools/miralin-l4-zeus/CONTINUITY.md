@@ -1,0 +1,7 @@
+# Miralín L4 · Amazfit Balance
+
+Róber confirmó el desplazamiento táctil con 34 filas en la compilación del instalador 446e0bc0118275bd966b0d56197b2f4328b7098c. Conservar SCROLL_LIST, las franjas y la letra ampliada.
+
+El puente /board concatena via1.rows y via2.rows. Se observó el 413 al principio y al final. Hay que conservar las previsiones de cada tabla sin confundir la vía de consulta con la ubicación actual del tren. Contrastar el resultado con Miralín corporativo.
+
+Siguiente cambio pendiente: cabecera Miralín, selector de estación L4 independiente del seguimiento, pie con conexión corporativa, MDM, estado de línea, Trens e Ind. Reg. Leer valores de la consulta de esa estación. Mostrar ausencia de dato si falta. Probar en paralelo con El meu servei. La cifra de filas recibidas no es el contador corporativo de trenes.
