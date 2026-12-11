@@ -11,6 +11,7 @@ header a.tmb-return:hover{background:#26394d;border-color:#ffe177}
 <body><header><a class="tmb-return" href="../../" aria-label="Torna a TMBAgent"><img src="../../assets/icons/tmb-agent-192.png" width="38" height="38" alt=""></a><strong>VAGA</strong></header><section id="notice" role="status">Comprovant permisos…</section><iframe id="viewer" title="VAGA · Memòria obrera del Metro" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe>
 <script type="module">
 import { SESSION_KEY } from '../../src/session.js';
+import { catalanOnlyVagaHtml } from '../../src/vaga-language.js?v=ca-only-v1';
 const ENDPOINT='https://hhenkvendzengggrgook.supabase.co/functions/v1/tmb-agent-vaga';
 const KEY='sb_publishable_QSPDTmh3fd0FH-VvAjH5KQ_Rfvzr2x_';
 const notice=document.getElementById('notice'),viewer=document.getElementById('viewer');
@@ -23,6 +24,6 @@ async function call(){
  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Servei no disponible');return data;
 }
 function empty(){show('VAGA no està disponible temporalment.');}
-async function load(){const current=++generation;show('Comprovant permisos…');try{const result=await call();if(current!==generation)return;if(typeof result.html==='string'&&result.html){viewer.srcdoc=result.html;viewer.hidden=false;notice.hidden=true}else empty();}catch(e){if(current===generation)show(e.message);}}
+async function load(){const current=++generation;show('Comprovant permisos…');try{const result=await call();if(current!==generation)return;if(typeof result.html==='string'&&result.html){viewer.srcdoc=catalanOnlyVagaHtml(result.html);viewer.hidden=false;notice.hidden=true}else empty();}catch(e){if(current===generation)show(e.message);}}
 window.addEventListener('storage',e=>{if(e.key===SESSION_KEY||e.key===null)load()});window.addEventListener('pageshow',e=>{if(e.persisted)load()});load();
 </script></body></html>
