@@ -36,3 +36,7 @@ Diagnóstico confirmado en fuente 0.14.36 (versionCode 53): `CorporateEyeService
 ## Decisión de Róber — 11-12-2026
 
 Se pospone el desacoplamiento del puente Zepp y el desarrollo de motor 0.14.37. Mantener motor 0.14.36 y Miralín L4 1.0.7 durante varios días de uso real con seguimiento activo. Evaluar utilidad, estabilidad, cambio de estación, fidelidad al tablero corporativo y consumo antes de decidir si compensa la consulta autónoma. La dependencia del seguimiento es conocida y aceptada provisionalmente; no se considera validación completa de las versiones. No iniciar cambios ni compilaciones mientras esté en observación.
+
+## Candidata 1.0.8 — cambio exclusivamente visual
+
+Róber decide reutilizar el icono del módulo Miralín de TMBAgent (`src/modules.js` apunta a `public/assets/icons/miralin-192.png`, blob `438c0a1cca0f13c99db5d18bd483a0e6fc488479`). Instalador actualizado en commit `ade4a6b8f415731607641005b938d1ff44ad9508`: descarga el PNG original desde commit fijado, valida los recursos existentes y adapta las dimensiones al icono de cada target sin cambiar el diseño; incrementa versionCode a 9. Verificación textual: página 1.0.7 idéntica salvo encabezado 1.0.8; app-side idéntico. No cambia appId ni motor Android. Si la identidad local coincide con El meu servei (71264193), el instalador se detiene; posible colisión histórica con Imatge Zepp no comprobada y no se cambia sin autorización. Pendiente ejecución PowerShell, Zeus QR y validación visual y funcional. Sigue aplazado motor 0.14.37.
