@@ -143,14 +143,23 @@ Page(BasePage({
 
   load() {
     const generation = ++this.generation
-    clearTimeout(this.retry)
+    this.cancelTimers()
     this.state.loading = true
     this.state.error = ''
     this.render()
-    const query = (attempt) => this.request({
+    const fail = (message) => {
+      if (generation !== this.generation) return
+      this.generation++
+      this.cancelTimers()
+      this.state.loading = false
+      this.state.error = message
+      if (!this.picking) this.render()
+    }
+    this.deadline = setTimeout(() => fail('Temps exhaurit · toca l’estació'), 35000)
+    const query = (attempt) => Promise.resolve().then(() => this.request({
       method: 'miralin.consultar',
       params: { stop: 413 + stops.indexOf(this.state.station) },
-    }).then((result) => {
+    })).then((result) => {
       if (generation !== this.generation) return
       if (result && result.pending && attempt < 30) {
         this.retry = setTimeout(() => query(attempt+1), 1000)
@@ -159,26 +168,32 @@ Page(BasePage({
       if (!result || !Array.isArray(result.rows)) throw new Error('Sense dades')
       const f = (result.footer || '').split('|')
       this.footer = [[f[0], 'MDM: ' + (result.mdm || '—'), f[1]], [f[2] || 'Trens: —', f[3] || 'Ind. Reg: —']].map(parts => parts.filter(Boolean).join(' · '))
+      this.cancelTimers()
       this.state.rows = result.rows
       this.state.loading = false
-      this.render()
-    }).catch(() => {
-      if (generation !== this.generation) return
-      this.state.loading = false
-      this.state.error = 'Motor no connectat'
-      this.render()
-    })
+      if (!this.picking) this.render()
+    }).catch(() => fail('Consulta fallida · toca l’estació'))
     query(0)
   },
 
-  onInit() {
-    this.render()
+  cancelTimers() {
+    if (this.retry != null) clearTimeout(this.retry)
+    if (this.deadline != null) clearTimeout(this.deadline)
+    this.retry = null
+    this.deadline = null
+  },
+
+  build() {
+    this.generation = 0
+    this.picking = false
+    this.widgets = []
+    this.footer = []
     this.load()
   },
 
   onDestroy() {
     this.generation++
-    clearTimeout(this.retry)
+    this.cancelTimers()
     this.clear()
   },
 }))
