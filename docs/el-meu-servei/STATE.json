@@ -125,7 +125,15 @@
       "installer": "zepp-el-meu-servei/update-tmbagent-icon.ps1",
       "commit": "93adf9aab80888c19fca43c9e8113cb88b7c3cea",
       "changes": "Launcher icon only; local source 0.6.0 preserved; WebP decoded via local Chrome canvas; manifest version bumped locally; canonical 0.6.0 remains historical reference; backup before replacing; no motor change",
-      "validation": "Not run on local Windows/Zeus; exact local project path unknown; discover unique appId; stop on mismatch"
+      "validation": "Not run on local Windows/Zeus; exact local project path unknown; discover unique appId; stop on mismatch",
+      "restore": {
+        "commit": "2e7c34b6139b481756785c8f1cdb5d0920e0f4e7",
+        "installer": "zepp-el-meu-servei/restore-and-update-icon.ps1",
+        "source": "2f96ce93014fd2295d5643a1ab970fb5dba3b29d",
+        "localPath": "Documents/zeus-local/ElMeuServei",
+        "status": "source-files-and-graphics-verified-in-github; local-install-pending",
+        "reason": "Local inventory only has unpacked 0.3.0 and ZIPs through 0.5.0. Restore 0.6.0 independently, then apply icon updater. Preserve old sources and IDs."
+      }
     }
   },
   "motorAlertFix": {
