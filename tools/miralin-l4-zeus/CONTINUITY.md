@@ -5,3 +5,5 @@ Róber confirmó el desplazamiento táctil con 34 filas en la compilación del i
 El puente /board concatena via1.rows y via2.rows. Se observó el 413 al principio y al final. Hay que conservar las previsiones de cada tabla sin confundir la vía de consulta con la ubicación actual del tren. Contrastar el resultado con Miralín corporativo.
 
 Siguiente cambio pendiente: cabecera Miralín, selector de estación L4 independiente del seguimiento, pie con conexión corporativa, MDM, estado de línea, Trens e Ind. Reg. Leer valores de la consulta de esa estación. Mostrar ausencia de dato si falta. Probar en paralelo con El meu servei. La cifra de filas recibidas no es el contador corporativo de trenes.
+
+Decisión de Róber: el único selector es la estación. Presentar los datos tal como los devuelve Miralín corporativo para esa estación, en su orden y con su agrupación original. La vía se muestra como información. No añadir pestañas ni filtros por vía. Verificar el 413 contra la misma consulta antes de eliminar ninguna fila.
