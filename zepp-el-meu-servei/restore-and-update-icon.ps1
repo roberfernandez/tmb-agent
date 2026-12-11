@@ -7,7 +7,7 @@
     $source = 'https://raw.githubusercontent.com/roberfernandez/tmb-agent/2f96ce93014fd2295d5643a1ab970fb5dba3b29d/zepp-el-meu-servei/'
     try {
         [void](New-Item -ItemType Directory -Path $stage)
-        foreach ($file in @('app.json','package.json','package-lock.json','graphics.json','page/index.js','app-side/index.js','Instalar-en-Balance.cmd')) {
+        foreach ($file in @('app.json','app.js','package.json','package-lock.json','graphics.json','page/index.js','app-side/index.js','Instalar-en-Balance.cmd')) {
             $destination = Join-Path $stage $file
             [void](New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force)
             Invoke-WebRequest -UseBasicParsing -Uri ($source + $file) -OutFile $destination
