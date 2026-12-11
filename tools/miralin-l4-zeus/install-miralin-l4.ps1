@@ -1,7 +1,6 @@
 $root = 'C:\Users\Roberto\Documents\zeus-local\MiralinL4'
 $page = @'
-import { createWidget, widget, prop, align, setStatusBarVisible } from '@zos/ui'
-import { onGesture, offGesture, GESTURE_UP, GESTURE_DOWN } from '@zos/interaction'
+import { createWidget, deleteWidget, widget, align, setStatusBarVisible } from '@zos/ui'
 import { BasePage } from '@zeppos/zml/base-page'
 import { getDeviceInfo } from '@zos/device'
 
@@ -32,7 +31,6 @@ Page(BasePage({
   state: {
     station: 'La Pau',
     rows: [],
-    offset: 0,
     loading: true,
     error: '',
   },
@@ -40,7 +38,7 @@ Page(BasePage({
   widgets: [],
 
   clear() {
-    this.widgets.forEach((item) => { try { item && item.remove() } catch (e) {} })
+    this.widgets.forEach((item) => { deleteWidget(item) })
     this.widgets = []
   },
 
@@ -62,12 +60,12 @@ Page(BasePage({
       align_h: align.CENTER_H, align_v: align.CENTER_V,
     })
     const cols = ['Tren', 'Hora', 'Temps', 'Estació', 'Via']
-    const widths = [62, 72, 72, 180, 62]
-    let x = 10
+    const widths = [54, 72, 72, W - 316, 38]
+    let x = 40
     cols.forEach((label, i) => {
       this.add(widget.TEXT, {
-        x, y: 52, w: widths[i], h: 24,
-        text: label, text_size: 14, color: GOLD,
+        x, y: 88, w: widths[i], h: 24,
+        text: label, text_size: 17, color: GOLD,
         align_h: align.CENTER_H, align_v: align.CENTER_V,
       })
       x += widths[i]
@@ -88,44 +86,32 @@ Page(BasePage({
       })
       return
     }
-    const rows = this.state.rows.slice(this.state.offset, this.state.offset + 4)
-    rows.forEach((row, i) => {
-      const y = 84 + i * 58
-      this.add(widget.FILL_RECT, { x: 8, y: y - 2, w: W - 16, h: 54, color: i % 2 === 0 ? ROW_A : ROW_B })
-      const values = [row.train, row.time, row.gap, row.station, row.track]
-      let px = 10
-      values.forEach((value, col) => {
-        this.add(widget.TEXT, {
-          x: px, y, w: widths[col], h: 42,
-          text: String(value || '—'), text_size: col === 3 ? 17 : 23,
-          color: DARK, align_h: align.CENTER_H, align_v: align.CENTER_V,
-        })
-        px += widths[col]
-      })
-    })
+    const rows = this.state.rows.map(row => ({
+      ...row, track: String(row.track || '').replace(/^Via\s+/i, '')
+    }))
     this.add(widget.TEXT, {
-      x: 25, y: H - 32, w: W - 50, h: 24,
-      text: '▲ / ▼ tocar per desplaçar · dades reals',
-      text_size: 11, color: WHITE,
-      align_h: align.CENTER_H, align_v: align.CENTER_V,
+      x: 65, y: H - 80, w: W - 130, h: 30, text: rows.length + ' files',
+      text_size: 18, color: WHITE, align_h: align.CENTER_H, align_v: align.CENTER_V
     })
-    this.add(widget.TEXT, {
-      x: W - 48, y: 8, w: 36, h: 36,
-      text: '▲', text_size: 20, color: DARK,
-      align_h: align.CENTER_H, align_v: align.CENTER_V,
-      click_func: () => {
-        this.state.offset = Math.max(0, this.state.offset - 1)
-        this.render()
-      },
+    if (!rows.length) return
+    let left = 0
+    const columns = ['train', 'time', 'gap', 'station', 'track'].map((key, index) => {
+      const field = { x: left, y: 13, w: widths[index], h: 36, key,
+        color: DARK, text_size: key === 'station' ? 19 : 25 }
+      left += widths[index]
+      return field
     })
-    this.add(widget.TEXT, {
-      x: W - 48, y: H - 40, w: 36, h: 30,
-      text: '▼', text_size: 20, color: WHITE,
-      align_h: align.CENTER_H, align_v: align.CENTER_V,
-      click_func: () => {
-        this.state.offset = Math.min(Math.max(0, this.state.rows.length - 4), this.state.offset + 1)
-        this.render()
-      },
+    const styles = [ROW_A, ROW_B].map((color, i) => ({
+      type_id: i + 1, item_height: 58, item_bg_color: color, item_bg_radius: 0,
+      text_view: columns, text_view_count: columns.length
+    }))
+    const stripes = rows.map((row, i) => ({ start: i, end: i, type_id: 1 + i % 2 }))
+    this.add(widget.SCROLL_LIST, {
+      x: 40, y: 116, w: W - 80, h: H - 202, item_space: 2,
+      item_config: styles, item_config_count: styles.length,
+      data_array: rows, data_count: rows.length,
+      data_type_config: stripes, data_type_config_count: stripes.length,
+      item_enable_horizon_drag: false, snap_to_center: false
     })
   },
 
@@ -140,7 +126,6 @@ Page(BasePage({
       if (!result || !Array.isArray(result.rows)) throw new Error('Sense dades')
       this.state.rows = result.rows
       this.state.loading = false
-      this.state.offset = 0
       this.render()
     }).catch(() => {
       this.state.loading = false
@@ -152,19 +137,9 @@ Page(BasePage({
   onInit() {
     this.render()
     this.load()
-    onGesture(GESTURE_UP, () => {
-      this.state.offset = Math.max(0, this.state.offset - 1)
-      this.render()
-    })
-    onGesture(GESTURE_DOWN, () => {
-      this.state.offset = Math.min(Math.max(0, this.state.rows.length - 4), this.state.offset + 1)
-      this.render()
-    })
   },
 
   onDestroy() {
-    offGesture(GESTURE_UP)
-    offGesture(GESTURE_DOWN)
     this.clear()
   },
 }))
