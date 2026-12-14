@@ -11,10 +11,11 @@ import java.util.Set;
 final class ConnectionOptions {
     static final class Option {
         final String train, previousTrainGap;
-        final long departure, margin;
-        Option(String train, long departure, long margin, String previousTrainGap) {
+        final long departure, passage, margin;
+        Option(String train, long departure, long passage, long margin, String previousTrainGap) {
             this.train = train;
             this.departure = departure;
+            this.passage = passage;
             this.margin = margin;
             this.previousTrainGap = previousTrainGap;
         }
@@ -44,7 +45,7 @@ final class ConnectionOptions {
             long departure = OfficialDepartureCountdown.departureEpochMs(start.departure, now);
             long passage = OfficialDepartureCountdown.departureEpochMs(end.departure, now);
             if (departure > now && passage > departure && passage < deadline)
-                options.add(new Option(id, departure, deadline - passage, start.previousTrainGap));
+                options.add(new Option(id, departure, passage, deadline - passage, start.previousTrainGap));
         }
         options.sort(Comparator.comparingLong(option -> option.departure));
         return options;
