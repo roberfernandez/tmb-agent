@@ -359,7 +359,7 @@ final class CorporateDutyTracker {
         if (!previewOnly && plan.sameTrainTransfer(index)
             && !boarded[index + 1] && !skipped[index + 1])
             return linkedTransferSnapshot(index, manual ? selectedRow : -1);
-        if (plan.oppositeTransfer(index) && !(manual && selectedRow == index)) {
+        if (plan.oppositeTransfer(index)) {
             CorporateServicePlan.Segment drive = rows.get(index + 1);
             selection = new CorporateServicePlan.Selection(drive.train, selection.origin, selection.via,
                 false, plan.minuteMillis(drive.start), CorporateServicePlan.Selection.CONNECTION,
