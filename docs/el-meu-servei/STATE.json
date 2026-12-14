@@ -185,5 +185,12 @@
   "zeppStationCandidate": {
     "version": "0.14.36",
     "status": "awaiting-build-and-device-test"
+  },
+  "connectionCandidate": {
+    "version": "0.14.37",
+    "versionCode": 54,
+    "status": "pending-ci-and-device-validation",
+    "branch": "motor-a09-01437",
+    "base": "a37468e46e8086e53097b2f4d7e9190c7d2b22e7"
   }
 }
