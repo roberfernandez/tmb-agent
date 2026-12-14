@@ -135,7 +135,7 @@ public final class CorporateEyeService extends Service {
                     mdm = board.mdm;
                     if (requestedKind == CorporateServicePlan.Selection.CONNECTION) {
                         CorporateBoardParser.Board other = client.fetch(login.username, login.password, destination);
-                        connections = ConnectionOptions.calculate(board, other, requested, requestedVia,
+                        connections = ConnectionOptions.calculate(board, other, requested, requestedStop, requestedVia,
                             plannedRelay, System.currentTimeMillis());
                     } else {
                         matchingDeparture = requestedVia == 0
@@ -400,7 +400,8 @@ public final class CorporateEyeService extends Service {
                 label = option == null ? "Sense enllaç confirmat" : "Últim enllaç: " + option.train;
                 time = option == null ? -1 : option.departure;
                 gap = option == null ? "" : option.previousTrainGap;
-                if (option != null) title = "EST · " + station + platform;
+                if (option != null) title = activityLabel + " · " + station + " → "
+                    + CorporateServicePlan.stationName(Integer.toString(connectionDestination));
             } else if ("TRA".equals(activityLabel) && watchesTrain()) {
                 title = "TRA · " + train + " → " + station;
                 label = "Relleu";
@@ -430,6 +431,12 @@ public final class CorporateEyeService extends Service {
             summary += " · pendent de previsió";
         }
         String details = summary;
+        if (!manual && selectionKind == CorporateServicePlan.Selection.CONNECTION && lastConnection(now) != null) {
+            details += "\nRelleu " + train + " · V" + (3 - targetVia);
+            for (ConnectionOptions.Option option : options) {
+                if (option.departure > now) details += connectionLine(option);
+            }
+        }
         if (!position.isEmpty() && !title.contains(position)) details += "\nAra a " + position;
         if (!gap.isEmpty()) details += "\n" + ((manual || selectionKind == CorporateServicePlan.Selection.DRIVING)
             && exceedsMdm ? "2 galons" : "1 galó") + " · Interval " + formatHeadway(gap);
@@ -667,8 +674,7 @@ public final class CorporateEyeService extends Service {
             for (ConnectionOptions.Option option : options) {
                 if (option.departure <= now) continue;
                 if (first == 0) first = option.departure;
-                details.append("\n").append(option.train).append(" · ").append(OfficialDepartureCountdown.clock(option.departure))
-                    .append(" · marge ").append(option.margin / 60_000L).append(" min");
+                details.append(connectionLine(option));
             }
             if (first > 0) {
                 String route = CorporateServicePlan.stationName(Integer.toString(stop)) + " · Via " + targetVia
@@ -903,6 +909,12 @@ public final class CorporateEyeService extends Service {
             || selectionKind == CorporateServicePlan.Selection.PICKUP
             || selectionKind == CorporateServicePlan.Selection.TRANSFER_PICKUP
             || selectionKind == CorporateServicePlan.Selection.CONNECTION;
+    }
+
+    private static String connectionLine(ConnectionOptions.Option option) {
+        return "\n" + option.train + " · " + OfficialDepartureCountdown.clock(option.departure)
+            + " → " + OfficialDepartureCountdown.clock(option.passage)
+            + " · marge " + option.margin / 60_000L + " min";
     }
 
     private ConnectionOptions.Option lastConnection(long now) {
