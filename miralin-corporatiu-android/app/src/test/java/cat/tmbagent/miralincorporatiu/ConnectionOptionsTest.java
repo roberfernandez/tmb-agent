@@ -16,7 +16,7 @@ public class ConnectionOptionsTest {
         return new CorporateBoardParser.Track(via, true, Collections.emptyList(), rows);
     }
 
-    @Test public void usesLastThreeCatchableDeparturesInBothDirections() {
+    @Test public void usesAllCatchableDeparturesInBothDirections() {
         long now = Instant.parse("2026-11-22T20:00:00Z").toEpochMilli();
         for (int via : new int[]{1, 2}) {
             CorporateBoardParser.Track departures = track(via, "408","21:01","409","21:04",
@@ -31,20 +31,63 @@ public class ConnectionOptionsTest {
                 via == 1 ? arrivals : opposite, via == 1 ? opposite : arrivals);
             long deadline = now + 30 * 60_000;
             List<ConnectionOptions.Option> options = ConnectionOptions.calculate(origin, destination,
-                "407", via, deadline, now);
-            assertEquals(3, options.size());
-            assertEquals("409", options.get(0).train);
-            assertEquals("410", options.get(1).train);
-            assertEquals(6 * 60_000, options.get(1).margin);
-            assertEquals("411", options.get(2).train);
-            assertEquals("05:36", options.get(2).previousTrainGap);
-            assertEquals(2 * 60_000, options.get(2).margin);
-            assertEquals(now + 12 * 60_000, options.get(2).departure);
-            assertTrue(ConnectionOptions.calculate(origin, destination, "407", via, deadline,
+                "407", 417, via, deadline, now);
+            assertEquals(4, options.size());
+            assertEquals("408", options.get(0).train);
+            assertEquals("409", options.get(1).train);
+            assertEquals("410", options.get(2).train);
+            assertEquals(6 * 60_000, options.get(2).margin);
+            assertEquals("411", options.get(3).train);
+            assertEquals("05:36", options.get(3).previousTrainGap);
+            assertEquals(2 * 60_000, options.get(3).margin);
+            assertEquals(now + 12 * 60_000, options.get(3).departure);
+            assertTrue(ConnectionOptions.calculate(origin, destination, "407", 417, via, deadline,
                 now + 13 * 60_000).isEmpty());
-            assertTrue(ConnectionOptions.calculate(origin, destination, "407", via,
+            assertTrue(ConnectionOptions.calculate(origin, destination, "407", 417, via,
                 deadline + CorporateProjection.LAP_MS, now).isEmpty());
         }
+    }
+
+    @Test public void terminalHeadingsDoNotChangeTheTransferDirection() {
+        long now = Instant.parse("2026-12-14T18:20:00Z").toEpochMilli();
+        for (int via : new int[]{1, 2}) {
+            int terminal = via == 1 ? 413 : 434;
+            CorporateBoardParser.Track published = track(3-via, "415","19:24","416","19:27","417","19:31");
+            CorporateBoardParser.Track hidden = track(via, "415","19:22");
+            hidden.visible = false;
+            CorporateBoardParser.Board origin = new CorporateBoardParser.Board(
+                via == 1 ? hidden : published, via == 1 ? published : hidden);
+            CorporateBoardParser.Track arrivals = track(via, "415","19:32","416","19:35","417","19:38");
+            CorporateBoardParser.Track relay = track(3-via, "420","19:38");
+            CorporateBoardParser.Board destination = new CorporateBoardParser.Board(
+                via == 1 ? arrivals : relay, via == 1 ? relay : arrivals);
+            long planned = now + 17 * 60_000L;
+            List<ConnectionOptions.Option> options = ConnectionOptions.calculate(
+                origin, destination, "420", terminal, via, planned, now);
+            assertEquals(2, options.size());
+            assertEquals("415", options.get(0).train);
+            assertEquals(now + 4 * 60_000L, options.get(0).departure);
+            assertEquals(now + 12 * 60_000L, options.get(0).passage);
+            assertEquals(6 * 60_000L, options.get(0).margin);
+            assertEquals(3 * 60_000L, options.get(1).margin);
+            hidden.visible = true;
+            assertEquals(1, ConnectionOptions.calculate(origin, destination, "420",
+                terminal, via, planned, now).size());
+        }
+    }
+
+    @Test public void manualTransferStillChecksTheOppositePlatform() {
+        CorporateServicePlan plan = new CorporateServicePlan("2026-12-14",
+            "1126,1158,EST,413,413,,,;1158,1177,TRA,413,417,,,;1177,1286,CON,417,413,420,2,RET");
+        CorporateDutyTracker duty = new CorporateDutyTracker(plan);
+        long now = plan.minuteMillis(1160);
+        duty.selectRow(now, 1);
+        CorporateDutyTracker.Snapshot snapshot = duty.at(now);
+        assertEquals(1, snapshot.photoRow);
+        assertEquals(CorporateServicePlan.Selection.CONNECTION, snapshot.selection.kind);
+        assertEquals(1, snapshot.selection.via);
+        assertEquals(417, snapshot.selection.destination);
+        assertEquals("420", snapshot.selection.train);
     }
 
     @Test public void stationBeforeAnOppositeTrackRelayPollsBothStops() {
