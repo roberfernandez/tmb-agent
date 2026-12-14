@@ -21,20 +21,24 @@ final class ConnectionOptions {
     }
 
     static List<Option> calculate(CorporateBoardParser.Board origin, CorporateBoardParser.Board destination,
-                                  String relay, int via, long plannedRelay, long now) {
+                                  String relay, int originStop, int via, long plannedRelay, long now) {
         List<Option> options = new ArrayList<>();
         CorporateTrainSelection.Train handover = CorporateTrainSelection.find(destination, relay, 3 - via);
         if (handover == null) return options;
         long deadline = OfficialDepartureCountdown.departureEpochMs(handover.departure, now);
         if (deadline <= now || CorporateProjection.project(deadline, now, plannedRelay).laps != 0)
             return options;
-        CorporateBoardParser.Track platform = via == 1 ? origin.via1 : origin.via2;
+        // The intermediate stop fixes the direction even when a terminal
+        // publishes its only departures under the opposite heading.
+        CorporateBoardParser.Track platform = via == 1 ? destination.via1 : destination.via2;
+        if (platform == null || !platform.present || !platform.visible) return options;
         Set<String> seen = new HashSet<>();
         for (List<String> cells : platform.rows) {
             if (cells.size() < 4) continue;
             String id = CorporateTrainSelection.canonicalId(cells.get(0).trim().toUpperCase(Locale.ROOT));
             if (!CorporateServicePlan.validTrain(id) || !seen.add(id) || id.equals(relay)) continue;
-            CorporateTrainSelection.Train start = CorporateTrainSelection.find(origin, id, via);
+            CorporateTrainSelection.Train start = CorporateServicePlan.terminal(originStop)
+                ? terminalDeparture(origin, id) : CorporateTrainSelection.find(origin, id, via);
             CorporateTrainSelection.Train end = CorporateTrainSelection.find(destination, id, via);
             if (start == null || end == null) continue;
             long departure = OfficialDepartureCountdown.departureEpochMs(start.departure, now);
@@ -43,6 +47,16 @@ final class ConnectionOptions {
                 options.add(new Option(id, departure, deadline - passage, start.previousTrainGap));
         }
         options.sort(Comparator.comparingLong(option -> option.departure));
-        return options.subList(Math.max(0, options.size() - 3), options.size());
+        return options;
+    }
+
+    private static CorporateTrainSelection.Train terminalDeparture(CorporateBoardParser.Board board, String id) {
+        CorporateTrainSelection.Train first = board.via1 != null && board.via1.visible
+            ? CorporateTrainSelection.find(board, id, 1) : null;
+        CorporateTrainSelection.Train second = board.via2 != null && board.via2.visible
+            ? CorporateTrainSelection.find(board, id, 2) : null;
+        if (first == null) return second;
+        if (second == null || first.departure.equals(second.departure)) return first;
+        return null;
     }
 }
