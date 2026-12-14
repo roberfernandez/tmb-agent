@@ -1,3 +1,8 @@
+## 0.14.37 (54) · A09 · 2026-12-14
+
+Desde 0.14.36. Usar la salida visible única de La Pau o Trinitat Nova aunque cambie la cabecera. Descartar horas ambiguas. Mantener el sentido en estaciones intermedias y el relevo por vía opuesta. Selección manual TRA conserva enlaces. Todas las opciones futuras con margen positivo en aviso agrupado y seguimiento desplegado, con salida, paso y margen. El motor conserva la última opción. El margen de aviso es independiente del tiempo de transbordo.
+Pruebas ConnectionOptionsTest con datos sintéticos, ambas terminales, más de tres alternativas, selección manual y exclusión de coincidencias sin margen. Pendiente comprobar CI y validar en servicio. Si faltan previsiones, contrastar las dos tablas simultáneas y su visibilidad.
+
 # Trabajo en curso
 
 ## 0.14.35 — integración del reglamento de avisos
