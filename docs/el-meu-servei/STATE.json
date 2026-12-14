@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-14",
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -189,8 +189,13 @@
   "connectionCandidate": {
     "version": "0.14.37",
     "versionCode": 54,
-    "status": "pending-ci-and-device-validation",
+    "status": "signed-published-awaiting-device-validation",
     "branch": "motor-a09-01437",
-    "base": "a37468e46e8086e53097b2f4d7e9190c7d2b22e7"
+    "base": "a37468e46e8086e53097b2f4d7e9190c7d2b22e7",
+    "commit": "1dcce9afef3c58bf9c80ea6e60e840b804cbcbf2",
+    "runId": 49361348328,
+    "initialRunId": 49361266039,
+    "apkSha256": "bf7bd424c59ecfdd970df9a60cc5c04d906342aa44b2bede38afa406e591ea76",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.37/El-meu-servei-motor-0.14.37.apk"
   }
 }
