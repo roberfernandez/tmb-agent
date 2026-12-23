@@ -31,7 +31,16 @@
     "dataSource": "Miralin corporatiu",
     "oldPrototypeAllowed": false,
     "pilotPath": "public/proves/servei/iphone/",
-    "blockingFinding": "The corporate site did not advertise CORS authorization; the real iPhone pilot must confirm the browser result"
+    "blockingFinding": "The corporate site did not advertise CORS authorization; the real iPhone pilot must confirm the browser result",
+    "nativeProposal": {
+      "status": "proposal-not-validated-not-compiled-with-xcode",
+      "branch": "proposta/motor-ios",
+      "sourcePath": "miralin-corporatiu-ios",
+      "androidReference": "0.14.37",
+      "usesOldPrototype": false,
+      "report": "miralin-corporatiu-ios/docs/INFORME.md",
+      "next": "Run the motor-ios workflow on macOS, then the locked-iPhone demo with synthetic data"
+    }
   },
   "signedBuild": {
     "workflow": ".github/workflows/el-meu-servei-signed-apk.yml",

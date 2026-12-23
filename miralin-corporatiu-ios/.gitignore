@@ -1,0 +1,11 @@
+.build/
+*.xcodeproj/
+DerivedData/
+build/
+*.ipa
+paritat-java/out/
+paritat-java/*.jar
+resultats/*.txt
+App/Info.plist
+Widget/Info.plist
+Payload/

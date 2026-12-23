@@ -1,0 +1,238 @@
+//// android/app/Service.java
+package android.app;
+public class Service extends android.content.Context {
+    public static final int START_NOT_STICKY = 2;
+    public void onCreate() {} public void onDestroy() {}
+    public int onStartCommand(android.content.Intent i, int f, int s) { return 0; }
+    public android.os.IBinder onBind(android.content.Intent i) { return null; }
+    public final void stopSelf() { new android.os.Handler(null).post(() -> { if (!dead) { dead = true; onDestroy(); } }); }
+    public boolean dead;
+    public final void startForeground(int id, Notification n) { NotificationManager.I.ongoing = n; }
+    public final void startForeground(int id, Notification n, int t) { startForeground(id, n); }
+}
+//// android/app/PendingIntent.java
+package android.app;
+public class PendingIntent {
+    public static final int FLAG_IMMUTABLE = 0, FLAG_UPDATE_CURRENT = 0;
+    public static PendingIntent getActivity(android.content.Context c, int r, android.content.Intent i, int f) { return null; }
+}
+//// android/app/NotificationChannel.java
+package android.app;
+public class NotificationChannel { public NotificationChannel(String a, CharSequence b, int c) {} public int getImportance() { return 4; } }
+//// android/app/Notification.java
+package android.app;
+public class Notification {
+    public static final String CATEGORY_REMINDER = "", EXTRA_BIG_TEXT = "android.bigText";
+    public String title = "", text = "", big = ""; public android.os.Bundle extras = new android.os.Bundle();
+    public static class Style {}
+    public static class BigTextStyle extends Style { String t; public BigTextStyle bigText(CharSequence s) { t = s.toString(); return this; } }
+    public static class Action { public static class Builder {
+        public Builder(android.graphics.drawable.Icon i, CharSequence t, PendingIntent p) {} public Action build() { return null; } } }
+    public static class Builder {
+        final Notification n = new Notification();
+        public Builder(android.content.Context c, String ch) {}
+        public Builder setSmallIcon(int i) { return this; } public Builder setLargeIcon(android.graphics.Bitmap b) { return this; }
+        public Builder setColor(int c) { return this; } public Builder setCategory(String s) { return this; }
+        public Builder setContentTitle(CharSequence s) { n.title = s.toString(); return this; }
+        public Builder setContentText(CharSequence s) { n.text = s.toString(); return this; }
+        public Builder setStyle(Style s) { n.big = ((BigTextStyle) s).t; n.extras.put(EXTRA_BIG_TEXT, n.big); return this; }
+        public Builder setOnlyAlertOnce(boolean b) { return this; } public Builder setShowWhen(boolean b) { return this; }
+        public Builder setContentIntent(PendingIntent p) { return this; } public Builder setOngoing(boolean b) { return this; }
+        public Builder addAction(Action a) { return this; } public Builder setAutoCancel(boolean b) { return this; }
+        public Builder addExtras(android.os.Bundle b) { n.extras.putAll(b); return this; }
+        public Builder setTimeoutAfter(long ms) { return this; }
+        public Notification build() { return n; }
+    }
+}
+//// android/app/NotificationManager.java
+package android.app;
+import android.service.notification.StatusBarNotification;
+import java.util.*;
+public class NotificationManager {
+    public static final int IMPORTANCE_LOW = 2, IMPORTANCE_HIGH = 4, IMPORTANCE_NONE = 0;
+    public static NotificationManager I = new NotificationManager();
+    public Notification ongoing; public final LinkedHashMap<String, Notification> shown = new LinkedHashMap<>();
+    public final List<String> log = new ArrayList<>();
+    public void createNotificationChannel(NotificationChannel c) {}
+    public NotificationChannel getNotificationChannel(String s) { return new NotificationChannel("", "", 4); }
+    public boolean areNotificationsEnabled() { return true; }
+    public void notify(int id, Notification n) { ongoing = n; }
+    public void notify(String tag, int id, Notification n) { log.add((shown.remove(tag) != null ? "~" : "!") + tag); shown.put(tag, n); }
+    public void cancel(int id) {}
+    public void cancel(String tag, int id) { shown.remove(tag); log.add("x" + tag); }
+    public StatusBarNotification[] getActiveNotifications() {
+        List<StatusBarNotification> r = new ArrayList<>();
+        shown.forEach((k, v) -> r.add(new StatusBarNotification(k, v)));
+        return r.toArray(new StatusBarNotification[0]);
+    }
+}
+//// android/service/notification/StatusBarNotification.java
+package android.service.notification;
+public class StatusBarNotification { final String t; final android.app.Notification n;
+    public StatusBarNotification(String t, android.app.Notification n) { this.t = t; this.n = n; }
+    public String getTag() { return t; } public int getId() { return 1; } public android.app.Notification getNotification() { return n; } }
+//// android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0; public static final String WINDOW_SERVICE = "w";
+    static SharedPreferences prefs = new SharedPreferences();
+    public static void resetPrefs() { prefs = new SharedPreferences(); }
+    public Object getSystemService(String s) { return new android.view.WindowManager(); }
+    @SuppressWarnings("unchecked") public <T> T getSystemService(Class<T> c) { return (T) android.app.NotificationManager.I; }
+    public SharedPreferences getSharedPreferences(String n, int m) { return prefs; }
+    public android.content.res.Resources getResources() { return new android.content.res.Resources(); }
+    public void startActivity(Intent i) {} public android.graphics.drawable.Drawable getDrawable(int r) { return new android.graphics.drawable.Drawable(); }
+}
+//// android/content/res/Resources.java
+package android.content.res;
+public class Resources { public android.util.DisplayMetrics getDisplayMetrics() { return new android.util.DisplayMetrics(); } }
+//// android/content/SharedPreferences.java
+package android.content;
+import java.util.*;
+public class SharedPreferences {
+    final Map<String, Object> m = new HashMap<>();
+    @SuppressWarnings("unchecked") <T> T g(String k, T d) { return m.containsKey(k) ? (T) m.get(k) : d; }
+    public boolean getBoolean(String k, boolean d) { return g(k, d); } public int getInt(String k, int d) { return g(k, d); }
+    public String getString(String k, String d) { return g(k, d); } public Set<String> getStringSet(String k, Set<String> d) { return g(k, d); }
+    public Editor edit() { return new Editor(); }
+    public class Editor {
+        public Editor putBoolean(String k, boolean v) { m.put(k, v); return this; } public Editor putInt(String k, int v) { m.put(k, v); return this; }
+        public Editor putString(String k, String v) { m.put(k, v); return this; } public Editor putStringSet(String k, Set<String> v) { m.put(k, v); return this; }
+        public Editor remove(String k) { m.remove(k); return this; } public void apply() {}
+    }
+}
+//// android/content/Intent.java
+package android.content;
+import java.util.*;
+public class Intent {
+    public static final String ACTION_VIEW = "v"; public static final int FLAG_ACTIVITY_NEW_TASK = 0;
+    final Map<String, Object> m = new HashMap<>(); String action;
+    public Intent() {} public Intent(String a) { action = a; } public Intent(String a, android.net.Uri u) { action = a; }
+    public Intent addFlags(int f) { return this; } public Intent setAction(String a) { action = a; return this; } public String getAction() { return action; }
+    public Intent put(String k, Object v) { m.put(k, v); return this; }
+    public String getStringExtra(String k) { return (String) m.get(k); }
+    public int getIntExtra(String k, int d) { return m.containsKey(k) ? (Integer) m.get(k) : d; }
+    public boolean getBooleanExtra(String k, boolean d) { return m.containsKey(k) ? (Boolean) m.get(k) : d; }
+}
+//// android/content/ActivityNotFoundException.java
+package android.content;
+public class ActivityNotFoundException extends RuntimeException {}
+//// android/content/pm/ServiceInfo.java
+package android.content.pm;
+public class ServiceInfo { public static final int FOREGROUND_SERVICE_TYPE_SPECIAL_USE = 0; }
+//// android/net/Uri.java
+package android.net;
+public class Uri { public static Uri parse(String s) { return null; } }
+//// android/graphics/Bitmap.java
+package android.graphics;
+public class Bitmap { public enum Config { ARGB_8888 } public static Bitmap createBitmap(int a, int b, Config c) { return null; } }
+//// android/graphics/Canvas.java
+package android.graphics;
+public class Canvas { public Canvas(Bitmap b) {} }
+//// android/graphics/PixelFormat.java
+package android.graphics;
+public class PixelFormat { public static final int TRANSLUCENT = 0; }
+//// android/graphics/drawable/Drawable.java
+package android.graphics.drawable;
+public class Drawable { public Drawable mutate() { return this; } public void setTint(int c) {} public void setBounds(int a, int b, int c, int d) {} public void draw(android.graphics.Canvas c) {} }
+//// android/graphics/drawable/Icon.java
+package android.graphics.drawable;
+public class Icon {}
+//// android/os/Build.java
+package android.os;
+public class Build { public static class VERSION { public static final int SDK_INT = 34; } }
+//// android/os/Bundle.java
+package android.os;
+public class Bundle { final java.util.Map<String, Object> m = new java.util.HashMap<>();
+    public void put(String k, Object v) { m.put(k, v); } public void putLong(String k, long v) { m.put(k, v); } public void putAll(Bundle b) { m.putAll(b.m); }
+    public long getLong(String k, long d) { return m.containsKey(k) ? (Long) m.get(k) : d; } public String getString(String k) { return (String) m.get(k); } }
+//// android/os/IBinder.java
+package android.os;
+public interface IBinder {}
+//// android/os/Looper.java
+package android.os;
+public class Looper { public static Looper getMainLooper() { return null; } }
+//// android/os/Handler.java
+package android.os;
+import java.util.*;
+/** Cua amb rellotge virtual. */
+public class Handler {
+    public record Item(long at, long seq, Runnable r) {}
+    public static final List<Item> Q = new ArrayList<>(); static long seq; public static long now;
+    public Handler(Looper l) {}
+    public boolean post(Runnable r) { return postDelayed(r, 0); }
+    public boolean postDelayed(Runnable r, long d) { Q.add(new Item(now + d, seq++, r)); return true; }
+    public void removeCallbacks(Runnable r) { Q.removeIf(i -> i.r == r); }
+    public static Item next() { return Q.stream().filter(i -> i.at <= now).min(Comparator.comparingLong(Item::at).thenComparingLong(Item::seq)).orElse(null); }
+}
+//// android/provider/Settings.java
+package android.provider;
+public class Settings { public static boolean canDrawOverlays(android.content.Context c) { return true; } }
+//// android/view/Gravity.java
+package android.view;
+public class Gravity { public static final int TOP = 0, LEFT = 0; }
+//// android/view/MotionEvent.java
+package android.view;
+public class MotionEvent { public static final int ACTION_DOWN = 0, ACTION_MOVE = 1, ACTION_UP = 2, ACTION_CANCEL = 3;
+    public int getActionMasked() { return 0; } public float getX() { return 0; } public float getY() { return 0; } public float getRawX() { return 0; } public float getRawY() { return 0; } }
+//// android/view/View.java
+package android.view;
+public class View { public interface A { void onClick(View v); } public interface B { boolean onTouch(View v, MotionEvent e); }
+    public void setOnClickListener(A a) {} public void setOnTouchListener(B b) {} public boolean performClick() { return true; } }
+//// android/view/WindowManager.java
+package android.view;
+public class WindowManager {
+    public void addView(View v, LayoutParams p) {} public void removeView(View v) {} public void updateViewLayout(View v, LayoutParams p) {}
+    public static class LayoutParams { public static final int TYPE_APPLICATION_OVERLAY = 0, FLAG_NOT_FOCUSABLE = 0, FLAG_LAYOUT_IN_SCREEN = 0;
+        public int x, y, width, height, gravity; public LayoutParams(int a, int b, int c, int d, int e) {} }
+}
+//// android/widget/FrameLayout.java
+package android.widget;
+public class FrameLayout extends android.view.View { public FrameLayout(android.content.Context c) {} public void addView(android.view.View v, LayoutParams p) {}
+    public static class LayoutParams { public static final int MATCH_PARENT = -1; public LayoutParams(int a, int b) {} } }
+//// android/widget/Toast.java
+package android.widget;
+public class Toast { public static final int LENGTH_SHORT = 0; public static Toast makeText(android.content.Context c, CharSequence s, int l) { return new Toast(); } public void show() {} }
+//// android/util/DisplayMetrics.java
+package android.util;
+public class DisplayMetrics { public float density = 1; public int widthPixels = 400, heightPixels = 800; }
+//// android/util/Log.java
+package android.util;
+public class Log { public static int d(String a, String b) { return 0; } }
+//// cat/tmbagent/miralincorporatiu/R.java
+package cat.tmbagent.miralincorporatiu;
+class R { static class drawable { static final int ic_status_train = 1, ic_status_transfer = 2, ic_notice_train = 3, ic_notice_transfer = 4; } }
+//// cat/tmbagent/miralincorporatiu/TrainEyeView.java
+package cat.tmbagent.miralincorporatiu;
+class TrainEyeView extends android.view.View {
+    static final int WIDTH_DP = 1, HEIGHT_DP = 1; static String train = "", station = "", track = "", countdown = "", label = "", clock = "", headway = "", waiting = "";
+    static boolean twice; static int laps;
+    TrainEyeView(android.content.Context c) {}
+    void setCountdown(String v) { countdown = v; } void setMovement(String a, String c) { label = a; clock = c; }
+    void setStationWaiting(boolean w, String c) { waiting = w ? c : ""; } void setLaps(int l) { laps = l; }
+    void setHeadway(String v, boolean d) { headway = v; twice = d; }
+    void setStatus(String t, String s, String k, String age) { train = t; station = s; track = k; }
+    int tapThird(float x) { return 0; } boolean isCloseHit(float x, float y) { return false; } String zeppDisplayJson(long n, boolean w) { return ""; }
+}
+//// cat/tmbagent/miralincorporatiu/CorporateServiceViewer.java
+package cat.tmbagent.miralincorporatiu;
+class CorporateServiceViewer { interface Pick { void pick(int row); }
+    CorporateServiceViewer(android.content.Context c, android.view.WindowManager w, CorporateServicePlan p, String a, String b, Runnable r, Pick k) {}
+    boolean isShowing() { return false; } void show(int r) {} void refresh(long n, int r) {} void close() {} }
+//// cat/tmbagent/miralincorporatiu/ZeppStatusBridge.java
+package cat.tmbagent.miralincorporatiu;
+class ZeppStatusBridge { interface StationReader { CorporateBoardParser.Board read(int stop) throws Exception; }
+    ZeppStatusBridge(int p) {} void setStationReader(StationReader r) {} void start() {} void close() {}
+    void publish(String a, String b, long c) {} void publishDisplay(String s) {} void publishBoard(CorporateBoardParser.Board b, String s, long t) {} }
+//// cat/tmbagent/miralincorporatiu/CredentialVault.java
+package cat.tmbagent.miralincorporatiu;
+class CredentialVault { static class Login { String username = "prova", password = "prova"; } CredentialVault(android.content.Context c) {} Login load() { return new Login(); } }
+//// cat/tmbagent/miralincorporatiu/CorporateMiralinClient.java
+package cat.tmbagent.miralincorporatiu;
+import java.io.IOException;
+/** Serveix exactament les lectures que va rebre el motor Swift, en el mateix ordre. */
+class CorporateMiralinClient {
+    static class AccessDenied extends IOException {} static class AuthenticationRedirect extends IOException {}
+    static String boardUrl(int s) { return ""; }
+    CorporateBoardParser.Board fetch(String u, String p, int stop) throws IOException { return ParitatMotor.fetch(stop); }
+}

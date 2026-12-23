@@ -1,0 +1,49 @@
+name: Motor iOS (proposta, no validat)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["proposta/motor-ios"]
+    paths: ["miralin-corporatiu-ios/**", ".github/workflows/motor-ios.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  nucli:
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./prova.sh
+        working-directory: miralin-corporatiu-ios
+
+  app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: miralin-corporatiu-ios
+      - name: Proves del nucli a macOS
+        run: ./prova.sh
+        working-directory: miralin-corporatiu-ios
+      - name: Compila per a iPhone sense signar
+        working-directory: miralin-corporatiu-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project ElMeuServei.xcodeproj -scheme ElMeuServei -sdk iphoneos -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -n 200
+      - name: Empaqueta l'IPA sense signar
+        working-directory: miralin-corporatiu-ios
+        run: |
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/ElMeuServei.app Payload/
+          zip -qry ElMeuServei-sense-signar.ipa Payload
+          shasum -a 256 ElMeuServei-sense-signar.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ElMeuServei-sense-signar
+          path: miralin-corporatiu-ios/ElMeuServei-sense-signar.ipa
+          retention-days: 14

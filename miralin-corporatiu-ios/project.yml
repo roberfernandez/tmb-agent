@@ -1,0 +1,56 @@
+name: ElMeuServei
+options:
+  bundleIdPrefix: cat.tmbagent
+  deploymentTarget: { iOS: "18.0" }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  ServeiMotor: { path: . }
+targets:
+  ElMeuServei:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: ServeiMotor
+        product: ServeiMotorCore
+      - target: ElMeuServeiWidget
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: cat.tmbagent.elmeuservei }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: El meu servei
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: >-
+          Manté el seguiment actiu amb la pantalla bloquejada. La posició no es desa, no s'envia i no es fa servir per a res més.
+        CFBundleURLTypes:
+          - CFBundleURLName: cat.tmbagent.elmeuservei
+            CFBundleURLSchemes: [miralincorp]
+  ElMeuServeiWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: cat.tmbagent.elmeuservei.widget }
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: El meu servei
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+schemes:
+  ElMeuServei:
+    build: { targets: { ElMeuServei: all } }
+    run: { config: Debug }
