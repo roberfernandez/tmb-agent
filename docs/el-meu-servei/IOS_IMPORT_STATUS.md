@@ -16,3 +16,9 @@ Estado: **pendiente de incorporar el código; no validado ni compilado con Xcode
 
 ## Siguiente paso
 Desde un entorno con Git autenticado y el ZIP original, verificar su SHA-256, obtener la rama remota en un clon limpio, comprobar y aplicar `motor-ios.patch` con `git apply --check` y `git am`, verificar el diff, revisar los datos del paquete por tratarse de un repositorio público y hacer push exclusivamente a `proposta/motor-ios`. Comprobar el workflow iOS y la IPA sin firmar, y realizar las pruebas en iPhone real. No fusionar a main ni publicar una release ni modificar Android. Los cuatro hallazgos menores de Android se posponen por decisión del usuario.
+
+## Comprobación adicional de la dependencia
+
+- La consulta Git remota desde el entorno Linux falla con `Could not resolve host: github.com`, antes de compilar.
+- La API de GitHub confirma que SwiftSoup 2.15.1 apunta exactamente al commit `55eb40465437a832f1d1c8b633fae1ee4adac5f4` fijado en `Package.resolved`. No se ha cambiado la versión ni se han simulado resultados de pruebas.
+- El flujo de importación debe completarse en un entorno con acceso al ZIP y Git autenticado. No ejecutar el workflow de Android, ni publicar en main.
