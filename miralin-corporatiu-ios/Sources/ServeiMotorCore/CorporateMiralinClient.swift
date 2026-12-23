@@ -100,6 +100,7 @@ public final class CorporateMiralinClient: Sendable {
 private final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let limit: Int
     private var data = Data(), tooBig = false
+    private var rejectedStatus: Int?
     private var continuation: CheckedContinuation<(Data, HTTPURLResponse), Error>?
 
     private init(limit: Int) { self.limit = limit }
@@ -135,6 +136,12 @@ private final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Senda
         #if canImport(FoundationNetworking)
         completionHandler(.performDefaultHandling, nil)   // a Linux, rebutjar cancel·la la petició
         #else
+        // Ja hem enviat Authorization. No permetem que URLSession ho torni a provar.
+        if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodHTTPBasic {
+            rejectedStatus = (challenge.failureResponse as? HTTPURLResponse)?.statusCode ?? 401
+            completionHandler(.cancelAuthenticationChallenge, nil)
+            return
+        }
         completionHandler(challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust
             ? .performDefaultHandling : .rejectProtectionSpace, nil)
         #endif
@@ -150,7 +157,10 @@ private final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Senda
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let c = continuation
         continuation = nil
-        if tooBig { c?.resume(throwing: CorporateMiralinClient.ClientError.response("Resposta HTML massa gran.")) }
+        if let status = rejectedStatus {
+            c?.resume(throwing: CorporateMiralinClient.ClientError.accessDenied(status))
+        }
+        else if tooBig { c?.resume(throwing: CorporateMiralinClient.ClientError.response("Resposta HTML massa gran.")) }
         else if let error { c?.resume(throwing: error) }
         else if let r = task.response as? HTTPURLResponse { c?.resume(returning: (data, r)) }
         else { c?.resume(throwing: CorporateMiralinClient.ClientError.response("Resposta desconeguda.")) }
