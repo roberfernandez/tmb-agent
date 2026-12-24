@@ -22,6 +22,12 @@ real comenzando por bloqueo automático y recuperación. Sin seguimiento continu
 con pantalla bloqueada acreditado. Indicador para congelación en TRA sin tren:
 pendiente de decisión, no añadido.
 
+Antes del ensayo real hay que aclarar la guía de demostración: el script normal
+solo coincide con Miralín y la página del piloto, mientras example.com exige
+además el-meu-servei-prova.user.js. Ese script ya está incluido en el ZIP y en
+sortida, pero no se ha publicado con un botón de instalación de demostración.
+No confundir esa ausencia de interfaz con un fallo de PiP del iPhone.
+
 La sección histórica PWA/CORS más abajo no describe esta candidata: ahora el
 userscript se instala en Safari y lee dentro de la propia sesión TMB, con PiP.
 
