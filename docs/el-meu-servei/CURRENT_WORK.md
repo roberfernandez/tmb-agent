@@ -8,7 +8,9 @@ Revisión independiente: 70 pruebas Node correctas, servidor sintético `--smoke
 correcto y 44 archivos del parche idénticos al ZIP. Informe permanente en
 `review/ull-safari-030-20261224:docs/el-meu-servei/SAFARI_030_REVIEW.md`.
 
-Ahora se lanzan en Actions 15/30/60 minutos, cambios de aplicación y los
+Integración `3183705`; ejecución [51591451132](https://github.com/roberfernandez/tmb-agent/actions/runs/51591451132), seis trabajos en cola al registrar este punto.
+
+Se han lanzado en Actions 15/30/60 minutos, cambios de aplicación y los
 laboratorios largos de Canvas/H.264. El commit con `[ull:full]` solicita la matriz
 completa; el push normal conserva el ensayo de 15 min. Esto permite iniciar las
 pruebas desde el conector aunque no aparezca Run workflow mientras el workflow

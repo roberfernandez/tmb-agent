@@ -26,7 +26,7 @@
     }
   },
   "ios": {
-    "status": "candidate-integrated-awaiting-simulator-tests",
+    "status": "candidate-integrated-simulator-matrix-queued",
     "delivery": "Safari Userscripts with Canvas Picture in Picture",
     "dataSource": "Miralin corporatiu",
     "oldPrototypeAllowed": false,
@@ -42,7 +42,11 @@
     },
     "localSmoke": "passed",
     "realIPhoneValidated": false,
-    "reviewDocument": "review/ull-safari-030-20261224:docs/el-meu-servei/SAFARI_030_REVIEW.md"
+    "reviewDocument": "review/ull-safari-030-20261224:docs/el-meu-servei/SAFARI_030_REVIEW.md",
+    "candidateCommit": "318370524afe97e75e93f6828e10880c3d1c1b4b",
+    "simulatorRunId": 51591451132,
+    "simulatorRunUrl": "https://github.com/roberfernandez/tmb-agent/actions/runs/51591451132",
+    "simulatorStatus": "queued"
   },
   "signedBuild": {
     "workflow": ".github/workflows/el-meu-servei-signed-apk.yml",
