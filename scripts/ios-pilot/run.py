@@ -70,6 +70,7 @@ def run(url):
                     stdout=stream,stderr=sp.STDOUT,timeout=450)
     trace=(out/'xcuitest.log').read_text()
     print(trace[-4000:])
+    print('VIDEO:',[r for r in rows() if r['kind']=='video'][-28:])
     print('Events:',[r for r in rows() if r['kind'] in ('tap','pointer','error')],rows()[-2:])
     sp.run(['xcrun','xcresulttool','export','attachments','--path','Safari.xcresult',
             '--output-path',str(out/'captures')],check=False)
@@ -84,7 +85,8 @@ def run(url):
     fg=[t for t in times if t<switched]
     gaps=[round((b-a)/1000,2) for a,b in zip(fg,fg[1:])]
     taps=[r for r in logs if r['kind']=='tap']
-    result=dict(taps=taps,documentCount=len({s['session'] for s in samples}),
+    result=dict(mp4PiP=any(r['kind']=='video' and r.get('active') and r['stage'].startswith(('control','mp4')) for r in logs),
+                taps=taps,documentCount=len({s['session'] for s in samples}),
                 resumed=any(s['at']>=back and s['on'] and s['session']==taps[0]['session'] for s in samples) if taps else False,
                 pipError=next((s['pipError'] for s in samples if s['pipError']),None),
                 device=name,ios=version,foregroundIntervals=gaps,

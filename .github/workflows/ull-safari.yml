@@ -24,6 +24,11 @@ jobs:
       - run: brew install xcodegen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
+      - name: Silent local H264 control
+        run: |
+          python3 -m pip install --target "$RUNNER_TEMP/ull-video" imageio-ffmpeg==0.6.0
+          CLI=$(PYTHONPATH="$RUNNER_TEMP/ull-video" python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')
+          "$CLI" -loglevel error -f lavfi -i testsrc2=size=320x180:rate=12 -t 8 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart control.mp4
       - name: Safari · simulador iOS
         run: python3 scripts/ios-pilot/run.py
       - uses: actions/upload-artifact@v4

@@ -29,7 +29,17 @@ final class SafariTests: XCTestCase {
             capture("miss-\(attempt)")
         }
         guard stop.exists else { XCTFail("No confirmation of touch"); return }
-        sleep(35)
+        func probe(_ label: String) {
+            let item = browser.buttons[label]
+            guard item.waitForExistence(timeout: 8) else { print("Absent", label); return }
+            item.tap()
+            sleep(5)
+            if item.exists && item.isHittable { item.tap(); sleep(5) }
+        }
+        sleep(6)
+        probe("Ull WebKit")
+        probe("Ull PiP")
+        sleep(25)
         capture("02-foreground")
         settings.activate()
         XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15))
@@ -41,6 +51,10 @@ final class SafariTests: XCTestCase {
         XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 15))
         sleep(15)
         capture("04-return")
+        probe("MP4 Play")
+        probe("MP4 PiP")
+        probe("MP4 WK")
+        capture("05-control")
     }
 
     @MainActor
