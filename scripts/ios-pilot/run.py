@@ -85,7 +85,8 @@ def run(url):
     fg=[t for t in times if t<switched]
     gaps=[round((b-a)/1000,2) for a,b in zip(fg,fg[1:])]
     taps=[r for r in logs if r['kind']=='tap']
-    result=dict(mp4PiP=any(r['kind']=='video' and r.get('active') and r['stage'].startswith(('control','mp4')) for r in logs),
+    actions=[r['name'] for r in logs if r['kind']=='action']
+    result=dict(actions=actions,mp4PiP=any(r['kind']=='video' and r.get('active') and r['stage'].startswith(('control','mp4')) for r in logs),
                 taps=taps,documentCount=len({s['session'] for s in samples}),
                 resumed=any(s['at']>=back and s['on'] and s['session']==taps[0]['session'] for s in samples) if taps else False,
                 pipError=next((s['pipError'] for s in samples if s['pipError']),None),
@@ -103,7 +104,7 @@ def run(url):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             print('### Safari · iPhone simulado\n    '+summary.replace('\n','\n    '),file=f)
             print('\nPiP y segundo plano son observaciones. Sin gesto físico ni extensión instalada.',file=f)
-    if not taps or not taps[0]['trusted'] or result['errors'] or result['foregroundReads']<3 or len(gaps)<2 or not all(8<=g<=15 for g in gaps):
+    if len(set(actions))<5 or not taps or not taps[0]['trusted'] or result['errors'] or result['foregroundReads']<3 or len(gaps)<2 or not all(8<=g<=15 for g in gaps):
         raise RuntimeError('Check foreground polling, privacy or page errors')
 
 with sp.Popen(['node','scripts/ios-pilot/server.mjs'],stdout=sp.PIPE,text=True) as server:

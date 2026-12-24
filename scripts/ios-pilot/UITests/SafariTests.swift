@@ -32,9 +32,11 @@ final class SafariTests: XCTestCase {
         func probe(_ label: String) {
             let item = browser.buttons[label]
             guard item.waitForExistence(timeout: 8) else { print("Absent", label); return }
-            item.tap()
-            sleep(5)
-            if item.exists && item.isHittable { item.tap(); sleep(5) }
+            for _ in 1...3 {
+                if !item.exists || !item.isHittable { break }
+                item.tap()
+                sleep(5)
+            }
         }
         sleep(6)
         probe("Ull WebKit")
