@@ -33,8 +33,12 @@ final class SafariTests: XCTestCase {
             let item = browser.buttons[label]
             guard item.waitForExistence(timeout: 8) else { print("Absent", label); return }
             for _ in 1...3 {
-                if !item.exists || !item.isHittable { break }
-                item.tap()
+                if !item.exists { break }
+                if item.isHittable { item.tap() }
+                else {
+                    let box = item.frame
+                    browser.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: box.midX,dy: box.midY)).tap()
+                }
                 sleep(5)
             }
         }

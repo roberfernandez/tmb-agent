@@ -44,7 +44,7 @@
   }
  }
  const bar=document.createElement('div');
- bar.style.cssText='position:fixed;left:12px;right:12px;top:34%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;z-index:2147483647;background:white';
+ bar.style.cssText='position:fixed;left:12px;right:12px;top:42%;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;z-index:2147483647;background:white';
  function action(name,fn){
   const b=document.createElement('button');b.textContent=name;b.style.cssText='min-height:54px;font-size:16px;touch-action:manipulation';
   b.id=name.replace(' ','-');b.onclick=()=>{report({kind:'action',name});fn();b.remove()};
@@ -61,7 +61,7 @@
  }
  action('Ull WebKit',()=>{if(!describe(video).active)attempt(video,'warm-webkit',true)});
  action('Ull PiP',()=>{if(!describe(video).active)attempt(video,'warm-standard',false)});
- action('MP4 Play',()=>{control.style.top='12%';control.style.bottom='auto';document.body.append(control);control.play().catch(e=>diag('play-error',control,e))});
+ action('MP4 Play',()=>{control.style.top='12%';control.style.bottom='auto';root.append(control);control.play().catch(e=>diag('play-error',control,e))});
  action('MP4 PiP',()=>attempt(control,'mp4-standard',false));
  action('MP4 WK',()=>{if(!describe(control).active)attempt(control,'mp4-webkit',true)});
  const sample=()=>{
@@ -73,7 +73,7 @@
   };
   root.getElementById('go').addEventListener('click',event=>{
    diag('before',video);
-   setTimeout(()=>{diag('original-after',video);document.body.append(bar)},3500);
+   setTimeout(()=>{diag('original-after',video);root.append(bar)},3500);
    report({kind:'tap',session,trusted:event.isTrusted,active:navigator.userActivation?.isActive});
    setTimeout(sample,500);
   },true);
