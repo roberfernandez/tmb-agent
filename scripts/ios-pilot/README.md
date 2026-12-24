@@ -1,7 +1,14 @@
-# Safari en el simulador iOS
+# Safari en los simuladores
 
-Desde la raíz, ejecuta `python3 scripts/ios-pilot/run.py --smoke` para probar las rutas locales. En macOS con Xcode y un simulador iPhone disponible, omite `--smoke` para ejecutar la prueba completa. GitHub Actions la inicia al subir estos cambios a pilot/ull-safari. No necesita firma ni cuenta TMB.
+Desde la raíz: `python3 scripts/ios-pilot/run.py --smoke` prueba las rutas locales en cualquier sistema. Sin `--smoke` hace falta macOS con Xcode. Solo usa datos inventados y un servidor en 127.0.0.1.
 
-El servidor escucha solo en 127.0.0.1. Safari abre el piloto con un tren inventado. Se comprueba el destino del enlace sin visitarlo. La página local carga el script como JavaScript normal y pulsa el botón por código. No se instala Userscripts ni se comprueba la autenticación real. Se exigen tres lecturas correctas y al menos dos intervalos de 8 a 15 segundos en primer plano.
+- iPhone simulado: comprueba consultas cada 10 s y el aviso de que PiP no está disponible. No puede validar PiP.
+- iPad simulado: compara diez casos del laboratorio, cambiando una variable cada vez, y después el motor real.
+- XCUITest solo toca el botón. Salir de Safari, volver y hacer capturas se hace con `simctl`. El caso `canvas-consultes` añade consultas a propósito para medir si influyen.
+- `--only canvas,buffer` limita los casos; `ipad` e `iphone` eligen el motor real. `--minutes 30` alarga la prueba del motor en iPad.
 
-El artefacto ull-safari-diagnostics incluye los registros y las capturas disponibles. En result.json revisa los intervalos, las peticiones mientras se muestran Ajustes y las posteriores al regreso. Si hiddenObserved es falso, confirma el cambio de aplicación en las capturas. Un valor falso de pipObserved no descarta PiP con un toque real. La pantalla bloqueada, el audio, las extensiones y el consumo de batería requieren un dispositivo físico.
+Cada carpeta de `ios-results` contiene `events.jsonl`, `system.log` (WebKit, AVKit y PiP), `xcuitest.log`, capturas y `result.json`. `analitza.py` explica los resultados posibles. El campo `system` muestra qué registró Apple alrededor del cierre.
+
+El script se carga como JavaScript normal, no con Userscripts. Bloqueo de pantalla, llamadas, batería y PiP en iPhone requieren un iPhone real.
+
+En cada push del piloto se ejecutan los diez casos de iPad (--only labs). Los casos de motor completo se reservan para la ejecución manual.

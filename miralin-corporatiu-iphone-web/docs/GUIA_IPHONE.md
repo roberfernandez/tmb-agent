@@ -1,87 +1,84 @@
-# Guía de prueba en iPhone
+# Guía de prueba en un iPhone real
 
-Prototipo 0.1.0, no validado. Hace falta un iPhone con iOS 17.4 o posterior, sin ordenador ni pagos.
+Versión 0.2.0, sin validar. Requiere iOS 17.4 o posterior. Sin ordenador ni pagos.
 
-Los nombres de los menús pueden variar un poco según la versión de iOS.
+## Preparación, una sola vez
 
-## Prueba A: demostración, sin Miralín ni contraseñas
+1. Instala [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887), gratuita, y ábrela una vez.
+2. Con la app Archivos, guarda en su carpeta `laboratori-iphone.user.js` y `el-meu-servei-prova.user.js`. Deben terminar en `.user.js`.
+3. En Ajustes › Apps › Safari › Extensiones, activa Userscripts.
+4. Desactiva el modo de bajo consumo.
+5. Anota modelo, versión de iOS y batería.
 
-Responde a la pregunta importante: ¿sigue el motor con otra app delante?
+Los nombres de los menús pueden variar según la versión.
 
-### Preparación, una sola vez
+## Prueba 1: laboratorio, 20 minutos
 
-1. Instala [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887) desde la App Store. Es gratuita.
-2. Ábrela una vez. Muestra la carpeta donde guarda los scripts.
-3. Guarda `el-meu-servei-prova.user.js` en esa carpeta con la app Archivos. El nombre debe terminar en `.user.js`, no en `.txt`.
-4. En Ajustes › Apps › Safari › Extensiones, activa Userscripts.
-5. Abre `https://example.com` en Safari. En el menú de la página, entra en Userscripts y permite el acceso **solo a ese sitio**.
-6. Recarga la página. Debe aparecer la pantalla «El meu servei».
+No consulta Miralín ni pide contraseñas.
 
-### Prueba de la ventana
+1. Abre `https://example.org` en Safari y permite Userscripts solo para ese sitio. Recarga.
+2. Debe aparecer «Laboratori de finestra flotant». Si pone que el dispositivo no admite la ventana, copia el registro y para.
+3. En «Vídeo», elige el caso de la tabla. Espera a que ponga «Preparat».
+4. Toca «Obre la finestra». Debe poner «Finestra OBERTA».
+5. Sal a la pantalla de inicio y abre otra app durante el tiempo indicado.
+6. Vuelve, toca «Copia el registre» y pégalo en una nota con el nombre del caso.
+7. Toca «Tanca la finestra» y cambia de caso.
 
-1. Abre «Proves i registre» y deja «Finestra i so silenciós».
-2. Toca «Demostració amb dades inventades». Debe abrirse la ventana flotante.
-3. Ve a la pantalla de inicio y abre WhatsApp, Mapas u otra app.
-4. Durante 15 minutos, mira si cambian la cuenta atrás y los segundos junto a las flechas. Deben volver cerca de 0 cada 10 segundos. Debe sonar un aviso durante los primeros minutos.
-5. Vuelve a Safari, abre «Proves i registre» y toca «Copia el registre». Pégalo en una nota.
-6. Toca «Atura el seguiment».
+| Caso | Vídeo | Espera antes de salir | Tiempo fuera |
+|---|---|---|---|
+| L1 | Fitxer MP4 de control | 10 s | 1 min |
+| L2 | Canvas en directe | 10 s | 5 min |
+| L3 | Canvas en directe | Ninguna | 1 min |
+| L4 | Vídeo H.264 | 10 s | 5 min |
+
+**Mira la ventana:** en L2 y L4, la hora de «lectura» debe cambiar cada 10 segundos. Si se queda quieta, anota la hora real y si aparece «DADES CADUCADES».
+
+Si L2 falla, repítelo con «Manera d'obrir: Estàndard» y después con «Amb pista d'àudio silenciosa».
+
+## Prueba 2: motor con demostración
+
+Solo si L2 ha ido bien.
+
+1. Abre `https://example.com`, permite Userscripts para ese sitio y recarga.
+2. En «Proves i registre», elige la manera y toca «Demostració amb dades inventades».
+3. Sal de Safari. Al volver, toca «Copia el registre».
+
+| Caso | Manera | Situación | Duración |
+|---|---|---|---|
+| M1 | Només finestra | Otra app delante | 15 min |
+| M2 | Finestra i so silenciós | Otra app delante | 15 min |
+| M3 | Només finestra | Música sonando | 5 min |
+| M4 | La mejor de M1 y M2 | Llamada recibida | 5 min |
+| M5 | La mejor de M1 y M2 | Bajo consumo | 15 min |
+| M6 | Finestra i so silenciós | iPhone bloqueado | 10 min |
 
 La demostración dura algo más de media hora.
 
-### Repite con estos cambios
-
-| Prueba | Manera | Situación | Duración |
-|---|---|---|---|
-| A1 | Finestra i so silenciós | Otra app delante | 15 min |
-| A2 | Només finestra | Otra app delante | 15 min |
-| A3 | Finestra i so silenciós | iPhone bloqueado | 15 min |
-| A4 | Només so | iPhone bloqueado | 15 min |
-| A5 | La mejor de A1 y A2 | Con música sonando | 2 min |
-| A6 | La mejor de A1 y A2 | Modo de bajo consumo | 15 min |
-
-### Cómo leer el registro
-
-| Dato | Bien | Mal |
+| Dato del registro | Bien | Mal |
 |---|---|---|
-| Pausa més llarga | Menos de 3 s | Más de 15 s: iOS ha detenido el motor |
 | Entre lectures | Menos de 13 s | Más de 25 s |
-| Fallades | 0 en la demostración | Cualquier otra cifra |
+| Finestra flotant | «oberta en … ms» | «cancel·lada … sense arribar a obrir-se» |
+| Causa del cierre | motor, al detenerlo tú | usuari o iOS, sin haberla cerrado tú |
 
-Anota también el modelo, la versión de iOS y la batería al empezar y al acabar.
+## Prueba 3: Miralín real
 
-## Prueba B: Miralín real
+Solo si M1 o M2 ha ido bien. La hace una persona autorizada, desde su red habitual.
 
-Solo si A1 o A2 ha salido bien. La hace una persona con acceso autorizado, desde la red que use normalmente.
+1. Guarda `el-meu-servei.user.js` en la carpeta de Userscripts.
+2. Abre `https://aplicacions.tmb.cat/miralin/routes/4/stops/413` e identifícate en la ventana de TMB. No escribas la contraseña en ningún otro sitio.
+3. Permite Userscripts para ese sitio y recarga.
+4. Sigue un tren a mano y compáralo con Miralín durante 5 minutos.
+5. Repite M1 durante una hora. Si va bien, prueba un turno completo.
 
-1. Guarda `el-meu-servei.user.js` en la misma carpeta de Userscripts.
-2. Abre `https://aplicacions.tmb.cat/miralin/routes/4/stops/413` en Safari.
-3. Identifícate en la ventana de TMB, como siempre. No escribas la contraseña en ningún otro sitio.
-4. Permite Userscripts para `aplicacions.tmb.cat` y recarga.
-5. Abre «Segueix un tren a mà», elige tren, estación y vía, y toca «Segueix aquest tren».
-6. Compara con Miralín durante unos minutos. Después repite A1.
+Anota si Safari vuelve a pedir la contraseña y la batería gastada.
 
-Anota si Safari vuelve a pedir la contraseña, si aparece «La pàgina s'ha recarregat» y si el dato coincide con el oficial.
+## Durante el uso
 
-Si algo falla, copia el registro. No contiene contraseñas, el servicio ni números de tren.
+- **Mira la hora de la lectura**, abajo a la izquierda. Si es antigua, no te fíes de los datos.
+- Una franja roja indica que la última lectura tiene más de 25 segundos.
+- No cierres la pestaña de Miralín.
+- Si se cierra la ventana, vuelve a Safari y toca «Torna a mostrar la finestra».
 
-## Prueba C: servicio completo
+## Qué enviarme
 
-Requiere que la rama esté publicada en un entorno de pruebas, algo que no he hecho. TMB Agent mostrará el botón «Obre a Safari i activa» con el servicio ya cargado. Hay que probarlo desde el icono de la pantalla de inicio, porque el salto a Safari usa una función de iOS que Apple no documenta.
-
-## Alternativa sin instalar nada: marcador
-
-1. Guarda cualquier página como favorito en Safari.
-2. Edita el favorito y sustituye su dirección por todo el contenido de `marcador.txt`.
-3. Abre Miralín o `example.com` y toca el favorito.
-
-El texto es muy largo y puede que Safari no lo acepte. No está probado en iPhone.
-
-## Uso diario previsto, si se valida
-
-1. Entrar en TMB Agent › El meu servei y tocar el botón del iPhone.
-2. Identificarse en Miralín si lo pide.
-3. Tocar «Activa l'Ull» y cambiar de app.
-
-## Desinstalar
-
-Borra el archivo de la carpeta de Userscripts, o elimina la app. No queda nada más instalado.
+Los registros copiados, modelo, versión de iOS, batería y, si puedes, una grabación de pantalla de L2. Los registros no contienen contraseñas, el servicio ni números de tren reales.

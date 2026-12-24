@@ -1,6 +1,13 @@
 name: Safari iPhone · Ull
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Casos separados por comas (vacío: todos)'
+        default: ''
+      minutes:
+        description: 'Minutos del motor fuera de Safari en iPad (máximo 60)'
+        default: '3'
   push:
     branches: [pilot/ull-safari]
     paths:
@@ -14,13 +21,14 @@ permissions:
 jobs:
   safari:
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test tests/service-*.test.js
+      - run: python3 scripts/ios-pilot/run.py --smoke
       - run: brew install xcodegen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -29,12 +37,17 @@ jobs:
           python3 -m pip install --target "$RUNNER_TEMP/ull-video" imageio-ffmpeg==0.6.0
           CLI=$(PYTHONPATH="$RUNNER_TEMP/ull-video" python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')
           "$CLI" -loglevel error -f lavfi -i testsrc2=size=320x180:rate=12 -t 8 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart control.mp4
-      - name: Safari · simulador iOS
-        run: python3 scripts/ios-pilot/run.py
+      - name: Safari · simuladores iPhone e iPad
+        env:
+          ONLY: ${{ github.event_name == 'push' && 'labs' || inputs.only }}
+          MINUTES: ${{ inputs.minutes || '3' }}
+        run: python3 scripts/ios-pilot/run.py --only "$ONLY" --minutes "$MINUTES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ull-safari-diagnostics
-          path: ios-results/
+          path: |
+            ios-results/
+            !ios-results/**/*.xcresult/**
           retention-days: 7
           if-no-files-found: warn

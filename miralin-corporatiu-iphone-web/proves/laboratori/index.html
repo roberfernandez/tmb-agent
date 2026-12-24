@@ -1,0 +1,10 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Laboratori de finestra flotant</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.4 -apple-system,system-ui,sans-serif;margin:0;padding:12px;display:grid;gap:10px}h1{font-size:19px;margin:0}p{margin:0}label{display:grid;gap:3px;font-size:15px}select,button{font:inherit;min-height:46px;border-radius:10px}#go{min-height:110px;font-weight:700;font-size:20px;background:#c8102e;color:#fff;border:0}#stage{position:relative;width:100%;max-width:528px;aspect-ratio:352/136;background:#000;border-radius:10px;overflow:hidden}#stage>*{position:absolute;inset:0;width:100%;height:100%}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}#state{font-weight:700}</style>
+<body><h1>Laboratori de finestra flotant</h1><p>Dades inventades. No consulta Miralín.</p>
+<div id="stage"></div>
+<button id="go">Obre la finestra</button><p id="state" role="status">Preparant…</p>
+<label>Vídeo<select id="font"><option value="canvas">Canvas en directe (com el motor)</option><option value="fora">Canvas fora de la pàgina</option><option value="ombra">Canvas dins de Shadow DOM</option><option value="buffer">Vídeo H.264 fabricat a l'iPhone, amb caducitat</option><option value="mp4">Fitxer MP4 de control</option></select></label>
+<label>Manera d'obrir<select id="api"><option value="webkit">WebKit</option><option value="estandard">Estàndard</option></select></label>
+<label>Àudio<select id="so"><option value="mut">Sense so</option><option value="audio">Amb pista d'àudio silenciosa</option></select></label>
+<button id="stop">Tanca la finestra</button><button id="copy">Copia el registre</button><pre id="log"></pre>
+<script src="fmp4.js"></script><script src="lab.js"></script></body></html>

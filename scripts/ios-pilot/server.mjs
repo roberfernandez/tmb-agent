@@ -8,21 +8,27 @@ runInNewContext(read('miralin-corporatiu-iphone-web/src/motor.js'),{module,TextD
 const demo=module.exports.Synthetic.demo(Date.now());
 const pilot=read(dir+'index.html');
 const script=read(dir+'el-meu-servei.user.js');
-mkdirSync('ios-results',{recursive:true});
-const log=data=>appendFileSync('ios-results/events.jsonl',JSON.stringify({...data,at:Date.now()})+'\n');
+// Misma política que envía Miralín; solo la portada del piloto necesita su script en línea.
+const TMB="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: http:; style-src 'self' 'unsafe-inline'";
+const lab='miralin-corporatiu-iphone-web/proves/laboratori/';
+const out=process.env.ULL_EVENTS||'ios-results/events.jsonl';
+mkdirSync(out.replace(/[^/]*$/,'')||'.',{recursive:true});
+const log=data=>appendFileSync(out,JSON.stringify({...data,at:Date.now()})+'\n');
 const server=createServer((req,res)=>{
  const send=(type,body,status=200)=>{
   res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store',
-   'Content-Security-Policy':"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:"});
+   'Content-Security-Policy':req.url==='/'?TMB.replace("script-src 'self'","script-src 'self' 'unsafe-inline'"):TMB});
   res.end(body);
  };
  const path=req.url;
  if(path==='/event'&&req.method==='POST'){
-  let body='';req.on('data',d=>{if(body.length<4096)body+=d});
+  let body='';req.on('data',d=>{if(body.length<16384)body+=d});
   req.on('end',()=>{try{log(JSON.parse(body));send('text/plain','ok')}catch{send('text/plain','bad',400)}});return;
  }
  if(path==='/')return send('text/html',pilot.replace('</body>','<script src="/probe.js"></script></body>'));
- if(path==='/control.mp4'){
+ if(path.startsWith('/lab/?')||path==='/lab/')return send('text/html',read(lab+'index.html'));
+ if(path==='/lab/lab.js'||path==='/lab/fmp4.js')return send('text/javascript',read(lab+path.slice(5)));
+ if(path==='/control.mp4'||path==='/lab/control.mp4'){
   const file=readFileSync('control.mp4');
   const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
   const start=range?+range[1]:0,end=Math.min(file.length-1,range?.[2]?+range[2]:file.length-1);

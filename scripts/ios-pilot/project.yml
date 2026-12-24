@@ -6,6 +6,7 @@ options:
 settings:
   base:
     GENERATE_INFOPLIST_FILE: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
     SWIFT_VERSION: "5.0"
 targets:
   Probe:
