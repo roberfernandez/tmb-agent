@@ -18,3 +18,5 @@ artifacts/el-meu-servei-motor/history/*.bundle
 signing.properties
 
 supabase/.temp/
+
+/ios-results/

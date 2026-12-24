@@ -1,0 +1,33 @@
+import {createServer} from 'node:http';
+import {readFileSync,appendFileSync,mkdirSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const read=p=>readFileSync(p,'utf8');
+const dir='public/proves/servei/iphone/';
+const module={exports:{}};
+runInNewContext(read('miralin-corporatiu-iphone-web/src/motor.js'),{module,TextDecoder,TextEncoder});
+const demo=module.exports.Synthetic.demo(Date.now());
+const pilot=read(dir+'index.html');
+const script=read(dir+'el-meu-servei.user.js');
+mkdirSync('ios-results',{recursive:true});
+const log=data=>appendFileSync('ios-results/events.jsonl',JSON.stringify({...data,at:Date.now()})+'\n');
+const server=createServer((req,res)=>{
+ const send=(type,body,status=200)=>{
+  res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store',
+   'Content-Security-Policy':"default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:"});
+  res.end(body);
+ };
+ const path=req.url;
+ if(path==='/event'&&req.method==='POST'){
+  let body='';req.on('data',d=>{if(body.length<4096)body+=d});
+  req.on('end',()=>{try{log(JSON.parse(body));send('text/plain','ok')}catch{send('text/plain','bad',400)}});return;
+ }
+ if(path==='/')return send('text/html',pilot.replace('</body>','<script src="/probe.js"></script></body>'));
+ if(path==='/probe.js')return send('text/javascript',read('scripts/ios-pilot/probe.js'));
+ if(path==='/el-meu-servei.user.js')return send('text/javascript',script);
+ if(path==='/engine')return send('text/html','<!doctype html><meta name="viewport" content="width=device-width"><body><script src="/el-meu-servei.user.js"></script><script src="/probe.js"></script></body>');
+ const stop=path.match(/^\/miralin\/routes\/4\/stops\/(4\d\d)$/);
+ if(stop){log({kind:'request',stop:+stop[1]});return send('text/html',demo.world.html(+stop[1],Date.now()))}
+ if(path.includes('?'))log({kind:'query'});
+ send('text/plain','missing',404);
+});
+server.listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port+'/#mode=manual&train=405&stop=417&via=2'));

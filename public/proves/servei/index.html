@@ -96,7 +96,7 @@ function nativeIntent(host,params=new URLSearchParams()){
   +';S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
 }
 function openIPhonePilot(params=new URLSearchParams()){
- location.href='./iphone/'+(params.toString()?'?'+params.toString():'');
+ location.href='./iphone/'+(params.toString()?'#'+params.toString():'');
 }
 function rememberAndroidLaunch(params){
  const mark=()=>{if(document.visibilityState==='hidden'){

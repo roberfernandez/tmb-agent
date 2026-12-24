@@ -1,0 +1,101 @@
+"""Run from repository root. Only uses synthetic data and loopback HTTP."""
+import json, os, subprocess as sp, sys, time
+from pathlib import Path
+from urllib.request import urlopen, Request
+
+out = Path('ios-results')
+out.mkdir(exist_ok=True)
+events = out / 'events.jsonl'
+events.write_text('')
+udid = None
+
+def sim(*args, timeout=100):
+    return sp.check_output(['xcrun', 'simctl', *args], text=True, timeout=timeout).strip()
+
+def rows():
+    return [json.loads(line) for line in events.read_text().splitlines(keepends=True)
+            if line.endswith('\n')]
+
+def wait_for(kind):
+    for _ in range(90):
+        for row in rows():
+            if row['kind'] == 'error':
+                raise RuntimeError(row)
+            if row['kind'] == kind:
+                return row['at']
+        time.sleep(.5)
+    raise RuntimeError('No event: '+kind)
+
+def shot(name):
+    sim('io', udid, 'screenshot', str(out / (name+'.png')))
+
+def smoke(base):
+    for path, marker in [('/', 'installEye'), ('/engine', 'probe.js'),
+                         ('/el-meu-servei.user.js', 'Ull.mount()'),
+                         ('/miralin/routes/4/stops/417', 'tableArrivals')]:
+        with urlopen(base+path,timeout=5) as r:
+            assert marker in r.read().decode(), path
+    urlopen(Request(base+'/event', data=b'{"kind":"smoke"}'),timeout=5).close()
+    assert [r['kind'] for r in rows()] == ['request','smoke']
+    print('Local fixtures OK')
+
+def run(url):
+    global udid
+    devices=json.loads(sim('list','devices','available','-j'))['devices']
+    choices=[(tuple(map(int,key.split('iOS-')[1].split('-'))),d['name'],d['udid'])
+             for key,items in devices.items() if '.iOS-' in key
+             for d in items if d['name'].startswith('iPhone') and d['state']=='Shutdown']
+    if not choices:
+        raise RuntimeError('No available iPhone simulator on this runner')
+    version,name,udid=max(choices)
+    print(name,version,flush=True)
+    sim('bootstatus',udid,'-b',timeout=300)
+    sim('openurl',udid,url)
+    wait_for('pilot')
+    shot('01-pilot')
+    start=wait_for('sample')
+    time.sleep(35)
+    shot('02-foreground')
+    sim('launch',udid,'com.apple.Preferences')
+    switched=time.time()*1000
+    time.sleep(30)
+    shot('03-settings')
+    back=time.time()*1000
+    sim('launch',udid,'com.apple.mobilesafari')
+    time.sleep(12)
+    shot('04-return')
+    logs=rows()
+    samples=[r for r in logs if r['kind']=='sample']
+    times=[r['at'] for r in logs if r['kind']=='request']
+    fg=[t for t in times if t<switched]
+    gaps=[round((b-a)/1000,2) for a,b in zip(fg,fg[1:])]
+    result=dict(device=name,ios=version,foregroundIntervals=gaps,
+                foregroundReads=max(s['reads'] for s in samples if s['at']<switched),
+                requestsInSettings=sum(switched<t<back for t in times),
+                hiddenObserved=any(s['hidden'] for s in samples),
+                pipObserved=any(s['pip'] for s in samples),
+                requestsAfterReturn=sum(t>=back for t in times),
+                errors=[r for r in logs if r['kind'] in ('error','query')])
+    summary=json.dumps(result,indent=2)
+    print(summary)
+    (out/'result.json').write_text(summary)
+    if os.getenv('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+            print('### Safari · iPhone simulado\n    '+summary.replace('\n','\n    '),file=f)
+            print('\nPiP y segundo plano son observaciones. Sin gesto físico ni extensión instalada.',file=f)
+    if result['errors'] or result['foregroundReads']<3 or len(gaps)<2 or not all(8<=g<=15 for g in gaps):
+        raise RuntimeError('Check foreground polling, privacy or page errors')
+
+with sp.Popen(['node','scripts/ios-pilot/server.mjs'],stdout=sp.PIPE,text=True) as server:
+    try:
+        url=server.stdout.readline().strip()
+        if not url.startswith('http://127.0.0.1:'):
+            raise RuntimeError('Local fixture failed to start')
+        if '--smoke' in sys.argv:
+            smoke(url.split('/#')[0])
+        else:
+            run(url)
+    finally:
+        server.terminate()
+        if udid:
+            sim('shutdown',udid)
