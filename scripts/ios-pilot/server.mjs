@@ -22,6 +22,15 @@ const server=createServer((req,res)=>{
   req.on('end',()=>{try{log(JSON.parse(body));send('text/plain','ok')}catch{send('text/plain','bad',400)}});return;
  }
  if(path==='/')return send('text/html',pilot.replace('</body>','<script src="/probe.js"></script></body>'));
+ if(path==='/control.mp4'){
+  const file=readFileSync('control.mp4');
+  const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+  const start=range?+range[1]:0,end=Math.min(file.length-1,range?.[2]?+range[2]:file.length-1);
+  if(start>end){res.writeHead(416);return res.end()}
+  res.writeHead(range?206:200,{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1,
+   ...(range?{'Content-Range':'bytes '+start+'-'+end+'/'+file.length}:{})});
+  return res.end(file.subarray(start,end+1));
+ }
  if(path==='/probe.js')return send('text/javascript',read('scripts/ios-pilot/probe.js'));
  if(path==='/el-meu-servei.user.js')return send('text/javascript',script);
  if(path==='/engine')return send('text/html','<!doctype html><meta name="viewport" content="width=device-width"><body><script src="/el-meu-servei.user.js"></script><script src="/probe.js"></script></body>');

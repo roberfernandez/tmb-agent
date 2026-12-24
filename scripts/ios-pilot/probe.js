@@ -28,6 +28,10 @@
   const session=crypto.randomUUID();
  document.addEventListener('pointerdown',e=>report({kind:'pointer',session,id:e.composedPath()[0].id,x:e.clientX,y:e.clientY}),true);
  const video=root.getElementById('video');
+ const control=document.createElement('video');
+ control.muted=true;control.playsInline=true;control.loop=true;control.preload='auto';
+ control.src='/control.mp4';
+ control.style.cssText='position:fixed;right:0;bottom:0;width:105px;z-index:2147483647';
  const describe=v=>({ready:v.readyState,width:v.videoWidth,paused:v.paused,time:v.currentTime,
   mode:v.webkitPresentationMode,standard:!!v.requestPictureInPicture,
   enabled:document.pictureInPictureEnabled,webkit:v.webkitSupportsPresentationMode?.('picture-in-picture'),
@@ -35,16 +39,16 @@
   error:v.error?.code});
  const diag=(stage,v,err)=>report({kind:'video',session,stage,...describe(v),gesture:navigator.userActivation?.isActive,
    reason:err?String(err):''});
- for(const v of [video]){
+ for(const v of [video,control]){
   for(const name of ['playing','loadedmetadata','error','enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged']){
-   v.addEventListener(name,()=>diag('ull'+'-'+name,v));
+   v.addEventListener(name,()=>diag((v===video?'ull':'control')+'-'+name,v));
   }
  }
  const bar=document.createElement('div');
  bar.style.cssText='position:fixed;left:12px;right:12px;top:42%;display:grid;grid-template-columns:1fr;gap:8px;padding:8px;z-index:2147483647;background:white';
  function action(name,fn){
   const b=document.createElement('button');b.textContent=name;b.style.cssText='min-height:54px;font-size:16px;touch-action:manipulation';
-  b.id=name.replace(' ','-');b.onclick=()=>{report({kind:'action',name});fn();bar.remove()};
+  b.id=name.replace(' ','-');b.onclick=()=>{report({kind:'action',name});fn();b.remove()};
   bar.append(b);
  }
  function attempt(v,label,legacy){
@@ -57,10 +61,12 @@
   setTimeout(()=>diag(label+'-after',v),3000);
  }
  action('Ull WebKit',()=>{if(!describe(video).active)attempt(video,'warm-webkit',true)});
+ action('MP4 Play',()=>{control.style.top='12%';control.style.bottom='auto';root.append(control);control.play().catch(e=>diag('play-error',control,e))});
+ action('MP4 WK',()=>{attempt(control,'mp4-webkit',true);bar.remove()});
  const sample=()=>{
    const s=window.__tmbUll.state();
    return report({kind:'sample',session,on:s.on,reads:s.log?.reads||0,fails:s.log?.fails||0,
-    clientMs:performance.now(),videoTime:video.currentTime,paused:video.paused,pip:!!s.pip||describe(video).active,hidden:document.hidden,canvas:!!HTMLCanvasElement.prototype.captureStream,
+    mp4:describe(control),clientMs:performance.now(),videoTime:video.currentTime,paused:video.paused,pip:!!s.pip||describe(video).active,hidden:document.hidden,canvas:!!HTMLCanvasElement.prototype.captureStream,
     videoPiP:!!(document.pictureInPictureEnabled||HTMLVideoElement.prototype.webkitSetPresentationMode),
     pipError:root.getElementById('pipError').textContent.slice(0,160)});
   };

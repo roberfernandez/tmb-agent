@@ -75,7 +75,7 @@ def run(url):
     if test.returncode:
 
         raise RuntimeError('XCUITest failed, see xcuitest.log')
-    switched=int(re.search(r'ULL_SETTINGS_MS=([0-9]+)',trace)[1])
+    switched=int(re.search(r'ULL_HOME_MS=([0-9]+)',trace)[1])
     back=int(re.search(r'ULL_RETURN_MS=([0-9]+)',trace)[1])
     logs=rows()
     samples=[r for r in logs if r['kind']=='sample']
@@ -89,9 +89,13 @@ def run(url):
     background=[t for t in times if switched<t<back]
     marked=[switched,*background,back]
     maxgap=round(max(b-a for a,b in zip(marked,marked[1:]))/1000,2)
-    result=dict(actions=actions,firstPipSpanSeconds=round((active[-1]['clientMs']-active[0]['clientMs'])/1000,2) if active and active[0]['session']==active[-1]['session'] else None,
-                pipInSettings=sum(r['pip'] for r in during),samplesInSettings=len(during),
-                videoAdvancedInSettings=len(during)>1 and during[-1]['videoTime']>during[0]['videoTime'],
+    mp4=[r for r in samples if r['mp4']['active']]
+    result=dict(actions=actions,mp4Samples=len(mp4),
+                mp4Playing=any(not r['mp4']['paused'] and r['mp4']['time']>0 for r in samples),
+                mp4Transitions=[(r['at'],r.get('mode')) for r in logs if r.get('stage')=='control-webkitpresentationmodechanged'],
+                firstPipSpanSeconds=round((active[-1]['clientMs']-active[0]['clientMs'])/1000,2) if active and active[0]['session']==active[-1]['session'] else None,
+                pipOnHome=sum(r['pip'] for r in during),samplesOnHome=len(during),
+                videoAdvancedOnHome=len(during)>1 and during[-1]['videoTime']>during[0]['videoTime'],
                 maxBackgroundGapSeconds=maxgap,droppedReports=max(s['dropped'] for s in samples),
                 transitions=[(r['at'],r.get('mode')) for r in logs if r.get('stage')=='ull-webkitpresentationmodechanged'],
                 taps=taps,documentCount=len({s['session'] for s in samples}),
@@ -99,7 +103,7 @@ def run(url):
                 pipError=next((s['pipError'] for s in samples if s['pipError']),None),
                 device=name,ios=version,foregroundIntervals=gaps,
                 foregroundReads=max(s['reads'] for s in samples if s['at']<switched),
-                requestsInSettings=sum(switched<t<back for t in times),
+                requestsOnHome=sum(switched<t<back for t in times),
                 hiddenObserved=any(s['hidden'] for s in samples),
                 pipObserved=any(s['pip'] for s in samples),
                 requestsAfterReturn=sum(t>=back for t in times),
@@ -111,7 +115,7 @@ def run(url):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
             print('### Safari · iPhone simulado\n    '+summary.replace('\n','\n    '),file=f)
             print('\nPiP y segundo plano son observaciones. Sin gesto físico ni extensión instalada.',file=f)
-    if not active or not during or not all(r['pip'] for r in during) or maxgap>15 or not result['resumed'] or not result['videoAdvancedInSettings']:
+    if not active or not during or not all(r['pip'] for r in during) or maxgap>15 or not result['resumed'] or not result['videoAdvancedOnHome']:
         raise RuntimeError('PiP or playback continuity not established')
     if not taps or not taps[0]['trusted'] or result['errors'] or result['foregroundReads']<3 or len(gaps)<2 or not all(8<=g<=15 for g in gaps):
         raise RuntimeError('Check foreground polling, privacy or page errors')

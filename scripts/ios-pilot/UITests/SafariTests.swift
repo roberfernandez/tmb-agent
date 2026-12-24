@@ -5,7 +5,7 @@ final class SafariTests: XCTestCase {
     func testUll() throws {
         continueAfterFailure = false
         let browser = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+
         if browser.state != .runningForeground { browser.activate() }
         let button = browser.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@ AND label CONTAINS[c] %@", "Activa", "Ull")).firstMatch
         guard button.waitForExistence(timeout: 25) else {
@@ -44,14 +44,16 @@ final class SafariTests: XCTestCase {
         }
         sleep(6)
         probe("Ull WebKit")
-        sleep(60)
-        settings.activate()
-        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 20))
-        print("ULL_SETTINGS_MS=\(Int(Date().timeIntervalSince1970 * 1000))")
+        sleep(35)
+        XCUIDevice.shared.press(.home)
+        print("ULL_HOME_MS=\(Int(Date().timeIntervalSince1970 * 1000))")
         sleep(90)
         print("ULL_RETURN_MS=\(Int(Date().timeIntervalSince1970 * 1000))")
         browser.activate()
         XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 20))
-        sleep(20)
+        sleep(15)
+        probe("MP4 Play")
+        probe("MP4 WK")
+        sleep(35)
     }
 }
