@@ -71,7 +71,17 @@ const stations=Object.fromEntries(names.map((n,i)=>[413+i,n]));const $=id=>docum
 const ua=navigator.userAgent||'',platform=navigator.userAgentData?.platform||'';
 const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=/Android/i.test(ua)||platform==='Android';
-if(isIOS)$('androidOption').hidden=true;
+let ullPilot = false;
+if(isIOS){
+ $('androidOption').hidden=true;
+ import('../../src/launcher-access.js?v=ull030').then(async access=>{
+   if(!await access.iphonePilotAllowed())return;
+   ullPilot=true;
+   $('iosOption').href='./iphone/ull.html';
+   $('iosOption').textContent='iPhone · Instal·la l’Ull 0.3.0';
+   $('iosInstructions').textContent='Obre-ho amb Safari. Prova privada amb dades inventades o amb el teu servei.';
+ }).catch(()=>{});
+}
 else if(isAndroid){$('iosOption').hidden=true;$('iosInstructions').hidden=true;}
 else{
  $('androidOption').hidden=true;$('iosOption').hidden=true;
@@ -96,6 +106,7 @@ function nativeIntent(host,params=new URLSearchParams()){
   +';S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
 }
 function openIPhonePilot(params=new URLSearchParams()){
+ if(ullPilot){location.href='./iphone/ull.html#'+params.toString();return;}
  location.href='./iphone/'+(params.toString()?'?'+params.toString():'');
 }
 function rememberAndroidLaunch(params){
