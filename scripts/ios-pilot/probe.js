@@ -6,9 +6,19 @@
   if(location.pathname==='/'){
    const install=document.getElementById('installEye'),go=document.getElementById('openSafariEye');
    const dest=new URL(go.href);
+   async function loadInstaller(){
+    for(let n=1;n<=3;n++){
+     try{const response=await fetch(install.href);return response.ok&&(await response.text()).includes('Ull.mount()')}
+     catch(e){
+      await report({kind:'installer-retry',attempt:n,message:String(e)}).catch(()=>{});
+      if(n===3)throw e;
+      await new Promise(resolve=>setTimeout(resolve,1500));
+     }
+    }
+   }
    if(!install.offsetWidth||!go.offsetWidth||dest.origin!=='https://aplicacions.tmb.cat'||dest.search||
       !dest.hash.startsWith('#tmbagent?mode=manual')||new URL(install.href).origin!==location.origin||
-      !(await fetch(install.href)).ok)throw Error('Pilot links');
+      !await loadInstaller())throw Error('Pilot links');
    await report({kind:'pilot'});
    setTimeout(()=>location.replace('/engine'+dest.hash),6500);
    return;
