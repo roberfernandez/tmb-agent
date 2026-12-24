@@ -1,4 +1,5 @@
 {
+  "iphoneOwnerPilot": {"version":"0.3.0","status":"candidate","source":"f5ae851f","entry":"proves/servei/iphone/ull.html","userValidated":false},
   "schema": 1,
   "updatedAt": "2026-12-14",
   "repository": "roberfernandez/tmb-agent",

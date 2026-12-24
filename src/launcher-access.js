@@ -18,3 +18,22 @@ export async function checkLauncherAccess(storage = localStorage, request = fetc
   try { const latest = JSON.parse(storage.getItem(SESSION_KEY)); if (latest?.access_token !== session.access_token) return null; } catch { return null; }
   return data;
 }
+
+export async function iphonePilotAllowed(storage = localStorage, request = fetch) {
+  try {
+    const current = readSession(storage);
+    if (!(await checkLauncherAccess(storage, request))?.can_manage) return false;
+    const response = await request(BASE + '/auth/v1/user', {
+      headers: { apikey: PUBLIC_KEY, Authorization: 'Bearer ' + current.access_token },
+      cache: 'no-store', signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) return false;
+    const { id } = await response.json();
+    if (!id || id !== current.user?.id) return false;
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)));
+    return Array.from(hash, b => b.toString(16).padStart(2, '0')).join('') ===
+      'acc9bf26c3bbd9906956567686edc8914b5ad35140b09c7636a0bbd117e63f1f'
+      && readSession(storage)?.access_token === current.access_token
+      && current.expires_at * 1000 > Date.now();
+  } catch { return false; }
+}

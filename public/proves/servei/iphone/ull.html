@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="motor-iphone" content="0.3.0">
+<title>El meu servei · Accés</title>
+<style>
+body{background:#071526;color:#f5fbff;font:17px/1.48 system-ui;margin:0 auto;max-width:31rem;padding:24px 18px 60px}
+article{background:#10263c;border:1px solid #26435a;border-radius:20px;padding:18px;margin:16px 0}
+h1,h2,p{margin:0 0 12px}h2{font-size:20px}small,a{color:#86e6da}
+a,button{display:block;text-align:center;padding:13px;border-radius:13px;font:inherit;font-weight:650}
+article a,button{background:#82ebdb;color:#062031;text-decoration:none;margin-top:12px}
+button{border:none;width:100%;background:#c9e6ff} [hidden]{display:none!important}
+</style></head><body>
+<div id="gate" role="status">Comprovant l’accés…</div>
+<main hidden><small>EL MEU SERVEI　/　PROVA PRIVADA</small><h1>Ull per a iPhone</h1>
+<p>Versió 0.3.0 en proves · Obre aquesta pàgina amb Safari.</p>
+<article><h2>1. Prepara Safari</h2>Obre Userscripts un cop. A Configuració → Apps → Safari → Extensions, activa Userscripts. Permet l’extensió en aquest web i a raw.githubusercontent.com.
+<a href="https://apps.apple.com/es/app/userscripts/id1463298887" target="_blank" rel="noreferrer">Obre Userscripts a l’App Store</a></article>
+<article><h2>2. Instal·la el motor</h2>Confirma la instal·lació a Userscripts. Si veus el codi, toca el menú de pàgina de Safari → Userscripts → Install. Torna aquí.
+<a id="motor" target="_blank" rel="noreferrer">Instal·la l’Ull 0.3.0</a>
+<button id="check">Comprova la instal·lació</button><p id="status" role="status"></p></article>
+<article><h2>3. Prova sense dades de TMB</h2>Instal·la el complement de prova de la mateixa manera. Obre la demo, permet Userscripts a example.com i recarrega. A «Proves i registre», toca «Demostració amb dades inventades».
+<a id="demo" target="_blank" rel="noreferrer">Instal·la la demostració</a>
+<a href="https://example.com/" target="_blank" rel="noreferrer">Obre la demostració</a></article>
+<article><h2>El teu servei</h2>Permet Userscripts a aplicacions.tmb.cat. Identifica’t només a TMB i toca «Activa l’Ull». Comprova l’hora de lectura. El seguiment amb la pantalla bloquejada no està verificat.
+<a id="service" href="../">Tria servei o tren</a></article></main>
+<script type="module">
+import {iphonePilotAllowed} from '../../../src/launcher-access.js?v=ull030';
+import {serviceUrl} from './ull-link.js';
+const main=document.querySelector('main'), el=id=>document.getElementById(id);
+let generation=0;
+function lock(){
+ generation++; main.hidden=true; el('gate').hidden=false;
+ el('gate').textContent='Comprovant l’accés…';
+ for(const id of ['motor','demo','service'])el(id).removeAttribute('href');
+}
+async function refresh(){
+ lock(); const seq=generation;
+ const allowed=await iphonePilotAllowed();
+ if(seq!==generation)return;
+ if(!allowed){
+  el('gate').textContent='Accés restringit. Inicia sessió amb el compte autoritzat a Safari.';
+  const a=document.createElement('a');a.href='../../../';a.textContent='Obre TMBAgent';el('gate').append(a);return;
+ }
+ const source='https://raw.githubusercontent.com/roberfernandez/tmb-agent/f5ae851f5828f7a4291871d17c5aefaa60338714/miralin-corporatiu-iphone-web/sortida/';
+ el('motor').href=source+'el-meu-servei.user.js';
+ el('demo').href=source+'el-meu-servei-prova.user.js';
+ const link=serviceUrl(location.hash);
+ el('service').href=link||'../';el('service').textContent=link?'Obre el seguiment a Miralín':'Tria servei o tren';
+ el('status').textContent=document.documentElement.dataset.motorIphone==='0.3.0'?'Motor 0.3.0 a punt':'Motor encara no detectat en aquesta pàgina.';
+ el('gate').hidden=true;main.hidden=false;
+}
+el('check').onclick=()=>location.reload();
+addEventListener('pagehide',lock);addEventListener('pageshow',refresh);
+addEventListener('storage',refresh);addEventListener('hashchange',refresh);
+document.addEventListener('visibilitychange',()=>document.hidden?lock():refresh());
+</script></body></html>
