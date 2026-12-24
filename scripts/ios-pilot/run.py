@@ -9,15 +9,15 @@ events = out / 'events.jsonl'
 events.write_text('')
 udid = None
 
-def sim(*args, timeout=100):
+def sim(*args, timeout=180):
     return sp.check_output(['xcrun', 'simctl', *args], text=True, timeout=timeout).strip()
 
 def rows():
     return [json.loads(line) for line in events.read_text().splitlines(keepends=True)
             if line.endswith('\n')]
 
-def wait_for(kind):
-    for _ in range(90):
+def wait_for(kind,seconds=75):
+    for _ in range(seconds*2):
         for row in rows():
             if row['kind'] == 'error':
                 raise RuntimeError(row)
@@ -49,15 +49,20 @@ def run(url):
         raise RuntimeError('No available iPhone simulator on this runner')
     version,name,udid=max(choices)
     print(name,version,flush=True)
-    sim('bootstatus',udid,'-b',timeout=300)
+    sim('bootstatus',udid,'-b',timeout=420)
     folder=Path('scripts/ios-pilot')
     sp.run(['xcodegen','generate'],cwd=folder,check=True)
     build=['xcodebuild','-project',str(folder/'UllProbe.xcodeproj'),'-scheme','Probe',
            '-destination','platform=iOS Simulator,id='+udid,'-parallel-testing-enabled','NO',
            '-derivedDataPath','ios-derived']
     sp.run(build+['build-for-testing'],check=True,timeout=420)
-    sim('openurl',udid,url)
-    wait_for('pilot')
+    with sp.Popen(['xcrun','simctl','openurl',udid,url]) as opener:
+        try:
+            wait_for('pilot',300)
+            print('Safari loaded the pilot',flush=True)
+        finally:
+            if opener.poll() is None:
+                opener.terminate()
     shot('01-pilot')
     wait_for('sample')
     with (out/'xcuitest.log').open('w') as stream:
@@ -65,6 +70,7 @@ def run(url):
                     stdout=stream,stderr=sp.STDOUT,timeout=450)
     trace=(out/'xcuitest.log').read_text()
     print(trace[-4000:])
+    print('Events:',rows()[-2:])
     sp.run(['xcrun','xcresulttool','export','attachments','--path','Safari.xcresult',
             '--output-path',str(out/'captures')],check=False)
     if test.returncode:
