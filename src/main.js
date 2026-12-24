@@ -4,7 +4,7 @@ import { renderVendaDiners } from './venda-diners.js?v=venda-v1';
 import { renderObjectes } from './objectes.js?v=objectes-v1';
 import { renderFarmacioles } from './farmacioles.js?v=farmacioles-v1';
 import { renderAtencio } from './atencio.js?v=atencio-v2';
-import { callAdmin, launcherHeartbeat, recordOpen, renderAdministration } from './administration.js?v=activity-v2';
+import { launcherHeartbeat, recordOpen, renderAdministration } from './administration.js?v=activity-v2';
 let canAdmin = false;
 import { renderMap } from './map.js?v=image-gestures-v1';
 import { modules } from './modules.js?v=vaga-admin-v1';
@@ -14,7 +14,7 @@ import { renderAscensors } from './ascensors.js?v=ascensors-v1';
 import { renderPAE } from './pae.js?v=pae-v3';
 import { renderDossiers } from './dossiers.js?v=dossiers-v1';
 import { renderPermisos } from './permisos.js?v=permisos-v4';
-import { checkSession, loginUrl, SESSION_KEY } from './session.js';
+import { launcherSession, loginUrl, SESSION_KEY } from './session.js?v=recovery1';
 import { getUnreadCounts } from './cquadre.js?v=cquadre-manual-v1';
 import { renderCQuadre } from './cquadre-view.js?v=cquadre-open-read-v4';
 import { renderBustia } from './bustia.js?v=administracio-v1';
@@ -443,19 +443,18 @@ async function authorizedRender() {
     renderedRoute = null;
     content.replaceChildren(element('p', 'notice', 'Comprovant el teu accés…'));
   }
+  let opening = false;
   try {
-    const state = await checkSession();
+    const access = await launcherSession();
     if (requestId !== checking) return;
-    if (state !== 'approved') {
+    if (!access) {
       renderedRoute = null;
       content.replaceChildren();
       location.replace(loginUrl(location));
       return;
     }
-    // La portada debe conocer si el usuario puede ver las herramientas privadas.
-    // La autorización sigue haciéndose en servidor; aquí solo se obtiene la capacidad.
-    try { canAdmin = (await callAdmin({ action: 'capabilities' })).can_manage === true; } catch { canAdmin = false; }
-    if (requestId !== checking) return;
+    canAdmin = access.can_manage === true;
+    opening = true;
     launcherHeartbeat(!document.hidden);
     if (!preserveView || (route === '#/administracio' && !canAdmin)) {
       render();
@@ -466,7 +465,11 @@ async function authorizedRender() {
     if (preserveView) return;
     const retry = element('button', 'button', 'Tornar-ho a provar');
     retry.addEventListener('click', authorizedRender);
-    content.replaceChildren(element('p', 'notice', 'No s’ha pogut comprovar la sessió. Revisa la connexió i torna-ho a provar.'), retry);
+    const reconnect = element('a', 'button', 'Torna a iniciar sessió');
+    reconnect.href = loginUrl(location);
+    const message = opening ? 'No s’ha pogut obrir el menú. Torna-ho a provar.'
+      : 'No s’ha pogut comprovar la sessió. Torna-ho a provar o inicia sessió de nou.';
+    content.replaceChildren(element('p', 'notice', message), retry, reconnect);
   }
 }
 
