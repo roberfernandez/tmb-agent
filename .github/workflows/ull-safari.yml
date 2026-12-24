@@ -14,13 +14,16 @@ permissions:
 jobs:
   safari:
     runs-on: macos-26
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node --test tests/service-*.test.js
+      - run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
       - name: Safari · simulador iOS
         run: python3 scripts/ios-pilot/run.py
       - uses: actions/upload-artifact@v4

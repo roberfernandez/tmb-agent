@@ -1,0 +1,30 @@
+name: UllProbe
+options:
+  bundleIdPrefix: cat.tmbagent.probe
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+targets:
+  Probe:
+    type: application
+    platform: iOS
+    sources: [Host]
+  ProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Probe
+    settings:
+      base:
+        TEST_TARGET_NAME: Probe
+schemes:
+  Probe:
+    build:
+      targets:
+        Probe: all
+    test:
+      targets: [ProbeUITests]

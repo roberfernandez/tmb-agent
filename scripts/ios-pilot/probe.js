@@ -14,14 +14,21 @@
    return;
   }
   const root=[...document.querySelectorAll('div')].find(x=>x.shadowRoot?.getElementById('go')).shadowRoot;
-  const sample=()=>{
+  const session=crypto.randomUUID();
+ const sample=()=>{
    const s=window.__tmbUll.state();
-   return report({kind:'sample',on:s.on,reads:s.log?.reads||0,fails:s.log?.fails||0,
+   return report({kind:'sample',session,on:s.on,reads:s.log?.reads||0,fails:s.log?.fails||0,
     pip:!!s.pip,hidden:document.hidden,canvas:!!HTMLCanvasElement.prototype.captureStream,
     videoPiP:!!(document.pictureInPictureEnabled||HTMLVideoElement.prototype.webkitSetPresentationMode),
     pipError:root.getElementById('pipError').textContent.slice(0,160)});
   };
-  root.getElementById('go').click();
+  root.getElementById('go').addEventListener('click',event=>{
+   report({kind:'tap',session,trusted:event.isTrusted,active:navigator.userActivation?.isActive});
+   setTimeout(sample,500);
+  },true);
+  for(const name of ['enterpictureinpicture','leavepictureinpicture','webkitpresentationmodechanged']){
+   root.getElementById('video').addEventListener(name,()=>setTimeout(sample,0));
+  }
   await sample();setInterval(sample,2000);document.addEventListener('visibilitychange',sample);
  }catch(e){await report({kind:'error',message:String(e)})}
 })();
