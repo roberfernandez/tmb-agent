@@ -138,14 +138,19 @@ Nunca se envían a GitHub, Render, TMBAgent ni a otro intermediario.
 
 ## iPhone
 
-La investigación actual está descrita en `CURRENT_WORK.md`. La alternativa sin
-cuota de Apple es la PWA `public/proves/servei/iphone/`, instalada desde Safari.
-Prueba permisos y acceso directo a TMB y habilita seguimiento manual en primer
-plano únicamente si Safari puede leer la tabla. La respuesta corporativa observada
-no incluye autorización CORS, por lo que se espera que el iPhone real confirme el
-bloqueo. Una PWA tampoco mantiene sondeos fiables con el iPhone bloqueado ni puede
-crear una Live Activity. El prototipo basado en `miralin.cat` sigue archivado y no
-se puede reactivar como solución vigente.
+La candidata actual se sigue en `pilot/ull-safari`, versión web 0.3.0. Usa
+Userscripts dentro de la sesión de Miralín corporativo y Canvas en PiP. Los
+archivos están en `miralin-corporatiu-iphone-web/`, el instalador del piloto en
+`public/proves/servei/iphone/` y las pruebas Apple en `scripts/ios-pilot/`.
+
+Leer primero CURRENT_WORK.md y los informes/guía de esa carpeta. La revisión de
+la entrega se conserva en la rama review/ull-safari-030-20261224. Esta alternativa
+reemplaza el antiguo ensayo PWA/CORS como trabajo activo de la rama piloto.
+
+No se considera validada por pasar pruebas Chromium o simuladas. El bloqueo,
+memoria, llamadas, Userscripts y sesión TMB requieren un iPhone real. No se
+promete seguimiento continuo con pantalla bloqueada. Android y la integración
+main permanecen fuera del cambio; la confirmación de Róber se registra aparte.
 
 ## Cierre obligatorio de cada sesión
 

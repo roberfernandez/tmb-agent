@@ -5,6 +5,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://aplicacions.tmb.cat; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <link rel="apple-touch-icon" href="../../../assets/icons/miralin-192.png"><link rel="manifest" href="./manifest.webmanifest">
+<meta name="motor-iphone" content="0.3.0">
 <title>Motor iPhone · prova corporativa</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080f1c;color:#eef3fa;font:17px system-ui,-apple-system,sans-serif}main{max-width:620px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}header{display:flex;gap:13px;align-items:center;margin-bottom:22px}header img{width:48px;height:48px;border-radius:50%;background:#9df2e9;padding:7px}h1{font-size:27px;line-height:1.1;margin:0}h2{font-size:19px;margin:0 0 10px}.subtle{color:#aebcd0}.card{background:#122136;border:1px solid #304560;border-radius:20px;padding:18px;margin:14px 0}.status{border-left:5px solid #ffdf00}.status.ok{border-left-color:#39d98a}.status.bad{border-left-color:#ff6b6b}button,a.button{display:inline-flex;justify-content:center;align-items:center;min-height:49px;border:0;border-radius:14px;padding:12px 16px;background:#ffdf00;color:#07101d;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}button.secondary,a.secondary{background:#213550;color:#f3f7fc;border:1px solid #4a6485}button:disabled{opacity:.45}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1 1 220px}label{display:block;margin:13px 0 6px;color:#c7d2e2}select{width:100%;min-height:48px;border:1px solid #4a6485;border-radius:12px;background:#0b1728;color:#fff;padding:9px;font:inherit}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07101d;border-radius:12px;padding:12px;min-height:54px}.badge{display:inline-block;border-radius:999px;background:#263a56;padding:5px 10px;font-size:14px}.warning{color:#ffd985}details{margin-top:12px}summary{cursor:pointer;color:#ffdf00}@media(max-width:420px){h1{font-size:24px}.card{padding:16px}}
@@ -15,22 +16,24 @@
 
 <section class="card" id="safariCard" hidden>
 <h2>Seguiment amb l’Ull</h2>
-<p>Si ja tens el motor, obre Miralín, identifica’t només a TMB i prem «Activa l’Ull».</p>
+<p id="motorStatus" class="subtle" aria-live="polite"></p>
+<p>Obre Miralín, identifica’t només a TMB i prem «Activa l’Ull».</p>
 <a id="openSafariEye" class="button" rel="noreferrer">Activa el motor</a>
 <p class="subtle">Si no s’obre Safari, mantén premut l’enllaç següent i copia’l a Safari. No el comparteixis, conté el servei.</p>
 <a id="directEye" class="button secondary" rel="noreferrer">Enllaç directe a Miralín</a>
 </section>
 <p id="choose">Per activar l’Ull, tria un servei o un tren a <a style="color:#9df2e9" href="../">El meu servei</a>.</p>
 <section class="card setup">
-<h2>Primera vegada?</h2>
+<h2 id="installTitle">Instal·la el motor, una sola vegada</h2>
+<p id="installNote" class="subtle">No cal descarregar ni copiar cap fitxer.</p>
 <ol>
-<li><a href="https://apps.apple.com/es/app/userscripts/id1463298887" rel="noreferrer" target="_blank">Descarrega Userscripts</a> i obre l’app una vegada.</li>
-<li>A Configuració → Apps → Safari → Extensions, activa Userscripts.</li>
-<li>Obre aquest fitxer a Safari. Al menú de la pàgina, toca Userscripts i confirma la instal·lació. Si cal, permet l’accés temporal a aquest web.</li>
+<li><a href="https://apps.apple.com/es/app/userscripts/id1463298887" rel="noreferrer" target="_blank">Instal·la Userscripts</a>, gratuïta, i obre-la una vegada.</li>
+<li>A Configuració → Apps → Safari → Extensions, activa Userscripts i permet-la per a roberfernandez.github.io i aplicacions.tmb.cat.</li>
+<li>Toca el botó. Si no surt sola la petició d’instal·lar, obre Userscripts des del menú de la pàgina de Safari i confirma-la.</li>
 </ol>
 <a id="installEye" class="button" href="./el-meu-servei.user.js" target="_blank" rel="noopener noreferrer">Instal·la el motor per a iPhone</a>
-<p class="subtle">Si veus codi, obre Userscripts des del menú de Safari. Si ets a l’app instal·lada, també pots copiar l’enllaç del botó i enganxar-lo a Safari.</p>
-<p>Torna aquí i activa el motor. A Miralín, autoritza Userscripts només per a aplicacions.tmb.cat i recarrega la pàgina si cal.</p>
+<button id="checkMotor" class="secondary" style="width:100%">Ja l’he instal·lat, comprova-ho</button>
+<p id="standaloneNote" class="subtle" hidden>Ets a la icona de la pantalla d’inici, on les extensions no funcionen. Obre aquesta pàgina a Safari per instal·lar o comprovar el motor.</p>
 </section>
 <p class="warning">Pilot experimental. Comprova l’hora de l’última lectura. Si la finestra es congela, consulta Miralín directament.</p>
 <details><summary>Diagnòstic de la web sense extensió</summary>
@@ -55,6 +58,7 @@
 'use strict';
 const OFFICIAL='https://aplicacions.tmb.cat/miralin/routes/4/stops/';
 const names=['La Pau','Besòs','Besòs Mar','El Maresme | Fòrum','Selva de Mar','Poblenou','Llacuna','Bogatell','Ciutadella | Vila Olímpica','Barceloneta','Jaume I','Urquinaona','Passeig de Gràcia','Girona','Verdaguer','Joanic','Alfons X','Guinardó | Hospital de Sant Pau','Maragall','Llucmajor','Via Júlia','Trinitat Nova'];
+const MOTOR='0.3.0';
 const $=id=>document.getElementById(id),isIPhone=/iPhone/i.test(navigator.userAgent),standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 for(let stop=413;stop<=434;stop++)$('station').add(new Option(names[stop-413],String(stop)));
 for(let number=401;number<=425;number++)$('train').add(new Option(String(number),String(number)));
@@ -81,10 +85,20 @@ function safariEyeUrl(params){
  return standalone?'x-safari-'+link:link;
 }
 if(requestMode==='service'||requestMode==='manual'){$('safariCard').hidden=false;$('choose').hidden=true;
- const link=safariEyeUrl(request);
+ const link=safariEyeUrl(request)+'&motor='+MOTOR;
  $('openSafariEye').href=link;
  $('directEye').href=link.replace(/^x-safari-/,'');
 }
+// El motor instal·lat només escriu la seva versió en aquesta pàgina; no en llegeix res.
+function showMotor(){
+ const have=document.documentElement?.dataset.motorIphone||'',ok=have===MOTOR;
+ $('motorStatus').textContent=ok?'Motor '+have+' instal·lat.':have?'Tens el motor '+have+' i hi ha el '+MOTOR+'. Actualitza’l aquí sota.':standalone?'Si ja has instal·lat el motor a Safari, pots continuar.':'No detecto el motor. Instal·la’l aquí sota.';
+ $('installTitle').textContent=ok?'Motor '+have+' a punt':have?'Actualitza el motor':'Instal·la el motor, una sola vegada';
+ $('installNote').textContent=ok?'No has de fer res més. Per reinstal·lar-lo, repeteix els passos.':have?'Toca el botó i confirma a Userscripts. Substitueix la versió anterior.':'No cal descarregar ni copiar cap fitxer.';
+ $('installEye').textContent=ok?'Reinstal·la el motor':have?'Actualitza al '+MOTOR:'Instal·la el motor per a iPhone';
+ $('standaloneNote').hidden=!standalone;$('checkMotor').hidden=ok||standalone;
+}
+$('checkMotor').onclick=()=>location.reload();addEventListener('motor-iphone',showMotor);showMotor();
 function updateOfficialLink(){$('openCorporate').href=officialUrl()}
 $('station').addEventListener('change',updateOfficialLink);updateOfficialLink();
 if(!isIPhone){$('deviceCard').classList.add('bad');$('deviceStatus').textContent='Obre aquest enllaç amb Safari en un iPhone.';$('notificationTest').disabled=true}

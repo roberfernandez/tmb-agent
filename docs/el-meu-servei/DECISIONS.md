@@ -80,3 +80,17 @@ y horario del servicio.
   solicitud; ningún cambio de versión se hace sólo para repetir una compilación.
 - Una prerelease o un APK correcto técnicamente sigue siendo candidata hasta que
   Róber confirme expresamente su funcionamiento en servicio real.
+
+## 24-12-2026 · Safari Ull 0.3.0, candidata independiente
+
+La alternativa vigente de la rama pilot/ull-safari es Userscripts sobre Miralín
+corporativo con Canvas en PiP, sin audio de mantenimiento por defecto. Sustituye
+como vía de ensayo el piloto PWA/CORS histórico descrito arriba; no introduce un
+servidor ni una fuente de circulación alternativa. La sesión permanece en TMB.
+
+Las pruebas Chromium recibidas no equivalen a iOS. Se exigen las pruebas de iPad
+en Actions y una prueba real de pantalla y recuperación en iPhone. No se afirma
+seguimiento con pantalla bloqueada ni se cambia la referencia validada de Android.
+Las correcciones del arnés deben conservar los criterios y distinguir errores del
+producto de errores de medición. No se publicará la candidata para uso real como
+validada hasta confirmación expresa de Róber.

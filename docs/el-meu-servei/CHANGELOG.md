@@ -1,3 +1,13 @@
+## Safari Ull 0.3.0 · 2026-12-24 · candidata
+
+Integrada en pilot/ull-safari desde el ZIP revisado. Canvas sin audio por defecto,
+recuperación tras recarga, vigilancia del vídeo, reloj Madrid, instalador y aviso
+de actualización mediante Userscripts. Añade jornadas sintéticas 15/30/60 min,
+cambios de aplicación y observación fiable de imágenes/lecturas. 70 pruebas Node
+y smoke locales correctos. Pendiente la matriz macOS y la validación en iPhone
+real. Las reglas del motor y Android no cambian. `[ull:full]` permite lanzar toda
+la matriz por push desde conversaciones sin herramienta de dispatch.
+
 ## 0.14.37 (54) · A09 · 2026-12-14
 
 Desde 0.14.36. Usar la salida visible única de La Pau o Trinitat Nova aunque cambie la cabecera. Descartar horas ambiguas. Mantener el sentido en estaciones intermedias y el relevo por vía opuesta. Selección manual TRA conserva enlaces. Todas las opciones futuras con margen positivo en aviso agrupado y seguimiento desplegado, con salida, paso y margen. El motor conserva la última opción. El margen de aviso es independiente del tiempo de transbordo.

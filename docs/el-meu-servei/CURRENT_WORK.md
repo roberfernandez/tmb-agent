@@ -1,3 +1,30 @@
+# Safari Ull 0.3.0 · integración del 24-12-2026
+
+Candidata procedente de la entrega revisada sobre `969a2a1`. Se integra únicamente
+en `pilot/ull-safari`; Android y `main` no se modifican. Reglas `src/motor.js`
+idénticas a la base. No validada por el usuario ni publicada para uso real.
+
+Revisión independiente: 70 pruebas Node correctas, servidor sintético `--smoke`
+correcto y 44 archivos del parche idénticos al ZIP. Informe permanente en
+`review/ull-safari-030-20261224:docs/el-meu-servei/SAFARI_030_REVIEW.md`.
+
+Ahora se lanzan en Actions 15/30/60 minutos, cambios de aplicación y los
+laboratorios largos de Canvas/H.264. El commit con `[ull:full]` solicita la matriz
+completa; el push normal conserva el ensayo de 15 min. Esto permite iniciar las
+pruebas desde el conector aunque no aparezca Run workflow mientras el workflow
+solo exista en la rama piloto. Los campos de workflow_dispatch se conservan.
+
+Siguiente paso: revisar la ejecución macOS y sus artefactos, corregir fallos del
+arnés sin relajar los criterios, y registrar resultados. Después, piloto en iPhone
+real comenzando por bloqueo automático y recuperación. Sin seguimiento continuo
+con pantalla bloqueada acreditado. Indicador para congelación en TRA sin tren:
+pendiente de decisión, no añadido.
+
+La sección histórica PWA/CORS más abajo no describe esta candidata: ahora el
+userscript se instala en Safari y lee dentro de la propia sesión TMB, con PiP.
+
+---
+
 ## 0.14.37 (54) · A09 · 2026-12-14
 
 Desde 0.14.36. Usar la salida visible única de La Pau o Trinitat Nova aunque cambie la cabecera. Descartar horas ambiguas. Mantener el sentido en estaciones intermedias y el relevo por vía opuesta. Selección manual TRA conserva enlaces. Todas las opciones futuras con margen positivo en aviso agrupado y seguimiento desplegado, con salida, paso y margen. El motor conserva la última opción. El margen de aviso es independiente del tiempo de transbordo.

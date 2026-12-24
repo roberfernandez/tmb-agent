@@ -37,7 +37,7 @@ test('installation uses the exact production userscript and scopes it to Miralin
  assert.equal(path,'./el-meu-servei.user.js');
  const script=readFileSync(new URL('../public/proves/servei/iphone/'+path,import.meta.url),'utf8');
  assert.equal(script,readFileSync(new URL('../miralin-corporatiu-iphone-web/sortida/el-meu-servei.user.js',import.meta.url),'utf8'));
- assert.deepEqual(script.match(/^\/\/ @match.*$/gm).map(x=>x.split(/\s+/).pop()),['https://aplicacions.tmb.cat/miralin/*']);
+ assert.deepEqual(script.match(/^\/\/ @match.*$/gm).map(x=>x.split(/\s+/).pop()),['https://aplicacions.tmb.cat/miralin/*','https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/*']);
 });
 for(const standalone of [true,false])for(const mode of ['manual','service','none']){
  test('pilot controls '+mode+' standalone='+standalone,()=>{
@@ -55,7 +55,7 @@ for(const standalone of [true,false])for(const mode of ['manual','service','none
  assert.equal(url.origin,'https://aplicacions.tmb.cat');
  assert.equal(url.pathname,'/miralin/routes/4/stops/417');
  assert.equal(url.search,'');
- assert.equal(url.hash,'#tmbagent?'+new URLSearchParams(params));
+ assert.equal(url.hash,'#tmbagent?'+new URLSearchParams(params)+'&motor='+pilot.match(/const MOTOR='([^']+)'/)[1]);
  assert.equal(dom.openSafariEye.href,(standalone?'x-safari-':'')+url.href);
  });
 }

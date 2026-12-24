@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name        El meu servei · LABORATORI
 // @description Compara maneres d'obrir la finestra flotant amb dades inventades. Prova no validada.
-// @version     0.2.0
+// @version     0.3.0
 // @match       https://example.org/*
 // @inject-into content
 // @run-at      document-end
@@ -59,7 +59,7 @@ window.__control = URL.createObjectURL(new Blob([Uint8Array.from(atob('AAAAIGZ0e
     const row = { kind, cas, session, client: Date.now(), ms: Math.round(performance.now() - t0), ...info(), ...extra };
     lines.push(clock(row.client) + ' ' + kind + ' ' + JSON.stringify({ ...row, kind: undefined, cas: undefined, session: undefined, client: undefined }));
     if (lines.length > 1500) lines.splice(50, 1); $('log').textContent = lines.slice(-14).join('\n');
-    if (remote) fetch('/event', { method: 'POST', body: JSON.stringify(row), keepalive: true }).catch(() => {});
+    if (remote) fetch('/event', { method: 'POST', body: JSON.stringify(row) }).then(r => r.text()).catch(() => {});
   }
   addEventListener('error', e => log('error', { message: e.message })); addEventListener('unhandledrejection', e => log('error', { message: String(e.reason) }));
 

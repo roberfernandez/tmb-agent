@@ -11,4 +11,17 @@ Cada carpeta de `ios-results` contiene `events.jsonl`, `system.log` (WebKit, AVK
 
 El script se carga como JavaScript normal, no con Userscripts. Bloqueo de pantalla, llamadas, batería y PiP en iPhone requieren un iPhone real.
 
-En cada push del piloto se ejecutan los diez casos de iPad (--only labs). Los casos de motor completo se reservan para la ejecución manual.
+## Pruebas largas con el motor real
+
+`jornada.mjs` inventa un servicio comprimido con trenes, relevos, avisos y final, y el servidor local provoca averías de 45 s cada 4 min: corte, HTTP 500 y respuesta lenta. El motor lee por HTTP real cada 10 s.
+
+| Caso | Qué hace |
+|---|---|
+| `motor-canvis` | 12 min cambiando de aplicación cada 12 s |
+| `motor-15`, `motor-30`, `motor-60` | jornada completa fuera de Safari |
+| `canvas-llarg`, `buffer-llarg` | laboratorio, 15 min cada uno |
+| `llargs` | todas las anteriores |
+
+Cada minuto se hacen dos capturas separadas 3 s para comprobar que la imagen se mueve. El campo `problems` de `result.json` dice qué condición no se cumple; vacío es correcto. «Fuera de Safari» se mide con la pérdida de foco, porque `document.hidden` sigue en false con PiP activo.
+
+En cada push del piloto se ejecuta `motor-15`. Desde Actions › Run workflow, con los campos vacíos, se ejecuta el conjunto completo en seis trabajos paralelos.

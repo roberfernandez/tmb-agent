@@ -7,7 +7,10 @@ const Ull = (() => {
   const TIMEOUT = 12000, MAX = 1024 * 1024;
   const STALE = 25000;                          // dues consultes perdudes: avís vermell (no canvia cap regla del motor)
   const FPS = 8, OPEN_WAIT = 8000;              // WebKit cancel·la als 5 s una finestra que iOS no arriba a permetre
-  const clock = t => new Date(t).toTimeString().slice(0, 8);
+  const RESUME = 2 * 3600000;                   // seguiment manual: no es reprèn sol si fa més de dues hores
+  const older = (a, b) => { const n = v => v.split('.').map(Number), x = n(a), y = n(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  const madrid = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const clock = t => madrid.format(t);         // la mateixa hora que els trens, sigui quina sigui la zona del telèfon
 
   // ---------- Enllaç (mateixos paràmetres que miralincorp://watch) ----------
   function parseLink(hash) {
@@ -68,11 +71,11 @@ const Ull = (() => {
 
   // ---------- Registre: respon si iOS ha deixat treballar el motor ----------
   class RunLog {
-    constructor(now) { Object.assign(this, { start: now, last: now, lastRead: 0, reads: 0, fails: 0, longest: 0, longestRead: 0, hidden: 0, hiddenPaused: 0, hiddenReads: 0, wasHidden: false, entries: [] }); this.note(now, 'inici'); }
+    constructor(now) { Object.assign(this, { start: now, last: now, lastRead: 0, reads: 0, fails: 0, longest: 0, longestRead: 0, stalls: 0, previous: '', hiddenLongest: 0, hidden: 0, hiddenPaused: 0, hiddenReads: 0, wasHidden: false, entries: [] }); this.note(now, 'inici'); }
     note(now, text) { this.entries.push([now, text]); if (this.entries.length > 500) this.entries.shift(); }
     pulse(now, hidden) {
       const gap = Math.max(0, now - this.last);
-      if (this.wasHidden) this.hidden += gap;
+      if (this.wasHidden) { this.hidden += gap; this.hiddenLongest = Math.max(this.hiddenLongest, gap); }
       if (gap > 5000) { if (this.wasHidden) this.hiddenPaused += gap; this.note(now, `pausa de ${Math.round(gap / 1000)} s` + (this.wasHidden ? ' fora de Safari' : '')); }
       this.longest = Math.max(this.longest, gap); this.wasHidden = hidden; this.last = now;
     }
@@ -83,10 +86,12 @@ const Ull = (() => {
     }
     text() {
       const s = ms => (ms / 1000).toFixed(1) + ' s', active = this.hidden ? Math.round(100 - 100 * this.hiddenPaused / this.hidden) + ' %' : '—';
-      return `Durada: ${s(this.last - this.start)} · lectures: ${this.reads} · fallades: ${this.fails}\n`
+      return `Motor ${VERSIO} · durada: ${s(this.last - this.start)} · lectures: ${this.reads} · fallades: ${this.fails}\n`
         + `Fora de Safari o bloquejat: ${s(this.hidden)} · actiu: ${active} · lectures: ${this.hiddenReads}\n`
-        + `Pausa més llarga: ${s(this.longest)} · entre lectures: ${s(this.longestRead)}\n${navigator.userAgent}\n\n`
-        + this.entries.map(([t, x]) => new Date(t).toTimeString().slice(0, 8) + ' ' + x).join('\n');
+        + `Pausa més llarga: ${s(this.longest)} · entre lectures: ${s(this.longestRead)}\n`
+        + `Pausa més llarga fora de Safari: ${s(this.hiddenLongest)} · imatge aturada: ${this.stalls} vegades\n${navigator.userAgent}\n\n`
+        + this.entries.map(([t, x]) => clock(t) + ' ' + x).join('\n')
+        + (this.previous && '\n\n— Abans de la recàrrega —\n' + this.previous);
     }
   }
 
@@ -280,6 +285,14 @@ const Ull = (() => {
       if (!this.wanted || !force && (!this.v.paused || Date.now() - this.lastPlay < 900)) return;
       this.lastPlay = Date.now(); const p = this.v.play(); if (p) p.catch(e => { if (e.name !== 'AbortError' && this.refused !== e.name) { this.refused = e.name; this.note('vídeo aturat: ' + e.name); } });
     }
+    /** El vídeo pot quedar-se quiet sense cap esdeveniment «pause». Torna true en detectar-ho. */
+    watch(now) {
+      const t = this.v.currentTime;
+      if (!this.active || t !== this.seenTime) { this.seenTime = t; this.seenAt = now; this.stuck = false; return false; }
+      if (now - this.seenAt < 5000) return false;
+      this.keep(true); this.seenAt = now;
+      return this.stuck ? false : this.stuck = true;
+    }
     close() {
       this.wanted = false; this.byUs = true;
       if (this.state !== 'tancada') try { if (this.v.webkitSetPresentationMode) this.v.webkitSetPresentationMode('inline'); else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch { /* ja tancada */ }
@@ -310,12 +323,13 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
 .row{display:flex;gap:10px}label{font-size:14px;display:grid;gap:4px;flex:1}.n{background:#fff3bf;border-radius:12px;padding:12px}.e{color:#a30d22;font-weight:600}details{font-size:15px}summary{padding:12px 0;font-weight:600}pre{font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin:10px 0 0}[hidden]{display:none!important}`;
   const HTML = `<div class="p"><main>
 <div class="row full"><h1 style="flex:1">El meu servei</h1><button id="min" style="width:auto">Veure el Miralín</button></div>
-<p id="what" class="full"></p><p id="notice" class="n" hidden></p><p id="error" class="e" role="alert" hidden></p><p id="pipError" class="e" hidden></p>
+<p id="what" class="full"></p><p id="update" class="n full" hidden></p><p id="notice" class="n" hidden></p><p id="error" class="e" role="alert" hidden></p><p id="pipError" class="e" hidden></p>
 <div class="eye full"><video id="video" muted playsinline></video><canvas id="canvas" width="${W * SCALE}" height="${H * SCALE}"></canvas></div>
 <p id="status" class="full" aria-live="off"></p>
 <button id="go" class="go">Activa l'Ull</button><button id="again" hidden>Torna a mostrar la finestra</button><button id="retry" hidden>Ja he tornat a entrar</button><button id="stop" hidden>Atura el seguiment</button><button id="max" hidden>Obre El meu servei</button>
 <details class="full" id="manualBox"><summary>Segueix un tren a mà</summary><div class="row"><label>Tren<input id="train" inputmode="numeric" maxlength="4" placeholder="406"></label><label>Estació<select id="stopSel"></select></label><label>Via<select id="via"><option>1</option><option>2</option></select></label></div><button id="manual" style="margin-top:10px">Segueix aquest tren</button></details>
-<details class="full"><summary>Proves i registre</summary><label>Manera de funcionar<select id="mode"><option value="pip+so">Finestra i so silenciós (recomanada)</option><option value="pip">Només finestra</option><option value="so">Només so</option></select></label>
+<details class="full"><summary>Proves i registre</summary><label>Manera de funcionar<select id="mode"><option value="pip">Només finestra (recomanada)</option><option value="pip+so">Finestra i so silenciós (pot aturar la música)</option><option value="so">Només so</option></select></label>
+<label style="display:flex;align-items:center;gap:10px;margin-top:10px"><input id="awake" type="checkbox" style="width:24px;min-height:24px;flex:none">No apaguis la pantalla mentre Safari és al davant (gasta més bateria)</label>
 <button id="demo" style="margin-top:10px">Demostració amb dades inventades</button><button id="copy" style="margin-top:10px">Copia el registre</button><pre id="log">Encara no hi ha cap prova.</pre></details>
 </main></div>`;
 
@@ -327,9 +341,10 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
     for (let s = 413; s <= 434; s++) { const o = document.createElement('option'); o.value = s; o.textContent = Motor.stationName(s); $('stopSel').append(o); }
 
     const painter = new Painter($('canvas'));
-    let engine = null, world = null, log = null, job = null, halt = null, lastStep = 0, lastPaint = 0, warned = false, alertUntil = 0, shown = null, message = '', settings = Motor.newSettings();
+    let engine = null, world = null, log = null, job = null, halt = null, lastStep = 0, lastPaint = 0, warned = false, alertUntil = 0, shown = null, message = '', wake = null, unlocked = false, savedAt = 0, settings = Motor.newSettings();
     const pending = [], note = t => log ? log.note(Date.now(), t) : pending.push(t);
     const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem('tmbagent.' + k)); if (v === null) sessionStorage.removeItem('tmbagent.' + k); else sessionStorage.setItem('tmbagent.' + k, JSON.stringify(v)); } catch { return null; } };
+    const prefer = (k, v) => { try { if (v === undefined) return localStorage.getItem('tmbagent.' + k); localStorage.setItem('tmbagent.' + k, v); } catch { return null; } };
     const sound = new Sound(note), floating = new Floating($('video'), $('canvas'), (open, why) => {
       pipFail(open || why === 'motor' ? '' : why === 'no permesa' ? 'L\'iPhone no ha arribat a obrir la finestra flotant. Torna-ho a provar.' : 'La finestra flotant s\'ha tancat. El seguiment es pot aturar si surts de Safari.');
       render();
@@ -368,6 +383,7 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
           reply = { reading: Motor.interpret(r, board, other, Date.now()) };
         } catch (x) { why = x.message; reply = { failure: x.blocks ? 'accessDenied' : 'offline' }; }
         if (e !== engine || l !== log) return;
+        if (reply.reading && !world) store('viu', Date.now());
         l.read(Date.now(), !!reply.reading, why); fail(why ? { message: why } : null);
         e.complete(r, reply, Date.now()); if (e.stopped) finish(); else render();
       })();
@@ -379,6 +395,8 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       if (now - lastStep >= 950) {
         lastStep = now; log.pulse(now, document.visibilityState === 'hidden' || !document.hasFocus() && floating.active);
         engine.tick(now); poll();
+        if (floating.watch(now)) { log.stalls++; note('imatge aturada: torno a engegar el vídeo'); }
+        if (now - savedAt > 30000) { savedAt = now; store('registre', log.text()); }
         if (engine.stopped) return finish();
         const old = !!engine.receivedAt && now - engine.receivedAt > STALE;
         if (old !== warned) { warned = old; note(old ? 'dades antigues: última lectura ' + clock(engine.receivedAt) : 'dades al dia'); }
@@ -403,8 +421,13 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       }
       $('notice').hidden = !shown; if (shown) $('notice').textContent = shown.title + '\n' + shown.route + '\n' + shown.body;
     }
+    /** Safari només ho manté mentre és al davant; no evita el bloqueig des d'una altra app. */
+    async function stayAwake() {
+      if (!engine || !$('awake').checked || wake || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      try { const w = wake = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wake === w) wake = null; }); if (!engine) w.release(); } catch (e) { wake = null; note('pantalla: ' + e.name); }
+    }
     /** `what` ha d'arribar aquí dins del mateix toc: iOS no obre la finestra si s'espera. */
-    function start(what) {
+    function start(what, resumed) {
       const now = Date.now(), mode = $('mode').value;
       try {
         fail(null); let plan = null; world = null;
@@ -419,39 +442,55 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       } catch (e) { engine = null; return fail(e); }
       log = new RunLog(now);
       sound.type(mode === 'pip' ? 'transient' : 'playback');
-      if (mode !== 'so') openWindow();
-      if (mode === 'pip') sound.unlock(); else sound.start();
+      // Després d'una recàrrega no hi ha toc: les consultes continuen i la finestra espera el botó.
+      unlocked = !resumed;
+      if (resumed) { log.previous = String(store('registre') || '').slice(0, 8000); note('represa després d\'una recàrrega'); pipFail('Safari ha recarregat la pàgina i la finestra s\'ha tancat. Les consultes continuen. ' + (mode === 'so' ? 'Atura i torna a activar el seguiment per recuperar el so.' : 'Toca «Torna a mostrar la finestra».')); }
+      else { if (mode !== 'so') openWindow(); if (mode === 'pip') sound.unlock(); else sound.start(); }
+      stayAwake();
       $('what').textContent = what.mode === 'demo' ? 'Demostració amb dades inventades. No consulta TMB.' : $('what').textContent;
       lastStep = 0; warned = false; note(`manera ${mode} · so ${sound.route} · finestra ${floating.obstacle() || 'preparada'} · imatges ${floating.frames}`); pending.splice(0).forEach(note);
-      store('actiu', !world);
+      store('actiu', world ? null : { what, hash: location.hash }); store('viu', now);
       if ('mediaSession' in navigator) for (const [a, f] of [['play', () => { sound.keep(); floating.keep(); }], ['pause', () => { note('pausa des dels controls'); setTimeout(() => { sound.keep(); floating.keep(); }, 0); }], ['stop', stop]]) try { navigator.mediaSession.setActionHandler(a, f); } catch { /* no admès */ }
       halt = ticker(250, pulse, note); pulse();
     }
-    function finish() { if (halt) halt(); halt = null; if (log) { note('final'); $('log').textContent = log.text(); } engine = null; world = null; sound.stop(); floating.close(); store('actiu', null); $('status').textContent = 'Seguiment aturat.'; render(); paint(Date.now()); }
+    function finish() { if (halt) halt(); halt = null; if (log) { note('final'); $('log').textContent = log.text(); store('registre', log.text()); } engine = null; if (wake) wake.release(); wake = null; world = null; sound.stop(); floating.close(); store('actiu', null); $('status').textContent = 'Seguiment aturat.'; render(); paint(Date.now()); }
     function stop() { if (engine) { engine.stopTracking(); finish(); } }
 
     sound.el.addEventListener('timeupdate', pulse); $('video').addEventListener('timeupdate', pulse);
     for (const [t, e] of [[document, 'visibilitychange'], [window, 'pagehide'], [document, 'freeze'], [document, 'resume']]) t.addEventListener(e, () => note(e === 'visibilitychange' ? 'pàgina ' + (document.visibilityState === 'hidden' ? 'amagada' : 'visible') : e));
     // En tornar o recuperar la xarxa, consulta de seguida si ja toca.
-    for (const [t, e] of [[document, 'visibilitychange'], [window, 'focus'], [window, 'online']]) t.addEventListener(e, () => { if (engine && document.visibilityState === 'visible') pulse(); });
+    for (const [t, e] of [[document, 'visibilitychange'], [window, 'focus'], [window, 'online']]) t.addEventListener(e, () => { if (engine && document.visibilityState === 'visible') { pulse(); stayAwake(); } });
     $('go').onclick = () => start(job); $('demo').onclick = () => start({ mode: 'demo' }); $('stop').onclick = stop;
     $('manual').onclick = () => { try { start(manual($('train').value.trim(), $('stopSel').value, $('via').value)); } catch (e) { fail(e); } };
-    $('again').onclick = openWindow; $('retry').onclick = () => { fail(null); engine.retryAccess(Date.now()); pulse(); };
+    $('again').onclick = () => { openWindow(); if (unlocked) return; unlocked = true; if ($('mode').value === 'pip') sound.unlock(); else sound.start(); }; $('retry').onclick = () => { fail(null); engine.retryAccess(Date.now()); pulse(); };
     $('copy').onclick = () => { const t = $('log').textContent; navigator.clipboard ? navigator.clipboard.writeText(t).then(() => { $('copy').textContent = 'Registre copiat'; }, () => {}) : 0; };
     const small = on => { root.querySelector('.p').classList.toggle('min', on); $('max').hidden = !on; };
     $('min').onclick = () => small(true); $('max').onclick = () => small(false);
 
+    $('mode').value = ['pip', 'pip+so', 'so'].find(m => m === prefer('manera')) || 'pip'; $('mode').onchange = () => { prefer('manera', $('mode').value); render(); };
+    $('awake').checked = prefer('pantalla') === '1'; $('awake').onchange = () => { prefer('pantalla', $('awake').checked ? '1' : '0'); if ($('awake').checked) stayAwake(); else if (wake) wake.release(); };
+
     function load() {
+      const wanted = /[#&]motor=(\d+\.\d+\.\d+)(?:&|$)/.exec(location.hash.replace('?', '&'));
+      $('update').hidden = !wanted || !older(VERSIO, wanted[1]);
+      if (!$('update').hidden) $('update').textContent = `Tens el motor ${VERSIO} i ja hi ha el ${wanted[1]}. Pots continuar; actualitza'l després des d'El meu servei.`;
       try { job = parseLink(location.hash) || job; } catch (e) { fail(e); }
       $('what').textContent = !job ? 'Obre aquesta pantalla des de TMB Agent, segueix un tren a mà o prova la demostració.' : job.mode === 'service' ? 'Servei del ' + job.date.split('-').reverse().join('/') + ' carregat.' : `Tren ${job.train} · ${Motor.stationName(job.stop)}` + (job.via ? ' · Via ' + job.via : '');
       render();
     }
     addEventListener('hashchange', () => { if (!engine) load(); });
-    if (store('actiu')) { store('actiu', null); fail({ message: 'La pàgina s\'ha recarregat i el seguiment s\'ha aturat. Torna\'l a activar.' }); }
-    load(); paint(Date.now()); requestAnimationFrame(() => floating.attach()); setTimeout(() => floating.attach(), 300);
+    const was = store('actiu'), lastLog = store('registre'), alive = store('viu') || 0; store('actiu', null);
+    load(); if (lastLog) $('log').textContent = 'Registre de la sessió anterior\n\n' + lastLog;
+    if (was && was.what && was.hash === location.hash && (was.what.mode === 'service' || Date.now() - alive < RESUME)) start(was.what, true);
+    paint(Date.now()); requestAnimationFrame(() => floating.attach()); setTimeout(() => floating.attach(), 300);
     // En repòs també pinta: el vídeo ha de tenir imatge abans del toc.
     setInterval(() => { if (!engine) paint(Date.now()); }, 500);
-    return window.__tmbUll = { show: () => small(false), state: () => ({ on: !!engine, log, engine, sound: sound.route, soundPaused: sound.el.paused, pip: floating.active, pipState: floating.state, pipLast: floating.last, pipReady: floating.ready, frames: floating.frames, alerts: sink.active }), stop };
+    return window.__tmbUll = { show: () => small(false), state: () => ({ version: VERSIO, on: !!engine, polling: !!engine && engine.watchesTrain && !engine.blocked, received: engine ? engine.receivedAt : 0, stale: warned, alerting: !!shown && Date.now() < alertUntil, stalls: log ? log.stalls : 0, log, engine, sound: sound.route, soundPaused: sound.el.paused, pip: floating.active, pipState: floating.state, pipLast: floating.last, pipReady: floating.ready, frames: floating.frames, alerts: sink.active }), stop };
   }
-  return { mount, parseLink, readBoard, RunLog };
+  /** A la pàgina d'instal·lació d'El meu servei només diu quina versió hi ha. Res més. */
+  function announce() {
+    if (location.hostname !== 'roberfernandez.github.io' && !document.querySelector('meta[name="motor-iphone"]')) return false;
+    document.documentElement.dataset.motorIphone = VERSIO; window.dispatchEvent(new Event('motor-iphone')); return true;
+  }
+  return { mount, announce, parseLink, readBoard, RunLog };
 })();

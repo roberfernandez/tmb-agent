@@ -1,11 +1,12 @@
 import {createServer} from 'node:http';
 import {readFileSync,appendFileSync,mkdirSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {jornada,faultAt} from './jornada.mjs';
 const read=p=>readFileSync(p,'utf8');
 const dir='public/proves/servei/iphone/';
 const module={exports:{}};
 runInNewContext(read('miralin-corporatiu-iphone-web/src/motor.js'),{module,TextDecoder,TextEncoder});
-const demo=module.exports.Synthetic.demo(Date.now());
+let demo=module.exports.Synthetic.demo(Date.now());   // «/jornada» el substitueix per un servei llarg amb avaries
 const pilot=read(dir+'index.html');
 const script=read(dir+'el-meu-servei.user.js');
 // Misma política que envía Miralín; solo la portada del piloto necesita su script en línea.
@@ -40,8 +41,21 @@ const server=createServer((req,res)=>{
  if(path==='/probe.js')return send('text/javascript',read('scripts/ios-pilot/probe.js'));
  if(path==='/el-meu-servei.user.js')return send('text/javascript',script);
  if(path==='/engine')return send('text/html','<!doctype html><meta name="viewport" content="width=device-width"><body><script src="/el-meu-servei.user.js"></script><script src="/probe.js"></script></body>');
+ // La jornada comença quan Safari la demana, no quan arrenca el servidor. L'horari viatja darrere de #.
+ if(path.startsWith('/jornada')){
+  demo=jornada(module.exports,Date.now(),+(new URL(path,'http://x').searchParams.get('min')||15));
+  const {world,...plan}=demo;log({kind:'jornada',...plan});
+  res.writeHead(302,{Location:'/engine#tmbagent?'+new URLSearchParams({mode:'service',date:demo.date,schedule:demo.schedule,alerts:'1',margin:'2'}),'Cache-Control':'no-store'});return res.end();
+ }
  const stop=path.match(/^\/miralin\/routes\/4\/stops\/(4\d\d)$/);
- if(stop){log({kind:'request',stop:+stop[1]});return send('text/html',demo.world.html(+stop[1],Date.now()))}
+ if(stop){
+  const fault=faultAt(demo.faults,Date.now()),page=()=>send('text/html',demo.world.html(+stop[1],Date.now()));
+  log({kind:'request',stop:+stop[1],fault});
+  if(fault==='tall')return req.socket.destroy();
+  if(fault==='500')return send('text/html','',500);
+  if(fault==='lent')return void setTimeout(page,13500);
+  return page();
+ }
  if(path.includes('?'))log({kind:'query'});
  send('text/plain','missing',404);
 });

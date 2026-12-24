@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Casos separados por comas (vacío: todos)'
+        description: 'Casos separados por comas (vacío: todos, en paralelo). Ej.: motor-15'
         default: ''
       minutes:
-        description: 'Minutos del motor fuera de Safari en iPad (máximo 60)'
+        description: 'Minutos del caso «ipad» (máximo 60)'
         default: '3'
   push:
     branches: [pilot/ull-safari]
@@ -22,6 +22,11 @@ jobs:
   safari:
     runs-on: macos-26
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # Push normal: 15 min. El marcador [ull:full] inicia la matriz completa sin depender del botón manual.
+        casos: ${{ fromJSON(github.event_name == 'push' && !contains(github.event.head_commit.message, '[ull:full]') && '["motor-15"]' || inputs.only != '' && format('["{0}"]', inputs.only) || '["motor-15","motor-30","motor-60","motor-canvis,canvas-llarg","buffer-llarg","iphone,labs"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,18 +39,19 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
       - name: Silent local H264 control
         run: |
-          python3 -m pip install --target "$RUNNER_TEMP/ull-video" imageio-ffmpeg==0.6.0
+          python3 -m pip install --target "$RUNNER_TEMP/ull-video" imageio-ffmpeg==0.6.0 pillow
           CLI=$(PYTHONPATH="$RUNNER_TEMP/ull-video" python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')
           "$CLI" -loglevel error -f lavfi -i testsrc2=size=320x180:rate=12 -t 8 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart control.mp4
       - name: Safari · simuladores iPhone e iPad
         env:
-          ONLY: ${{ github.event_name == 'push' && 'labs' || inputs.only }}
+          ONLY: ${{ matrix.casos }}
+          PYTHONPATH: ${{ runner.temp }}/ull-video
           MINUTES: ${{ inputs.minutes || '3' }}
         run: python3 scripts/ios-pilot/run.py --only "$ONLY" --minutes "$MINUTES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ull-safari-diagnostics
+          name: ull-safari-${{ strategy.job-index }}
           path: |
             ios-results/
             !ios-results/**/*.xcresult/**

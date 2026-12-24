@@ -1,13 +1,17 @@
 // ==UserScript==
 // @name        El meu servei · Ull per a iPhone
 // @description Segueix el teu tren a la finestra flotant. Prova no validada.
-// @version     0.2.0
+// @version     0.3.0
 // @match       https://aplicacions.tmb.cat/miralin/*
+// @match       https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/*
+// @updateURL   https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.meta.js
+// @downloadURL https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.user.js
 // @inject-into content
 // @run-at      document-end
 // @noframes
 // ==/UserScript==
 (() => {
+const VERSIO = '0.3.0';
 const FONS = 'data:image/jpeg;base64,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';
 /* Motor d'El meu servei en JavaScript. Port de miralin-corporatiu-ios
  * (ServeiMotorCore), que al seu torn és un port del motor Android. Cap regla
@@ -821,7 +825,10 @@ const Ull = (() => {
   const TIMEOUT = 12000, MAX = 1024 * 1024;
   const STALE = 25000;                          // dues consultes perdudes: avís vermell (no canvia cap regla del motor)
   const FPS = 8, OPEN_WAIT = 8000;              // WebKit cancel·la als 5 s una finestra que iOS no arriba a permetre
-  const clock = t => new Date(t).toTimeString().slice(0, 8);
+  const RESUME = 2 * 3600000;                   // seguiment manual: no es reprèn sol si fa més de dues hores
+  const older = (a, b) => { const n = v => v.split('.').map(Number), x = n(a), y = n(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  const madrid = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const clock = t => madrid.format(t);         // la mateixa hora que els trens, sigui quina sigui la zona del telèfon
 
   // ---------- Enllaç (mateixos paràmetres que miralincorp://watch) ----------
   function parseLink(hash) {
@@ -882,11 +889,11 @@ const Ull = (() => {
 
   // ---------- Registre: respon si iOS ha deixat treballar el motor ----------
   class RunLog {
-    constructor(now) { Object.assign(this, { start: now, last: now, lastRead: 0, reads: 0, fails: 0, longest: 0, longestRead: 0, hidden: 0, hiddenPaused: 0, hiddenReads: 0, wasHidden: false, entries: [] }); this.note(now, 'inici'); }
+    constructor(now) { Object.assign(this, { start: now, last: now, lastRead: 0, reads: 0, fails: 0, longest: 0, longestRead: 0, stalls: 0, previous: '', hiddenLongest: 0, hidden: 0, hiddenPaused: 0, hiddenReads: 0, wasHidden: false, entries: [] }); this.note(now, 'inici'); }
     note(now, text) { this.entries.push([now, text]); if (this.entries.length > 500) this.entries.shift(); }
     pulse(now, hidden) {
       const gap = Math.max(0, now - this.last);
-      if (this.wasHidden) this.hidden += gap;
+      if (this.wasHidden) { this.hidden += gap; this.hiddenLongest = Math.max(this.hiddenLongest, gap); }
       if (gap > 5000) { if (this.wasHidden) this.hiddenPaused += gap; this.note(now, `pausa de ${Math.round(gap / 1000)} s` + (this.wasHidden ? ' fora de Safari' : '')); }
       this.longest = Math.max(this.longest, gap); this.wasHidden = hidden; this.last = now;
     }
@@ -897,10 +904,12 @@ const Ull = (() => {
     }
     text() {
       const s = ms => (ms / 1000).toFixed(1) + ' s', active = this.hidden ? Math.round(100 - 100 * this.hiddenPaused / this.hidden) + ' %' : '—';
-      return `Durada: ${s(this.last - this.start)} · lectures: ${this.reads} · fallades: ${this.fails}\n`
+      return `Motor ${VERSIO} · durada: ${s(this.last - this.start)} · lectures: ${this.reads} · fallades: ${this.fails}\n`
         + `Fora de Safari o bloquejat: ${s(this.hidden)} · actiu: ${active} · lectures: ${this.hiddenReads}\n`
-        + `Pausa més llarga: ${s(this.longest)} · entre lectures: ${s(this.longestRead)}\n${navigator.userAgent}\n\n`
-        + this.entries.map(([t, x]) => new Date(t).toTimeString().slice(0, 8) + ' ' + x).join('\n');
+        + `Pausa més llarga: ${s(this.longest)} · entre lectures: ${s(this.longestRead)}\n`
+        + `Pausa més llarga fora de Safari: ${s(this.hiddenLongest)} · imatge aturada: ${this.stalls} vegades\n${navigator.userAgent}\n\n`
+        + this.entries.map(([t, x]) => clock(t) + ' ' + x).join('\n')
+        + (this.previous && '\n\n— Abans de la recàrrega —\n' + this.previous);
     }
   }
 
@@ -1094,6 +1103,14 @@ const Ull = (() => {
       if (!this.wanted || !force && (!this.v.paused || Date.now() - this.lastPlay < 900)) return;
       this.lastPlay = Date.now(); const p = this.v.play(); if (p) p.catch(e => { if (e.name !== 'AbortError' && this.refused !== e.name) { this.refused = e.name; this.note('vídeo aturat: ' + e.name); } });
     }
+    /** El vídeo pot quedar-se quiet sense cap esdeveniment «pause». Torna true en detectar-ho. */
+    watch(now) {
+      const t = this.v.currentTime;
+      if (!this.active || t !== this.seenTime) { this.seenTime = t; this.seenAt = now; this.stuck = false; return false; }
+      if (now - this.seenAt < 5000) return false;
+      this.keep(true); this.seenAt = now;
+      return this.stuck ? false : this.stuck = true;
+    }
     close() {
       this.wanted = false; this.byUs = true;
       if (this.state !== 'tancada') try { if (this.v.webkitSetPresentationMode) this.v.webkitSetPresentationMode('inline'); else if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {}); } catch { /* ja tancada */ }
@@ -1124,12 +1141,13 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
 .row{display:flex;gap:10px}label{font-size:14px;display:grid;gap:4px;flex:1}.n{background:#fff3bf;border-radius:12px;padding:12px}.e{color:#a30d22;font-weight:600}details{font-size:15px}summary{padding:12px 0;font-weight:600}pre{font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin:10px 0 0}[hidden]{display:none!important}`;
   const HTML = `<div class="p"><main>
 <div class="row full"><h1 style="flex:1">El meu servei</h1><button id="min" style="width:auto">Veure el Miralín</button></div>
-<p id="what" class="full"></p><p id="notice" class="n" hidden></p><p id="error" class="e" role="alert" hidden></p><p id="pipError" class="e" hidden></p>
+<p id="what" class="full"></p><p id="update" class="n full" hidden></p><p id="notice" class="n" hidden></p><p id="error" class="e" role="alert" hidden></p><p id="pipError" class="e" hidden></p>
 <div class="eye full"><video id="video" muted playsinline></video><canvas id="canvas" width="${W * SCALE}" height="${H * SCALE}"></canvas></div>
 <p id="status" class="full" aria-live="off"></p>
 <button id="go" class="go">Activa l'Ull</button><button id="again" hidden>Torna a mostrar la finestra</button><button id="retry" hidden>Ja he tornat a entrar</button><button id="stop" hidden>Atura el seguiment</button><button id="max" hidden>Obre El meu servei</button>
 <details class="full" id="manualBox"><summary>Segueix un tren a mà</summary><div class="row"><label>Tren<input id="train" inputmode="numeric" maxlength="4" placeholder="406"></label><label>Estació<select id="stopSel"></select></label><label>Via<select id="via"><option>1</option><option>2</option></select></label></div><button id="manual" style="margin-top:10px">Segueix aquest tren</button></details>
-<details class="full"><summary>Proves i registre</summary><label>Manera de funcionar<select id="mode"><option value="pip+so">Finestra i so silenciós (recomanada)</option><option value="pip">Només finestra</option><option value="so">Només so</option></select></label>
+<details class="full"><summary>Proves i registre</summary><label>Manera de funcionar<select id="mode"><option value="pip">Només finestra (recomanada)</option><option value="pip+so">Finestra i so silenciós (pot aturar la música)</option><option value="so">Només so</option></select></label>
+<label style="display:flex;align-items:center;gap:10px;margin-top:10px"><input id="awake" type="checkbox" style="width:24px;min-height:24px;flex:none">No apaguis la pantalla mentre Safari és al davant (gasta més bateria)</label>
 <button id="demo" style="margin-top:10px">Demostració amb dades inventades</button><button id="copy" style="margin-top:10px">Copia el registre</button><pre id="log">Encara no hi ha cap prova.</pre></details>
 </main></div>`;
 
@@ -1141,9 +1159,10 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
     for (let s = 413; s <= 434; s++) { const o = document.createElement('option'); o.value = s; o.textContent = Motor.stationName(s); $('stopSel').append(o); }
 
     const painter = new Painter($('canvas'));
-    let engine = null, world = null, log = null, job = null, halt = null, lastStep = 0, lastPaint = 0, warned = false, alertUntil = 0, shown = null, message = '', settings = Motor.newSettings();
+    let engine = null, world = null, log = null, job = null, halt = null, lastStep = 0, lastPaint = 0, warned = false, alertUntil = 0, shown = null, message = '', wake = null, unlocked = false, savedAt = 0, settings = Motor.newSettings();
     const pending = [], note = t => log ? log.note(Date.now(), t) : pending.push(t);
     const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem('tmbagent.' + k)); if (v === null) sessionStorage.removeItem('tmbagent.' + k); else sessionStorage.setItem('tmbagent.' + k, JSON.stringify(v)); } catch { return null; } };
+    const prefer = (k, v) => { try { if (v === undefined) return localStorage.getItem('tmbagent.' + k); localStorage.setItem('tmbagent.' + k, v); } catch { return null; } };
     const sound = new Sound(note), floating = new Floating($('video'), $('canvas'), (open, why) => {
       pipFail(open || why === 'motor' ? '' : why === 'no permesa' ? 'L\'iPhone no ha arribat a obrir la finestra flotant. Torna-ho a provar.' : 'La finestra flotant s\'ha tancat. El seguiment es pot aturar si surts de Safari.');
       render();
@@ -1182,6 +1201,7 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
           reply = { reading: Motor.interpret(r, board, other, Date.now()) };
         } catch (x) { why = x.message; reply = { failure: x.blocks ? 'accessDenied' : 'offline' }; }
         if (e !== engine || l !== log) return;
+        if (reply.reading && !world) store('viu', Date.now());
         l.read(Date.now(), !!reply.reading, why); fail(why ? { message: why } : null);
         e.complete(r, reply, Date.now()); if (e.stopped) finish(); else render();
       })();
@@ -1193,6 +1213,8 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       if (now - lastStep >= 950) {
         lastStep = now; log.pulse(now, document.visibilityState === 'hidden' || !document.hasFocus() && floating.active);
         engine.tick(now); poll();
+        if (floating.watch(now)) { log.stalls++; note('imatge aturada: torno a engegar el vídeo'); }
+        if (now - savedAt > 30000) { savedAt = now; store('registre', log.text()); }
         if (engine.stopped) return finish();
         const old = !!engine.receivedAt && now - engine.receivedAt > STALE;
         if (old !== warned) { warned = old; note(old ? 'dades antigues: última lectura ' + clock(engine.receivedAt) : 'dades al dia'); }
@@ -1217,8 +1239,13 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       }
       $('notice').hidden = !shown; if (shown) $('notice').textContent = shown.title + '\n' + shown.route + '\n' + shown.body;
     }
+    /** Safari només ho manté mentre és al davant; no evita el bloqueig des d'una altra app. */
+    async function stayAwake() {
+      if (!engine || !$('awake').checked || wake || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      try { const w = wake = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wake === w) wake = null; }); if (!engine) w.release(); } catch (e) { wake = null; note('pantalla: ' + e.name); }
+    }
     /** `what` ha d'arribar aquí dins del mateix toc: iOS no obre la finestra si s'espera. */
-    function start(what) {
+    function start(what, resumed) {
       const now = Date.now(), mode = $('mode').value;
       try {
         fail(null); let plan = null; world = null;
@@ -1233,42 +1260,58 @@ button,select,input{font-size:17px;min-height:48px;border-radius:12px;border:1px
       } catch (e) { engine = null; return fail(e); }
       log = new RunLog(now);
       sound.type(mode === 'pip' ? 'transient' : 'playback');
-      if (mode !== 'so') openWindow();
-      if (mode === 'pip') sound.unlock(); else sound.start();
+      // Després d'una recàrrega no hi ha toc: les consultes continuen i la finestra espera el botó.
+      unlocked = !resumed;
+      if (resumed) { log.previous = String(store('registre') || '').slice(0, 8000); note('represa després d\'una recàrrega'); pipFail('Safari ha recarregat la pàgina i la finestra s\'ha tancat. Les consultes continuen. ' + (mode === 'so' ? 'Atura i torna a activar el seguiment per recuperar el so.' : 'Toca «Torna a mostrar la finestra».')); }
+      else { if (mode !== 'so') openWindow(); if (mode === 'pip') sound.unlock(); else sound.start(); }
+      stayAwake();
       $('what').textContent = what.mode === 'demo' ? 'Demostració amb dades inventades. No consulta TMB.' : $('what').textContent;
       lastStep = 0; warned = false; note(`manera ${mode} · so ${sound.route} · finestra ${floating.obstacle() || 'preparada'} · imatges ${floating.frames}`); pending.splice(0).forEach(note);
-      store('actiu', !world);
+      store('actiu', world ? null : { what, hash: location.hash }); store('viu', now);
       if ('mediaSession' in navigator) for (const [a, f] of [['play', () => { sound.keep(); floating.keep(); }], ['pause', () => { note('pausa des dels controls'); setTimeout(() => { sound.keep(); floating.keep(); }, 0); }], ['stop', stop]]) try { navigator.mediaSession.setActionHandler(a, f); } catch { /* no admès */ }
       halt = ticker(250, pulse, note); pulse();
     }
-    function finish() { if (halt) halt(); halt = null; if (log) { note('final'); $('log').textContent = log.text(); } engine = null; world = null; sound.stop(); floating.close(); store('actiu', null); $('status').textContent = 'Seguiment aturat.'; render(); paint(Date.now()); }
+    function finish() { if (halt) halt(); halt = null; if (log) { note('final'); $('log').textContent = log.text(); store('registre', log.text()); } engine = null; if (wake) wake.release(); wake = null; world = null; sound.stop(); floating.close(); store('actiu', null); $('status').textContent = 'Seguiment aturat.'; render(); paint(Date.now()); }
     function stop() { if (engine) { engine.stopTracking(); finish(); } }
 
     sound.el.addEventListener('timeupdate', pulse); $('video').addEventListener('timeupdate', pulse);
     for (const [t, e] of [[document, 'visibilitychange'], [window, 'pagehide'], [document, 'freeze'], [document, 'resume']]) t.addEventListener(e, () => note(e === 'visibilitychange' ? 'pàgina ' + (document.visibilityState === 'hidden' ? 'amagada' : 'visible') : e));
     // En tornar o recuperar la xarxa, consulta de seguida si ja toca.
-    for (const [t, e] of [[document, 'visibilitychange'], [window, 'focus'], [window, 'online']]) t.addEventListener(e, () => { if (engine && document.visibilityState === 'visible') pulse(); });
+    for (const [t, e] of [[document, 'visibilitychange'], [window, 'focus'], [window, 'online']]) t.addEventListener(e, () => { if (engine && document.visibilityState === 'visible') { pulse(); stayAwake(); } });
     $('go').onclick = () => start(job); $('demo').onclick = () => start({ mode: 'demo' }); $('stop').onclick = stop;
     $('manual').onclick = () => { try { start(manual($('train').value.trim(), $('stopSel').value, $('via').value)); } catch (e) { fail(e); } };
-    $('again').onclick = openWindow; $('retry').onclick = () => { fail(null); engine.retryAccess(Date.now()); pulse(); };
+    $('again').onclick = () => { openWindow(); if (unlocked) return; unlocked = true; if ($('mode').value === 'pip') sound.unlock(); else sound.start(); }; $('retry').onclick = () => { fail(null); engine.retryAccess(Date.now()); pulse(); };
     $('copy').onclick = () => { const t = $('log').textContent; navigator.clipboard ? navigator.clipboard.writeText(t).then(() => { $('copy').textContent = 'Registre copiat'; }, () => {}) : 0; };
     const small = on => { root.querySelector('.p').classList.toggle('min', on); $('max').hidden = !on; };
     $('min').onclick = () => small(true); $('max').onclick = () => small(false);
 
+    $('mode').value = ['pip', 'pip+so', 'so'].find(m => m === prefer('manera')) || 'pip'; $('mode').onchange = () => { prefer('manera', $('mode').value); render(); };
+    $('awake').checked = prefer('pantalla') === '1'; $('awake').onchange = () => { prefer('pantalla', $('awake').checked ? '1' : '0'); if ($('awake').checked) stayAwake(); else if (wake) wake.release(); };
+
     function load() {
+      const wanted = /[#&]motor=(\d+\.\d+\.\d+)(?:&|$)/.exec(location.hash.replace('?', '&'));
+      $('update').hidden = !wanted || !older(VERSIO, wanted[1]);
+      if (!$('update').hidden) $('update').textContent = `Tens el motor ${VERSIO} i ja hi ha el ${wanted[1]}. Pots continuar; actualitza'l després des d'El meu servei.`;
       try { job = parseLink(location.hash) || job; } catch (e) { fail(e); }
       $('what').textContent = !job ? 'Obre aquesta pantalla des de TMB Agent, segueix un tren a mà o prova la demostració.' : job.mode === 'service' ? 'Servei del ' + job.date.split('-').reverse().join('/') + ' carregat.' : `Tren ${job.train} · ${Motor.stationName(job.stop)}` + (job.via ? ' · Via ' + job.via : '');
       render();
     }
     addEventListener('hashchange', () => { if (!engine) load(); });
-    if (store('actiu')) { store('actiu', null); fail({ message: 'La pàgina s\'ha recarregat i el seguiment s\'ha aturat. Torna\'l a activar.' }); }
-    load(); paint(Date.now()); requestAnimationFrame(() => floating.attach()); setTimeout(() => floating.attach(), 300);
+    const was = store('actiu'), lastLog = store('registre'), alive = store('viu') || 0; store('actiu', null);
+    load(); if (lastLog) $('log').textContent = 'Registre de la sessió anterior\n\n' + lastLog;
+    if (was && was.what && was.hash === location.hash && (was.what.mode === 'service' || Date.now() - alive < RESUME)) start(was.what, true);
+    paint(Date.now()); requestAnimationFrame(() => floating.attach()); setTimeout(() => floating.attach(), 300);
     // En repòs també pinta: el vídeo ha de tenir imatge abans del toc.
     setInterval(() => { if (!engine) paint(Date.now()); }, 500);
-    return window.__tmbUll = { show: () => small(false), state: () => ({ on: !!engine, log, engine, sound: sound.route, soundPaused: sound.el.paused, pip: floating.active, pipState: floating.state, pipLast: floating.last, pipReady: floating.ready, frames: floating.frames, alerts: sink.active }), stop };
+    return window.__tmbUll = { show: () => small(false), state: () => ({ version: VERSIO, on: !!engine, polling: !!engine && engine.watchesTrain && !engine.blocked, received: engine ? engine.receivedAt : 0, stale: warned, alerting: !!shown && Date.now() < alertUntil, stalls: log ? log.stalls : 0, log, engine, sound: sound.route, soundPaused: sound.el.paused, pip: floating.active, pipState: floating.state, pipLast: floating.last, pipReady: floating.ready, frames: floating.frames, alerts: sink.active }), stop };
   }
-  return { mount, parseLink, readBoard, RunLog };
+  /** A la pàgina d'instal·lació d'El meu servei només diu quina versió hi ha. Res més. */
+  function announce() {
+    if (location.hostname !== 'roberfernandez.github.io' && !document.querySelector('meta[name="motor-iphone"]')) return false;
+    document.documentElement.dataset.motorIphone = VERSIO; window.dispatchEvent(new Event('motor-iphone')); return true;
+  }
+  return { mount, announce, parseLink, readBoard, RunLog };
 })();
 
-Ull.mount();
+if (!Ull.announce()) Ull.mount();
 })();

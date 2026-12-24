@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-24",
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -26,12 +26,23 @@
     }
   },
   "ios": {
-    "status": "pilot-awaiting-real-iphone-test",
-    "delivery": "Safari Home Screen PWA",
+    "status": "candidate-integrated-awaiting-simulator-tests",
+    "delivery": "Safari Userscripts with Canvas Picture in Picture",
     "dataSource": "Miralin corporatiu",
     "oldPrototypeAllowed": false,
     "pilotPath": "public/proves/servei/iphone/",
-    "blockingFinding": "The corporate site did not advertise CORS authorization; the real iPhone pilot must confirm the browser result"
+    "blockingFinding": "iPad simulator matrix pending; iPhone automatic screen lock, suspension and recovery not validated",
+    "version": "0.3.0",
+    "branch": "pilot/ull-safari",
+    "baseCommit": "969a2a1ace86f3f418d479e03f6e3f700f1c0a38",
+    "sourcePath": "miralin-corporatiu-iphone-web",
+    "localNodeTests": {
+      "passed": 70,
+      "failed": 0
+    },
+    "localSmoke": "passed",
+    "realIPhoneValidated": false,
+    "reviewDocument": "review/ull-safari-030-20261224:docs/el-meu-servei/SAFARI_030_REVIEW.md"
   },
   "signedBuild": {
     "workflow": ".github/workflows/el-meu-servei-signed-apk.yml",
