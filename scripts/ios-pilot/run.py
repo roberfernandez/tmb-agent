@@ -70,7 +70,7 @@ def run(url):
                     stdout=stream,stderr=sp.STDOUT,timeout=450)
     trace=(out/'xcuitest.log').read_text()
     print(trace[-4000:])
-    print('Events:',rows()[-2:])
+    print('Events:',[r for r in rows() if r['kind'] in ('tap','pointer','error')],rows()[-2:])
     sp.run(['xcrun','xcresulttool','export','attachments','--path','Safari.xcresult',
             '--output-path',str(out/'captures')],check=False)
     if test.returncode:
@@ -115,5 +115,5 @@ with sp.Popen(['node','scripts/ios-pilot/server.mjs'],stdout=sp.PIPE,text=True) 
             run(url)
     finally:
         server.terminate()
-        if udid:
+        if udid and not os.getenv('GITHUB_ACTIONS'):
             sim('shutdown',udid)

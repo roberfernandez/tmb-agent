@@ -15,6 +15,7 @@
   }
   const root=[...document.querySelectorAll('div')].find(x=>x.shadowRoot?.getElementById('go')).shadowRoot;
   const session=crypto.randomUUID();
+ document.addEventListener('pointerdown',e=>report({kind:'pointer',session,id:e.composedPath()[0].id,x:e.clientX,y:e.clientY}),true);
  const sample=()=>{
    const s=window.__tmbUll.state();
    return report({kind:'sample',session,on:s.on,reads:s.log?.reads||0,fails:s.log?.fails||0,

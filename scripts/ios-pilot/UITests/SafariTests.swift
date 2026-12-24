@@ -13,7 +13,22 @@ final class SafariTests: XCTestCase {
             XCTFail("No Ull button in Safari")
             return
         }
-        button.tap()
+        let stop = browser.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Atura el seguiment")).firstMatch
+        for attempt in 1...4 {
+            if stop.exists { break }
+            guard button.waitForExistence(timeout: 12) else { continue }
+            print("Attempt", attempt, button.frame, browser.frame)
+            if attempt == 1 { capture("01-before") }
+            if attempt == 1 { button.tap() }
+            else {
+                let box = button.frame
+                let origin = browser.coordinate(withNormalizedOffset: .zero)
+                origin.withOffset(CGVector(dx: box.midX, dy: box.midY)).tap()
+            }
+            if stop.waitForExistence(timeout: 6) { break }
+            capture("miss-\(attempt)")
+        }
+        guard stop.exists else { XCTFail("No confirmation of touch"); return }
         sleep(35)
         capture("02-foreground")
         settings.activate()
