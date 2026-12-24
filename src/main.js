@@ -292,11 +292,16 @@ function render() {
       const copy = element('div', 'card-copy');
       copy.append(element('h2', '', module.name));
       card.append(icon(module), copy);
-      if (module.id === 'computo') {
-        const badge = element('span', 'computo-pilot-badge', 'NOU');
-        card.style.position = 'relative';
-        badge.style.cssText = 'position:absolute;top:3px;right:3px;z-index:2;pointer-events:none;border-radius:20px;padding:3px 7px;background:#b91c3b;color:white;font:800 11px/1.2 system-ui;box-shadow:0 1px 4px #0005';
-        card.append(badge);
+      if (module.id === 'computo' && canAdmin) {
+        try {
+          const session = JSON.parse(localStorage.getItem(SESSION_KEY));
+          if (session?.user?.app_metadata?.computo_sap_admin === true && session.expires_at * 1000 > Date.now()) {
+            const badge = element('span', 'computo-pilot-badge', 'NOU');
+            card.style.position = 'relative';
+            badge.style.cssText = 'position:absolute;top:3px;right:3px;z-index:2;pointer-events:none;border-radius:20px;padding:3px 7px;background:#b91c3b;color:white;font:800 11px/1.2 system-ui;box-shadow:0 1px 4px #0005';
+            card.append(badge);
+          }
+        } catch { /* Missing session metadata leaves the standard icon intact. */ }
       }
       grid.append(card);
     });
