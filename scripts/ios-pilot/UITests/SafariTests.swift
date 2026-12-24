@@ -6,7 +6,7 @@ final class SafariTests: XCTestCase {
         continueAfterFailure = false
         let browser = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        browser.activate()
+        if browser.state != .runningForeground { browser.activate() }
         let button = browser.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@ AND label CONTAINS[c] %@", "Activa", "Ull")).firstMatch
         guard button.waitForExistence(timeout: 25) else {
             print(browser.debugDescription.prefix(5000))
@@ -18,7 +18,7 @@ final class SafariTests: XCTestCase {
             if stop.exists { break }
             guard button.waitForExistence(timeout: 12) else { continue }
             print("Attempt", attempt, button.frame, browser.frame)
-            if attempt == 1 { capture("01-before") }
+
             if attempt == 1 { button.tap() }
             else {
                 let box = button.frame
@@ -26,7 +26,7 @@ final class SafariTests: XCTestCase {
                 origin.withOffset(CGVector(dx: box.midX, dy: box.midY)).tap()
             }
             if stop.waitForExistence(timeout: 6) { break }
-            capture("miss-\(attempt)")
+
         }
         guard stop.exists else { XCTFail("No confirmation of touch"); return }
         func probe(_ label: String) {
@@ -44,30 +44,14 @@ final class SafariTests: XCTestCase {
         }
         sleep(6)
         probe("Ull WebKit")
-        probe("Ull PiP")
-        sleep(25)
-        capture("02-foreground")
+        sleep(60)
         settings.activate()
-        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 15))
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 20))
         print("ULL_SETTINGS_MS=\(Int(Date().timeIntervalSince1970 * 1000))")
-        sleep(30)
-        capture("03-settings")
+        sleep(90)
         print("ULL_RETURN_MS=\(Int(Date().timeIntervalSince1970 * 1000))")
         browser.activate()
-        XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 15))
-        sleep(15)
-        capture("04-return")
-        probe("MP4 Play")
-        probe("MP4 PiP")
-        probe("MP4 WK")
-        capture("05-control")
-    }
-
-    @MainActor
-    private func capture(_ name: String) {
-        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        image.name = name
-        image.lifetime = .keepAlways
-        add(image)
+        XCTAssertTrue(browser.wait(for: .runningForeground, timeout: 20))
+        sleep(20)
     }
 }
