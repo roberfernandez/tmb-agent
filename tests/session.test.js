@@ -10,3 +10,21 @@ test('one server capability request validates identity and approval before openi
 test('server denial blocks launcher without trusting local data',async()=>{assert.equal(await checkSession(storage(session),async()=>reply({error:'Accés denegat'},403)),'login');});
 test('network failure never grants access',async()=>{await assert.rejects(checkSession(storage(session),async()=>{throw new Error('offline');}),/offline/);});
 test('login URL includes no tokens and preserves route only',()=>{assert.equal(loginUrl({pathname:'/tmb-agent/',hash:'#/dea'}),'/tmb-agent/auth/?returnTo=%2Ftmb-agent%2F%23%2Fdea');});
+
+import { launcherSession } from '../src/session.js';
+test('launcher reuses approved capabilities, retries only a transient failure and never retries denial',async()=>{
+ for(const [status,expected] of [[200,1],[401,1],[403,1],[0,2]]){
+  let calls=0;
+  const result=await launcherSession(storage(session),async()=>{
+   if(++calls===1 && !status)throw new TypeError('network');
+   return reply({ok:true,can_manage:false},status||200);
+  },async()=>{});
+  assert.equal(calls,expected);
+  assert.deepEqual(result,status===401||status===403?null:{ok:true,can_manage:false});
+ }
+});
+test('a session removed during recovery cannot open the menu',async()=>{
+ let active=session;
+ const result=await launcherSession({getItem:()=>JSON.stringify(active)},async()=>{throw new TypeError('offline')},async()=>{active=null});
+ assert.equal(result,null);
+});
