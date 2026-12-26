@@ -1,5 +1,30 @@
 import * as ui from '@zos/ui'
 import { BasePage } from '@zeppos/zml/base-page'
+import { launchApp } from '@zos/router'
+
+let stop = 0, expires = 0
+let lastOpen = -Infinity
+function touchWidget(type, options) {
+  const item = ui.createWidget(type, options)
+  let down = null
+  item.addEventListener(ui.event.CLICK_DOWN, e => {
+    down = {x:e.x, y:e.y, time:Date.now()}
+  })
+  item.addEventListener(ui.event.MOVE_OUT, () => { down = null })
+  item.addEventListener(ui.event.MOVE, e => {
+    if (down && (Math.abs(e.x-down.x)>18 || Math.abs(e.y-down.y)>18)) down=null
+  })
+  item.addEventListener(ui.event.CLICK_UP, e => {
+    const start = down
+    down = null
+    const now = Date.now()
+    if (!start || now-start.time>550 || now-lastOpen<900 ||
+        Math.abs(e.x-start.x)>18 || Math.abs(e.y-start.y)>18) return
+    lastOpen = now
+    launchApp({appId:26217, url:'page/index', params:JSON.stringify({serviceStop:now<=expires?stop:0})})
+  })
+  return item
+}
 const GOLD=0xffdf00, WHITE=0xffffff, MUTED=0xbcbcbc
 const present=v=>v&&v!=='—'&&v!=='--'
 function countDown(value, elapsed){
@@ -17,17 +42,17 @@ function ageText(value, elapsed){
 Page(BasePage({
  build(){
   this.fields={};this.icons={}
-  ui.createWidget(ui.widget.IMG,{x:0,y:0,w:480,h:480,src:'front9000.png'})
+  touchWidget(ui.widget.IMG,{x:0,y:0,w:480,h:480,src:'front9000.png'})
   // Native separators, independent of the PNG palette or conversion.
-  const divider=(x,y,w,h)=>ui.createWidget(ui.widget.FILL_RECT,{x,y,w,h,color:0x999da3,radius:0})
+  const divider=(x,y,w,h)=>touchWidget(ui.widget.FILL_RECT,{x,y,w,h,color:0x999da3,radius:0})
   divider(72,128,336,3)
   divider(65,251,350,3)
   divider(239,261,3,70)
-  const icon=(name,x,y,w,h,src)=>{this.icons[name]=ui.createWidget(ui.widget.IMG,{x,y,w,h,src});this.icons[name].setProperty(ui.prop.VISIBLE,false)}
+  const icon=(name,x,y,w,h,src)=>{this.icons[name]=touchWidget(ui.widget.IMG,{x,y,w,h,src});this.icons[name].setProperty(ui.prop.VISIBLE,false)}
   icon('refresh',115,95,30,30,'refresh.png')
   icon('single',113,264,44,30,'chevron.png')
   icon('double',113,264,44,30,'double-chevron.png')
-  const field=(name,x,y,w,h,size,color)=>{this.fields[name]=ui.createWidget(ui.widget.TEXT,{x,y,w,h,text:'',text_size:size,color,align_h:ui.align.CENTER_H,align_v:ui.align.CENTER_V,text_style:ui.text_style.WRAP})}
+  const field=(name,x,y,w,h,size,color)=>{this.fields[name]=touchWidget(ui.widget.TEXT,{x,y,w,h,text:'',text_size:size,color,align_h:ui.align.CENTER_H,align_v:ui.align.CENTER_V,text_style:ui.text_style.WRAP})}
   field('age',151,93,94,32,26,WHITE)
   field('station',65,39,350,52,38,GOLD)
   field('track',249,93,136,32,28,WHITE)
@@ -47,6 +72,7 @@ Page(BasePage({
  put(key,text){if(this.fields&&this.fields[key])this.fields[key].setProperty(ui.prop.TEXT,String(text||''))},
  showIcon(key,visible){if(this.icons&&this.icons[key])this.icons[key].setProperty(ui.prop.VISIBLE,visible)},
  renderMessage(message){
+  stop=0; expires=0
   if(!this.fields)return
   for(const key of Object.keys(this.fields))this.put(key,'')
   for(const key of Object.keys(this.icons))this.showIcon(key,false)
@@ -62,6 +88,9 @@ Page(BasePage({
   if(!d){this.renderMessage('Actualitza el motor');return}
   const elapsedMs=Math.max(0,Date.now()-this.receivedAt)+this.sampleAgeMs
   if(elapsedMs>30000){this.renderMessage('Dades antigues');return}
+  const code=Number(d.stationCode)
+  stop=Number.isInteger(code)&&code>=413&&code<=434?code:0
+  expires=Date.now()+30000-elapsedMs
   const elapsed=Math.floor(elapsedMs/1000)
   const waiting=d.stationWaiting||d.waitingForTrain||d.activity==='EST'
   const hasTrain=present(d.train)

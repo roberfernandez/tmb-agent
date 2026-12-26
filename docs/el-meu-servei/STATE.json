@@ -1,7 +1,7 @@
 {
   "iphoneOwnerPilot": {"version":"0.3.0","status":"candidate","source":"f5ae851f","entry":"proves/servei/iphone/ull.html","userValidated":false},
   "schema": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-26",
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -56,6 +56,11 @@
   },
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
+    "verifiedBalancePair": {
+      "date": "2026-12-26", "motor": "0.14.37", "service": "0.6.3", "miralin": "1.0.11",
+      "sources": ["zepp-el-meu-servei", "zepp-miralin-l4"],
+      "scope": "User confirmed watch operation after station handoff update"
+    },
     "status": "real-device-communication-confirmed",
     "branch": "zepp-bridge-integration",
     "prototypeCommunication": "confirmed-by-rober-2026-12-05",

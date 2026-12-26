@@ -4,7 +4,7 @@ test('Ull fields, live countdown, station waiting, stale state and timer cleanup
  let page,now=100000,queries=0;const timers=[],cleared=[],dividers=[];
  const display={train:'403',station:'Llacuna',track:'2',age:'8s',activity:'',stationWaiting:false,waitingForTrain:false,stationCode:'421',headway:'5′11″',doubleChevron:true,countdown:'~8′43″',projectedLaps:1,clock:'≈12:02',sampledAt:now};
  let response={ok:true,active:true,timestamp:now,display};
- const ui={widget:{TEXT:1,IMG:2,FILL_RECT:3},align:{CENTER_H:1,CENTER_V:1},text_style:{WRAP:1},prop:{TEXT:1,VISIBLE:2},createWidget:(kind,opts)=>{if(kind===3)dividers.push(opts);return {value:'',visible:true,setProperty(prop,v){if(prop===2)this.visible=v;else this.value=v}}}};
+ const ui={event:{},widget:{TEXT:1,IMG:2,FILL_RECT:3},align:{CENTER_H:1,CENTER_V:1},text_style:{WRAP:1},prop:{TEXT:1,VISIBLE:2},createWidget:(kind,opts)=>{if(kind===3)dividers.push(opts);return {addEventListener(){},value:'',visible:true,setProperty(prop,v){if(prop===2)this.visible=v;else this.value=v}}}};
  vm.runInNewContext(source,{ui,BasePage:x=>x,Page:x=>page=x,Date:{now:()=>now},setInterval:fn=>{timers.push(fn);return timers.length},clearInterval:id=>cleared.push(id)});
  page.request=async()=>{queries++;return response};
  page.build();await new Promise(setImmediate);

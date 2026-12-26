@@ -47,7 +47,7 @@
    <p id="pickupPendingText"></p>
  </div>
  <div id="nativeStatusRecovery" hidden><p class="muted">No es pot confirmar si l’ull continua actiu. Comprova l’estat directament amb Android.</p><button id="nativeStatusCheck" type="button">Comprova l’estat</button></div>
- <div class="platform-choice"><a id="androidOption" class="platform-link primary" href="./downloads/El-meu-servei-motor-0.14.29.apk" rel="noopener">Android · instal·la el motor 0.14.29</a><a id="iosOption" class="platform-link" href="./iphone/">iPhone · prova el motor des de Safari</a></div>
+ <div class="platform-choice"><a id="androidOption" class="platform-link primary" href="./downloads/El-meu-servei-motor-0.14.37.apk" rel="noopener">Android · instal·la el motor 0.14.37</a><a id="iosOption" class="platform-link" href="./iphone/">iPhone · prova el motor des de Safari</a></div>
  <p class="muted" id="iosInstructions">Prova instal·lable des de Safari amb Miralín corporatiu. Valida permisos, connexió i seguiment en primer pla; iOS encara limita el funcionament amb la pantalla bloquejada.</p>
 </section>
 <section class="card" id="manualTrainCard">
@@ -90,13 +90,13 @@ else{
 const nativePackage='cat.tmbagent.elmeuservei.motor';
 const nativeInstalledKey='tmb-servei-corporate-engine-installed-v0.14.29';
 const nativeAuthKey='tmb-servei-corporate-auth-confirmed-v0.14.0';
-const nativeApkUrl='./downloads/El-meu-servei-motor-0.14.29.apk';
+const nativeApkUrl='./downloads/El-meu-servei-motor-0.14.37.apk';
 function refreshAndroidDownload(){
  if(!isAndroid)return;
  const installed=localStorage.getItem(nativeInstalledKey)==='true';
  $('androidOption').href=nativeApkUrl;
- $('androidOption').textContent='Android · instal·la el motor 0.14.29';
- $('androidOption').hidden=installed;
+ $('androidOption').textContent=installed?'Android · descarrega el motor 0.14.37':'Android · instal·la el motor 0.14.37';
+ $('androidOption').hidden=false;
 }
 function nativeIntent(host,params=new URLSearchParams()){
  const query=params.toString();

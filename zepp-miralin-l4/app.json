@@ -1,0 +1,66 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 26217,
+    "appName": "Miralín L4",
+    "appType": "app",
+    "version": {
+      "name": "1.0.11",
+      "code": 12
+    },
+    "icon": "icon.png",
+    "vender": "zepp",
+    "description": "Tabla de trenes Miralín L4",
+    "_pikeCompatibled": 1
+  },
+  "permissions": [
+    "data:os.device.info"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.0.0",
+      "target": "3.0.0",
+      "minVersion": "3.0"
+    }
+  },
+  "targets": {
+    "default": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
+        }
+      },
+      "platforms": [
+        {
+          "st": "r",
+          "dw": 480
+        },
+        {
+          "st": "s",
+          "sr": "w432",
+          "dw": 432
+        }
+      ]
+    }
+  },
+  "i18n": {
+    "es-ES": {
+      "appName": "Miralín L4"
+    },
+    "en-US": {
+      "appName": "Miralín L4"
+    },
+    "ca-ES": {
+      "appName": "Miralín L4"
+    }
+  },
+  "defaultLanguage": "es-ES"
+}

@@ -1,3 +1,9 @@
+## 2026-12-26 · Amazfit Balance y descarga Android
+
+Róber confirmó el funcionamiento de El meu servei 0.6.3 y Miralín L4 1.0.11 con el motor 0.14.37 (54). El toque pasa display.stationCode a Miralín. La apertura manual y los datos caducados mantienen el selector. La web ofrece el APK firmado de la release 0.14.37 también con instalación previa. Se conserva la clave histórica de instalación para mantener el seguimiento. Esta prueba del reloj no valida todas las reglas de servicio de Android.
+
+Fuentes en zepp-miralin-l4 y zepp-el-meu-servei. Ejecutar Instalar-en-Balance.cmd en ese orden desde Windows con Zeus en Documents/zeus-local. Probar con node --test tests/zepp*.cjs desde la raíz.
+
 ## Ull Safari 0.3.0 · piloto individual · 2026-12-24
 
 Instalador en `proves/servei/iphone/ull.html` desde Safari con sesión del titular. Visibilidad limitada por capacidades y cuenta verificada. Los scripts de f5ae851f ya son públicos en GitHub. Este filtro controla la interfaz, no protege el código fuente ni revoca instalaciones. Demo separada en example.com, sin ZIP. No se ha habilitado a compañeros.
