@@ -13,7 +13,7 @@ public final class CorporateMotorApplication extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
-        status = new NativeStatusServer(CorporateEyeService::nativeStateJson);
+        status = new NativeStatusServer(() -> CorporateEyeService.nativeStateJson(this));
         status.start();
     }
 
