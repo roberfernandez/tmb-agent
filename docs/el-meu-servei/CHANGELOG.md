@@ -1,3 +1,7 @@
+## 2026-12-27 · Descarga condicional Android
+
+La web oculta la descarga al reconocer el motor y compara versiones numéricas al abrir y volver del segundo plano. Guarda la última versión confirmada. Hasta 0.14.37 /status omite la versión, por lo que la web toma 0.14.37 como referencia provisional para instalaciones reconocidas sin versión. Un navegador nuevo requiere abrir el motor para reconocerlo. El fallback installNative limpia la versión. La próxima compilación Android incluirá BuildConfig.VERSION_NAME en /status incluso sin seguimiento mientras el proceso esté disponible. La APK distribuida sigue siendo 0.14.37. Prueba pendiente en dispositivo con actualización real.
+
 ## 2026-12-26 · Amazfit Balance y descarga Android
 
 Róber confirmó el funcionamiento de El meu servei 0.6.3 y Miralín L4 1.0.11 con el motor 0.14.37 (54). El toque pasa display.stationCode a Miralín. La apertura manual y los datos caducados mantienen el selector. La web ofrece el APK firmado de la release 0.14.37 también con instalación previa. Se conserva la clave histórica de instalación para mantener el seguimiento. Esta prueba del reloj no valida todas las reglas de servicio de Android.
