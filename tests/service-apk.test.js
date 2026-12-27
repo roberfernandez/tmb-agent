@@ -2,35 +2,41 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+test('archived 0.14.37 APK remains intact',()=>{
+ const apk=new URL('../public/proves/servei/downloads/El-meu-servei-motor-0.14.37.apk',import.meta.url)
+ assert.equal(createHash('sha256').update(readFileSync(apk)).digest('hex'),'bf7bd424c59ecfdd970df9a60cc5c04d906342aa44b2bede38afa406e591ea76')
+})
 import vm from 'node:vm'
-test('Android links the signed 0.14.37 release',()=>{
+test('Android links the signed 0.14.38 release',()=>{
  const base=new URL('../public/proves/servei/',import.meta.url)
  const html=readFileSync(new URL('index.html',base),'utf8')
  const href=html.match(/id="androidOption"[^>]*href="([^"]+)"/)[1]
- assert.match(href,/0\.14\.37\.apk$/)
- assert.equal(createHash('sha256').update(readFileSync(new URL(href,base))).digest('hex'),'bf7bd424c59ecfdd970df9a60cc5c04d906342aa44b2bede38afa406e591ea76')
+ assert.equal(href,'https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.38/El-meu-servei-motor-0.14.38.apk')
+ assert.ok(html.includes("const nativeApkUrl='"+href+"'"))
 })
 test('offer installation or a newer release only, remembering confirmed versions offline',()=>{
  const html=readFileSync(new URL('../public/proves/servei/index.html',import.meta.url),'utf8')
  const source=html.slice(html.indexOf('const nativeInstalledKey'),html.indexOf('function nativeIntent'))
  const button={}, data=new Map()
  const localStorage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)}
- function run(installed,reported,release='0.14.37'){
+ function run(installed,reported,release='0.14.38'){
   const ctx={isAndroid:true,localStorage,$:()=>button,installed,reported}
-  vm.runInNewContext(source.replace('0.14.37.apk',release+'.apk')+
+  vm.runInNewContext(source.replace('0.14.38.apk',release+'.apk')+
    "localStorage.setItem(nativeInstalledKey,installed);refreshAndroidDownload(reported)",ctx)
  }
  run('false')
  assert.equal(button.hidden,false)
  assert.match(button.textContent,/instal·la/)
  run('true')
- assert.equal(button.hidden,true)
+ assert.equal(button.hidden,false)
  run('true',undefined,'0.14.38')
  assert.equal(button.hidden,false)
  assert.match(button.textContent,/Actualitza.*0\.14\.38/)
  run('true','0.14.9')
  assert.equal(button.hidden,false)
  run('true','0.14.37')
+ assert.equal(button.hidden,false)
+ run('true','0.14.38')
  assert.equal(button.hidden,true)
  run('true','0.14.100')
  assert.equal(button.hidden,true)
