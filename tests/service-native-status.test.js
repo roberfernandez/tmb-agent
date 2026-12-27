@@ -15,6 +15,7 @@ function statusHarness({response,followMode='service',seen=false}={}){
  const ctx={
   isAndroid:true,
   document:{hidden:false},
+  alertRevision:0,enabled:true,remoteAlertsActive:true,alertSettingsDirty:true,
   nativeStatusChecking:false,nativeStatusErrors:0,nativeStatusGraceUntil:0,
   nativeStatusUrl:'http://127.0.0.1:18764/status',
   nativeStatusSeenKey:'seen',nativeInstalledKey:'installed',nativeAuthKey:'auth',nativeServiceKey:'schedule',
@@ -96,3 +97,31 @@ test('manual Stop is never visible in automatic mode and manual Start is hidden'
  assert.equal($('stopTrainWatch').hidden,true);
  assert.equal($('startTrainWatch').hidden,false);
 });
+
+test('floating X disables reminders for both modes and stale launches',async()=>{
+ for(const followMode of ['service','manual']){
+  const {ctx,data,elements}=statusHarness({response:{active:false,mode:'off',alertsClosed:true},followMode})
+  data.set('tmb-servei-alerts','true')
+  await ctx.syncNativeEyeState()
+  assert.equal(ctx.followMode,'')
+  assert.equal(ctx.enabled,false)
+  assert.equal(ctx.remoteAlertsActive,false)
+  assert.equal(ctx.alertSettingsDirty,false)
+  assert.equal(data.has('tmb-servei-alerts'),false)
+  assert.equal(elements.get('enable').textContent,'Activa els avisos')
+ }
+})
+test('ordinary stop and older status responses preserve reminders',async()=>{
+ for(const alertsClosed of [false,undefined]){
+  const {ctx}=statusHarness({response:{active:false,mode:'off',alertsClosed}})
+  await ctx.syncNativeEyeState()
+  assert.equal(ctx.enabled,true)
+ }
+})
+test('an earlier poll cannot undo a new alert activation',async()=>{
+ const {ctx}=statusHarness({response:{active:false,mode:'off',alertsClosed:true}})
+ const pending=ctx.syncNativeEyeState()
+ ctx.alertRevision++
+ await pending
+ assert.equal(ctx.enabled,true)
+})
