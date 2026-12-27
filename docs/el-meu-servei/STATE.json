@@ -1,9 +1,28 @@
 {
-  "iphoneOwnerPilot": {"version":"0.3.0","status":"candidate","source":"f5ae851f","entry":"proves/servei/iphone/ull.html","userValidated":false},
+  "iphoneOwnerPilot": {
+    "version": "0.3.0",
+    "status": "candidate",
+    "source": "f5ae851f",
+    "entry": "proves/servei/iphone/ull.html",
+    "userValidated": false
+  },
   "schema": 1,
-  "closeCandidate": {"version":"0.14.38","versionCode":55,"status":"pending-ci-and-device-test","branch":"motor-close-01438"},
+  "closeCandidate": {
+    "version": "0.14.38",
+    "versionCode": 55,
+    "status": "signed-published-awaiting-device-test",
+    "branch": "motor-close-01438",
+    "commit": "570f852c23854af5963805318a396b074dcd1af4",
+    "runId": 52178569898,
+    "apkSha256": "23aec133c8a40e2da06c829c918e177151265595634b6d7839a92d158394384e",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.38/El-meu-servei-motor-0.14.38.apk"
+  },
   "updatedAt": "2026-12-27",
-  "androidDownload": {"legacyBaseline":"0.14.37","status":"pending-device-test","versionReporting":"next-android-build"},
+  "androidDownload": {
+    "legacyBaseline": "0.14.37",
+    "status": "pending-device-test",
+    "versionReporting": "0.14.38"
+  },
   "repository": "roberfernandez/tmb-agent",
   "integrationBranch": "main",
   "android": {
@@ -59,8 +78,14 @@
   "currentWorkDocument": "docs/el-meu-servei/CURRENT_WORK.md",
   "zepp": {
     "verifiedBalancePair": {
-      "date": "2026-12-26", "motor": "0.14.37", "service": "0.6.3", "miralin": "1.0.11",
-      "sources": ["zepp-el-meu-servei", "zepp-miralin-l4"],
+      "date": "2026-12-26",
+      "motor": "0.14.37",
+      "service": "0.6.3",
+      "miralin": "1.0.11",
+      "sources": [
+        "zepp-el-meu-servei",
+        "zepp-miralin-l4"
+      ],
       "scope": "User confirmed watch operation after station handoff update"
     },
     "status": "real-device-communication-confirmed",
