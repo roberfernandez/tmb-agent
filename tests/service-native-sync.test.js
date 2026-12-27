@@ -43,10 +43,12 @@ test('activation passes the new schedule, alert switch and custom margin to Andr
 
 test('native alerts do not require browser push and pause on an unapplied service replacement',async()=>{
  const {ctx,values}=context();values.set('native',ctx.state.date+'|'+ctx.serviceScheduleParam());
+ ctx.alertRevision=0;
  const start=page.indexOf('async function syncServiceAlerts(stop=false)');
  vm.runInContext(page.slice(start,page.indexOf('let alertSyncTimer',start)),ctx);
  ctx.nativeIntent=(host,params)=>{ctx.location.href='intent://'+host+'?'+params.toString()};
  let result=await ctx.syncServiceAlerts(false);
+ assert.equal(ctx.alertRevision,1);
  assert.equal(result.native,true);assert.match(ctx.location.href,/enabled=1/);
  values.set('native','old service');result=await ctx.syncServiceAlerts(false);
  assert.equal(result.pending,true);assert.match(ctx.location.href,/enabled=0/);
