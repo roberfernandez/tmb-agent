@@ -1026,7 +1026,8 @@ public final class CorporateEyeService extends Service {
         String currentMode = nativeMode();
         String details = "service".equals(currentMode) ? activeDutyJson : "";
         return "{\"active\":" + !"off".equals(currentMode)
-            + ",\"mode\":\"" + currentMode + "\"" + details + "}";
+            + ",\"mode\":\"" + currentMode + "\"" + details
+            + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"}";
     }
 
     @Override public void onDestroy() {
