@@ -64,12 +64,13 @@ public final class ServiceBridgeActivity extends Activity {
         }
         if ("status".equals(host)) {
             // User-requested fallback if Chrome cannot read Android loopback.
-            // Return only the active mode, never a schedule or credentials.
+            // Return mode and explicit close state without service details.
             String nonce = data.getQueryParameter("nonce");
             if (nonce != null && nonce.matches("[a-zA-Z0-9-]{5,64}")) {
                 String state = CorporateEyeService.nativeMode();
                 Intent back = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse(VIEWER + "?nativeState=" + state + "&nonce=" + nonce));
+                    Uri.parse(VIEWER + "?nativeState=" + state + "&nonce=" + nonce
+                        + "&alertsClosed=" + CorporateEyeService.alertsClosedByUser(this)));
                 back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try { startActivity(back); } catch (Exception ignored) {}
             }
@@ -200,8 +201,13 @@ public final class ServiceBridgeActivity extends Activity {
         String margin = data.getQueryParameter("margin");
         android.content.SharedPreferences.Editor preferences =
             getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE).edit();
-        if ("1".equals(enabled) || "0".equals(enabled))
-            preferences.putBoolean("enabled", "1".equals(enabled));
+        boolean explicitChange = "alerts".equals(data.getHost());
+        // A watch launch can carry stale web preferences after an offline close.
+        if (explicitChange && "1".equals(enabled)) preferences.remove("closedByUser");
+        if ("1".equals(enabled) || "0".equals(enabled)) {
+            boolean allowed = explicitChange || !CorporateEyeService.alertsClosedByUser(this);
+            preferences.putBoolean("enabled", allowed && "1".equals(enabled));
+        }
         if (margin != null) {
             try {
                 preferences.putInt("margin", Math.max(1, Math.min(120, Integer.parseInt(margin))));
