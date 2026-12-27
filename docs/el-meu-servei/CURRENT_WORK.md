@@ -1,3 +1,7 @@
+## 2026-12-27 · Motor 0.14.38 (55) · Cierre con X
+
+La X flotante detiene el seguimiento manual o automático, desactiva avisos y limpia su historial de emisión. Conserva margen y servicio. Android bloquea la reactivación por parámetros antiguos de watch hasta activar avisos expresamente. La web sincroniza alertsClosed por /status y por retorno con nonce. Un fallo de conexión o una parada ordinaria no equivalen a pulsar X. Pruebas en tests/service-native-status.test.js. Pendiente comprobar en móvil ambos modos, reapertura y reactivación.
+
 ## 2026-12-27 · Descarga condicional Android
 
 La web oculta la descarga al reconocer el motor y compara versiones numéricas al abrir y volver del segundo plano. Guarda la última versión confirmada. Hasta 0.14.37 /status omite la versión, por lo que la web toma 0.14.37 como referencia provisional para instalaciones reconocidas sin versión. Un navegador nuevo requiere abrir el motor para reconocerlo. El fallback installNative limpia la versión. La próxima compilación Android incluirá BuildConfig.VERSION_NAME en /status incluso sin seguimiento mientras el proceso esté disponible. La APK distribuida sigue siendo 0.14.37. Prueba pendiente en dispositivo con actualización real.
