@@ -1,6 +1,7 @@
 {
   "iphoneOwnerPilot": {"version":"0.3.0","status":"candidate","source":"f5ae851f","entry":"proves/servei/iphone/ull.html","userValidated":false},
   "schema": 1,
+  "closeCandidate": {"version":"0.14.38","versionCode":55,"status":"pending-ci-and-device-test","branch":"motor-close-01438"},
   "updatedAt": "2026-12-27",
   "androidDownload": {"legacyBaseline":"0.14.37","status":"pending-device-test","versionReporting":"next-android-build"},
   "repository": "roberfernandez/tmb-agent",
