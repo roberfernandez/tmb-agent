@@ -501,7 +501,7 @@ public final class CorporateEyeService extends Service {
                         getSharedPreferences("eye", MODE_PRIVATE).edit()
                             .putInt("x", position.x).putInt("y", position.y).apply();
                     } else if (eye != null && eye.isCloseHit(event.getX(), event.getY())) {
-                        stopSelf();
+                        closeFromOverlay();
                     } else if (eye != null && pressedThird == eye.tapThird(event.getX())) {
                         if (pressedThird == 2) view.performClick();
                         else {
@@ -568,6 +568,21 @@ public final class CorporateEyeService extends Service {
         viewer.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(context, 110, viewer,
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private void closeFromOverlay() {
+        alertsEnabled = false;
+        sentAlerts.clear();
+        getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE).edit()
+            .putBoolean("enabled", false)
+            .putBoolean("closedByUser", true)
+            .remove("sent").apply();
+        stopSelf();
+    }
+
+    static boolean alertsClosedByUser(Context context) {
+        return context.getSharedPreferences("corporate-alerts-v1", MODE_PRIVATE)
+            .getBoolean("closedByUser", false);
     }
 
     private void configureAlerts() {
@@ -1022,11 +1037,12 @@ public final class CorporateEyeService extends Service {
             ? activeMode : "off";
     }
 
-    static String nativeStateJson() {
+    static String nativeStateJson(Context context) {
         String currentMode = nativeMode();
         String details = "service".equals(currentMode) ? activeDutyJson : "";
         return "{\"active\":" + !"off".equals(currentMode)
             + ",\"mode\":\"" + currentMode + "\"" + details
+            + ",\"alertsClosed\":" + alertsClosedByUser(context)
             + ",\"version\":\"" + BuildConfig.VERSION_NAME + "\"}";
     }
 
