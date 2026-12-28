@@ -14,8 +14,7 @@ final class ConnectionOptions {
     static final class Option {
         final String train, previousTrainGap;
         final long departure, passage, margin;
-        String marginText(String relay) {
-            if (train.equals(CorporateTrainSelection.canonicalId(relay))) return "Mateix tren del relleu";
+        String marginText() {
             return "Arribes amb " + margin / 60_000L + " min de marge";
         }
 
