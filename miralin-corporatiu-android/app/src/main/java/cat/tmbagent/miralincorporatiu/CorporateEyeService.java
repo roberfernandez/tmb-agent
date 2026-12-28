@@ -397,7 +397,8 @@ public final class CorporateEyeService extends Service {
             title = activityLabel + " · " + station + platform;
             if (selectionKind == CorporateServicePlan.Selection.CONNECTION) {
                 ConnectionOptions.Option option = lastConnection(now);
-                label = option == null ? "Sense enllaç confirmat" : "Últim enllaç: " + option.train;
+                label = option != null ? "Últim enllaç: " + option.train
+                    : servicePlan == null ? "Trasllat segons servei" : servicePlan.scheduledTransfer(notificationRow);
                 time = option == null ? -1 : option.departure;
                 gap = option == null ? "" : option.previousTrainGap;
                 if (option != null) title = activityLabel + " · " + station + " → "
@@ -431,6 +432,11 @@ public final class CorporateEyeService extends Service {
             summary += " · pendent de previsió";
         }
         String details = summary;
+        if (!manual && selectionKind == CorporateServicePlan.Selection.CONNECTION
+                && lastConnection(now) == null && servicePlan != null) {
+            String relay = servicePlan.scheduledRelay(notificationRow);
+            if (!relay.isEmpty()) details += "\n" + relay;
+        }
         if (!manual && selectionKind == CorporateServicePlan.Selection.CONNECTION && lastConnection(now) != null) {
             details += "\nRelleu " + train + " · V" + (3 - targetVia);
             for (ConnectionOptions.Option option : options) {
