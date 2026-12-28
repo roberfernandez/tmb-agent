@@ -9,6 +9,8 @@ import java.util.Set;
 
 /** Match published departures of the same train at both stations. */
 final class ConnectionOptions {
+    private static final long MIN_TRANSFER_MS = 5 * 60_000L;
+
     static final class Option {
         final String train, previousTrainGap;
         final long departure, passage, margin;
@@ -37,14 +39,15 @@ final class ConnectionOptions {
         for (List<String> cells : platform.rows) {
             if (cells.size() < 4) continue;
             String id = CorporateTrainSelection.canonicalId(cells.get(0).trim().toUpperCase(Locale.ROOT));
-            if (!CorporateServicePlan.validTrain(id) || !seen.add(id) || id.equals(relay)) continue;
+            if (!CorporateServicePlan.validTrain(id) || !seen.add(id)) continue;
             CorporateTrainSelection.Train start = CorporateServicePlan.terminal(originStop)
                 ? terminalDeparture(origin, id) : CorporateTrainSelection.find(origin, id, via);
             CorporateTrainSelection.Train end = CorporateTrainSelection.find(destination, id, via);
             if (start == null || end == null) continue;
             long departure = OfficialDepartureCountdown.departureEpochMs(start.departure, now);
             long passage = OfficialDepartureCountdown.departureEpochMs(end.departure, now);
-            if (departure > now && passage > departure && passage < deadline)
+            // The same train can return on the opposite track after turning back.
+            if (departure > now && passage > departure && deadline - passage >= MIN_TRANSFER_MS)
                 options.add(new Option(id, departure, passage, deadline - passage, start.previousTrainGap));
         }
         options.sort(Comparator.comparingLong(option -> option.departure));
