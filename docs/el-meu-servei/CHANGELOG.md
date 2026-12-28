@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.40 (57) · Cuenta atrás EST
+
+Incluye el texto de 0.14.39 (Actions 52376035076). Mientras se espera en EST sin enlace A09 vigente, mostrar el tiempo restante hasta el inicio futuro del traslado y Hor. HH:mm. Con enlace, usar la salida real. El horario solo sirve para la pantalla. Probar transición en móvil. 
+
 ## 2026-12-28 · 0.14.39 (56) · Información de enlace
 
 La notificación permanente A09 utiliza la hora impresa y el destino del traslado con «segons servei» y añade el relevo al desplegar. Las opciones vigentes de Miralín mantienen prioridad. Sin cambios en los avisos. Regresión ConnectionOptionsTest para EST antes del traslado. Pendiente validar en móvil.
