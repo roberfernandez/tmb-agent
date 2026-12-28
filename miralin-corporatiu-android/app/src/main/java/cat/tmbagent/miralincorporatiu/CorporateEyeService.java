@@ -956,8 +956,13 @@ public final class CorporateEyeService extends Service {
             boolean valid = last != null;
             eye.setStatus(valid ? last.train : "—", CorporateServicePlan.stationName(Integer.toString(stop)),
                 Integer.toString(targetVia), age);
-            eye.setCountdown(valid ? OfficialDepartureCountdown.display(last.departure, now) : "--");
-            eye.setMovement(valid ? "EST" : activityLabel, valid ? "≈" + OfficialDepartureCountdown.clock(last.departure) : "");
+            long scheduled = !valid && "EST".equals(activityLabel) && servicePlan != null
+                ? servicePlan.pendingTransferStart(notificationRow, now) : -1;
+            eye.setCountdown(valid ? OfficialDepartureCountdown.display(last.departure, now)
+                : OfficialDepartureCountdown.displayExact(scheduled, now));
+            String clock = scheduled > now ? "Hor. " + OfficialDepartureCountdown.clock(scheduled) : "";
+            if (valid) clock = "≈" + OfficialDepartureCountdown.clock(last.departure);
+            eye.setMovement(valid ? "EST" : activityLabel, clock);
             eye.setHeadway(valid ? formatHeadway(last.previousTrainGap) : "--", false);
             eye.setLaps(0);
             zeppBridge.publishDisplay(eye.zeppDisplayJson(now, valid));
