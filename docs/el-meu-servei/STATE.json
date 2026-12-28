@@ -17,7 +17,8 @@
     "apkSha256": "23aec133c8a40e2da06c829c918e177151265595634b6d7839a92d158394384e",
     "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.38/El-meu-servei-motor-0.14.38.apk"
   },
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
+  "scheduledConnection": {"version":"0.14.39","versionCode":56,"status":"pending-ci-and-device-test"},
   "androidDownload": {
     "legacyBaseline": "0.14.37",
     "status": "pending-device-test",
