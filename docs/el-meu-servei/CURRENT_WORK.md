@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.39 (56) · Información de enlace
+
+La notificación permanente A09 utiliza la hora impresa y el destino del traslado con «segons servei» y añade el relevo al desplegar. Las opciones vigentes de Miralín mantienen prioridad. Sin cambios en los avisos. Regresión ConnectionOptionsTest para EST antes del traslado. Pendiente validar en móvil.
+
 ## 2026-12-27 · Motor 0.14.38 (55) · Cierre con X
 
 La X flotante detiene el seguimiento manual o automático, desactiva avisos y limpia su historial de emisión. Conserva margen y servicio. Android bloquea la reactivación por parámetros antiguos de watch hasta activar avisos expresamente. La web sincroniza alertsClosed por /status y por retorno con nonce. Un fallo de conexión o una parada ordinaria no equivalen a pulsar X. Pruebas en tests/service-native-status.test.js. Pendiente comprobar en móvil ambos modos, reapertura y reactivación.
