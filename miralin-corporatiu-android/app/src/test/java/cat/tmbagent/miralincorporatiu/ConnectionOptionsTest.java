@@ -37,7 +37,7 @@ public class ConnectionOptionsTest {
             assertEquals("409", options.get(1).train);
             assertEquals("410", options.get(2).train);
             assertEquals(6 * 60_000, options.get(2).margin);
-            assertEquals("Marge de 6 min", options.get(2).marginText());
+            assertEquals(" · Marge de 6 min", options.get(2).marginSuffix());
             assertEquals("411", options.get(3).train);
             assertEquals("05:36", options.get(3).previousTrainGap);
             assertEquals(5 * 60_000, options.get(3).margin);
@@ -62,11 +62,16 @@ public class ConnectionOptionsTest {
         assertEquals(1, options.size());
         assertEquals("408", options.get(0).train);
         assertEquals(8 * 60_000L, options.get(0).margin);
-        assertEquals("Marge de 8 min", options.get(0).marginText());
+        assertEquals("", options.get(0).marginSuffix());
         destination.via1.rows.get(0).set(1, "22:55");
         options = ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now);
         assertEquals(2, options.size());
         assertEquals("409", options.get(1).train);
+        assertEquals(" · Marge de 5 min", options.get(1).marginSuffix());
+        destination.via1.rows.get(0).set(1, "22:51");
+        options = ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now);
+        assertEquals(5 * 60_000L, options.get(0).margin);
+        assertEquals("", options.get(0).marginSuffix());
         destination.via1.rows.get(0).set(1, "22:50");
         options = ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now);
         assertEquals(1, options.size());
