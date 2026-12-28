@@ -435,7 +435,7 @@ public final class CorporateEyeService extends Service {
             ? lastConnection(now) : null;
         String compact = connectionOption == null ? summary
             : connectionOption.train + " ≈" + OfficialDepartureCountdown.clock(connectionOption.departure)
-                + " · " + connectionOption.marginText(train);
+                + " · " + connectionOption.marginText();
         String details = summary;
         if (!manual && selectionKind == CorporateServicePlan.Selection.CONNECTION
                 && lastConnection(now) == null && servicePlan != null) {
@@ -937,10 +937,10 @@ public final class CorporateEyeService extends Service {
             || selectionKind == CorporateServicePlan.Selection.CONNECTION;
     }
 
-    private String connectionLine(ConnectionOptions.Option option) {
+    private static String connectionLine(ConnectionOptions.Option option) {
         return "\n" + option.train + " · " + OfficialDepartureCountdown.clock(option.departure)
             + " → " + OfficialDepartureCountdown.clock(option.passage)
-            + " · " + option.marginText(train);
+            + " · " + option.marginText();
     }
 
     private ConnectionOptions.Option lastConnection(long now) {
