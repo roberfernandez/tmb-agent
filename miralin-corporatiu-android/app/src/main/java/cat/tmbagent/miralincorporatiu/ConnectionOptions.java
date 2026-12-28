@@ -35,6 +35,7 @@ final class ConnectionOptions {
         // publishes its only departures under the opposite heading.
         CorporateBoardParser.Track platform = via == 1 ? destination.via1 : destination.via2;
         if (platform == null || !platform.present || !platform.visible) return options;
+        String relayId = CorporateTrainSelection.canonicalId(relay);
         Set<String> seen = new HashSet<>();
         for (List<String> cells : platform.rows) {
             if (cells.size() < 4) continue;
@@ -47,7 +48,9 @@ final class ConnectionOptions {
             long departure = OfficialDepartureCountdown.departureEpochMs(start.departure, now);
             long passage = OfficialDepartureCountdown.departureEpochMs(end.departure, now);
             // The same train can return on the opposite track after turning back.
-            if (departure > now && passage > departure && deadline - passage >= MIN_TRANSFER_MS)
+            boolean staysOnBoard = id.equals(relayId);
+            if (departure > now && passage > departure && passage < deadline
+                    && (staysOnBoard || deadline - passage >= MIN_TRANSFER_MS))
                 options.add(new Option(id, departure, passage, deadline - passage, start.previousTrainGap));
         }
         options.sort(Comparator.comparingLong(option -> option.departure));
