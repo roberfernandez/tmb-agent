@@ -7,7 +7,15 @@
     "userValidated": false
   },
   "schema": 1,
-  "sameTrainMargin": {"version":"0.14.44","versionCode":61,"status":"pending-ci-and-device-test"},
+  "sameTrainMargin": {
+    "version": "0.14.44",
+    "versionCode": 61,
+    "status": "signed-published-awaiting-device-test",
+    "commit": "d44e1086b5410f86825ec71422f1439e6911a403",
+    "runId": 52387127309,
+    "apkSha256": "2311619a07c5751b0c1df6098f15e92197cede89eaff6d1c18f19ec737361cba",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.44/El-meu-servei-motor-0.14.44.apk"
+  },
   "transferMargin": {
     "version": "0.14.41",
     "versionCode": 58,
