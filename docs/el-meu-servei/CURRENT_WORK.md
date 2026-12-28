@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.44 (61) · A09
+
+Omitir margen en el mismo tren de relevo tanto en seguimiento compacto como en opciones desplegadas y aviso agrupado. Conservar mínimo de cinco minutos entre trenes distintos. Prueba de idéntico intervalo de cinco minutos con y sin cambio de tren. Pendiente validar en móvil.
+
 ## 2026-12-28 · 0.14.43 (60) · A09
 
 «Marge de X min» indica una previsión por opción. Sin confirmación ni inferencia de embarque. Mínimo de cinco minutos al cambiar de tren, margen positivo para el mismo tren con pasos publicados en orden. Pendiente validar en servicio.
