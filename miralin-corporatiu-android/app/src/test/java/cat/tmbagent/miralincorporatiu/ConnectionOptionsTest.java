@@ -90,6 +90,17 @@ public class ConnectionOptionsTest {
         assertEquals("420", snapshot.selection.train);
     }
 
+    @Test public void pendingConnectionShowsPrintedTimesAndOppositeRelay() {
+        CorporateServicePlan plan = new CorporateServicePlan("2026-12-28",
+            "1196,1360,EST,423,423,,,;1360,1390,TRA,423,414,,,;1390,1485,CON,414,413,408,1,RET");
+        CorporateDutyTracker duty = new CorporateDutyTracker(plan);
+        CorporateServicePlan.Selection selection = duty.at(plan.minuteMillis(1259)).selection;
+        assertEquals(CorporateServicePlan.Selection.CONNECTION, selection.kind);
+        assertEquals("Trasllat a Besòs · 22:40 · segons servei", plan.scheduledTransfer(selection.row));
+        assertEquals("Relleu 408 · V1 · 23:10", plan.scheduledRelay(selection.row));
+        assertEquals("", plan.scheduledRelay(-1));
+    }
+
     @Test public void stationBeforeAnOppositeTrackRelayPollsBothStops() {
         CorporateServicePlan plan = new CorporateServicePlan("2026-11-22",
             "1200,1260,EST,413,413,,,;1260,1290,TRA,413,428,,,;1290,1340,CON,428,413,407,2,RET");
