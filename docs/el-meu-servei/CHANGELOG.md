@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.42 (59) · Margen visible A09
+
+Incluye filtro de 0.14.41. Notificación compacta con tren, hora y «Arribes amb X min de marge». Cada opción desplegada incluye salida, paso y margen. El mismo tren usa texto numérico idéntico. Pendiente comprobar legibilidad y datos reales.
+
 ## 2026-12-28 · 0.14.41 (58) · Margen A09
 
 Cambiar de tren requiere cinco minutos o más entre los pasos previstos en destino. Si se sigue a bordo del mismo tren basta margen positivo. Exigir salida futura y ambos pasos en orden. Antelación de aviso independiente. Pruebas sintéticas 408 y 409, ambas direcciones y terminales. Pendiente validación real.
