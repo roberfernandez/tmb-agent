@@ -99,6 +99,12 @@ public class ConnectionOptionsTest {
         assertEquals("Trasllat a Besòs · 22:40 · segons servei", plan.scheduledTransfer(selection.row));
         assertEquals("Relleu 408 · V1 · 23:10", plan.scheduledRelay(selection.row));
         assertEquals("", plan.scheduledRelay(-1));
+        long now = plan.minuteMillis(1259);
+        long transfer = plan.pendingTransferStart(selection.row, now);
+        assertEquals("1h41", OfficialDepartureCountdown.displayExact(transfer, now));
+        assertEquals("22:40", OfficialDepartureCountdown.clock(transfer));
+        assertEquals(-1L, plan.pendingTransferStart(selection.row, transfer));
+        assertEquals(-1L, plan.pendingTransferStart(0, now));
     }
 
     @Test public void stationBeforeAnOppositeTrackRelayPollsBothStops() {
