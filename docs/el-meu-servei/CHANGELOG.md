@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.43 (60) · A09
+
+«Marge de X min» indica una previsión por opción. Sin confirmación ni inferencia de embarque. Mínimo de cinco minutos al cambiar de tren, margen positivo para el mismo tren con pasos publicados en orden. Pendiente validar en servicio.
+
 ## 2026-12-28 · 0.14.42 (59) · Margen visible A09
 
 Incluye filtro de 0.14.41. Notificación compacta con tren, hora y «Arribes amb X min de marge». Cada opción desplegada incluye salida, paso y margen. El mismo tren usa texto numérico idéntico. Pendiente comprobar legibilidad y datos reales.
