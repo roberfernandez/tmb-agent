@@ -431,6 +431,11 @@ public final class CorporateEyeService extends Service {
         } else if (watchesTrain() && selectionKind != CorporateServicePlan.Selection.CONNECTION) {
             summary += " · pendent de previsió";
         }
+        ConnectionOptions.Option connectionOption = !manual && selectionKind == CorporateServicePlan.Selection.CONNECTION
+            ? lastConnection(now) : null;
+        String compact = connectionOption == null ? summary
+            : connectionOption.train + " ≈" + OfficialDepartureCountdown.clock(connectionOption.departure)
+                + " · " + connectionOption.marginText(train);
         String details = summary;
         if (!manual && selectionKind == CorporateServicePlan.Selection.CONNECTION
                 && lastConnection(now) == null && servicePlan != null) {
@@ -456,7 +461,7 @@ public final class CorporateEyeService extends Service {
         Notification notification = new Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_status_train)
             .setContentTitle(title)
-            .setContentText(summary)
+            .setContentText(compact)
             .setStyle(new Notification.BigTextStyle().bigText(details))
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -932,10 +937,10 @@ public final class CorporateEyeService extends Service {
             || selectionKind == CorporateServicePlan.Selection.CONNECTION;
     }
 
-    private static String connectionLine(ConnectionOptions.Option option) {
+    private String connectionLine(ConnectionOptions.Option option) {
         return "\n" + option.train + " · " + OfficialDepartureCountdown.clock(option.departure)
             + " → " + OfficialDepartureCountdown.clock(option.passage)
-            + " · marge " + option.margin / 60_000L + " min";
+            + " · " + option.marginText(train);
     }
 
     private ConnectionOptions.Option lastConnection(long now) {
