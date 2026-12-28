@@ -7,6 +7,7 @@
     "userValidated": false
   },
   "schema": 1,
+  "sameTrainMargin": {"version":"0.14.44","versionCode":61,"status":"pending-ci-and-device-test"},
   "transferMargin": {
     "version": "0.14.41",
     "versionCode": 58,
