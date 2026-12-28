@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.14.41 (58) · Margen A09
+
+Cambiar de tren requiere cinco minutos o más entre los pasos previstos en destino. Si se sigue a bordo del mismo tren basta margen positivo. Exigir salida futura y ambos pasos en orden. Antelación de aviso independiente. Pruebas sintéticas 408 y 409, ambas direcciones y terminales. Pendiente validación real.
+
 ## 2026-12-28 · 0.14.40 (57) · Cuenta atrás EST
 
 Incluye el texto de 0.14.39 (Actions 52376035076). Mientras se espera en EST sin enlace A09 vigente, mostrar el tiempo restante hasta el inicio futuro del traslado y Hor. HH:mm. Con enlace, usar la salida real. El horario solo sirve para la pantalla. Probar transición en móvil. 
