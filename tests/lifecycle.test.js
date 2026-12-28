@@ -6,7 +6,7 @@ const source=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(){
  const events={},intervals=new Map(); let clears=0,renders=0,scroll=450,draft='consulta en curs',state='approved',redirect='';
- const context=vm.createContext({content:{replaceChildren(){clears++;scroll=0;draft='';},focus(){}},element:()=>({addEventListener(){}}),checkSession:async()=>{if(state==='offline')throw Error('offline');return state;},callAdmin:async()=>({can_manage:false}),launcherHeartbeat(){},render(){renders++;},canAdmin:false,SESSION_KEY:'session',loginUrl:()=>'/auth/',location:{hash:'#/bustia',replace(url){redirect=url;}},navigator:{},document:{hidden:false,addEventListener:(key,fn)=>events[key]=fn},window:{addEventListener:(key,fn)=>events[key]=fn,scrollTo(){scroll=0;}},setInterval:(fn,ms)=>intervals.set(ms,fn)});
+ const context=vm.createContext({content:{replaceChildren(){clears++;scroll=0;draft='';},focus(){}},element:()=>({addEventListener(){}}),launcherSession:async()=>{if(state==='offline')throw Error('offline');return state==='approved'?{can_manage:false}:null;},launcherHeartbeat(){},render(){renders++;},canAdmin:false,SESSION_KEY:'session',loginUrl:()=>'/auth/',location:{hash:'#/bustia',replace(url){redirect=url;}},navigator:{},document:{hidden:false,addEventListener:(key,fn)=>events[key]=fn},window:{addEventListener:(key,fn)=>events[key]=fn,scrollTo(){scroll=0;}},setInterval:(fn,ms)=>intervals.set(ms,fn)});
  vm.runInContext(source.slice(source.indexOf('let checking = 0;')),context);
  return {context,events,intervals,setState(value){state=value;},edit(){scroll=450;draft='consulta en curs';},snapshot:()=>({clears,renders,scroll,draft,redirect})};
 }
