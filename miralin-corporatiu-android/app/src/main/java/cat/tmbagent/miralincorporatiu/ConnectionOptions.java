@@ -14,11 +14,15 @@ final class ConnectionOptions {
     static final class Option {
         final String train, previousTrainGap;
         final long departure, passage, margin;
-        String marginText() {
-            return "Marge de " + margin / 60_000L + " min";
+        final boolean sameTrain;
+
+        String marginSuffix() {
+            if (sameTrain) return "";
+            return " · Marge de " + margin / 60_000L + " min";
         }
 
-        Option(String train, long departure, long passage, long margin, String previousTrainGap) {
+        Option(String train, long departure, long passage, long margin, String previousTrainGap, boolean sameTrain) {
+            this.sameTrain = sameTrain;
             this.train = train;
             this.departure = departure;
             this.passage = passage;
@@ -55,7 +59,7 @@ final class ConnectionOptions {
             boolean staysOnBoard = id.equals(relayId);
             if (departure > now && passage > departure && passage < deadline
                     && (staysOnBoard || deadline - passage >= MIN_TRANSFER_MS))
-                options.add(new Option(id, departure, passage, deadline - passage, start.previousTrainGap));
+                options.add(new Option(id, departure, passage, deadline - passage, start.previousTrainGap, staysOnBoard));
         }
         options.sort(Comparator.comparingLong(option -> option.departure));
         return options;
