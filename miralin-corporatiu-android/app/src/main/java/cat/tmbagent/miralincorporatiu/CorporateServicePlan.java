@@ -166,6 +166,18 @@ final class CorporateServicePlan {
         return due;
     }
 
+    String scheduledTransfer(int row) {
+        if (!oppositeTransfer(row)) return "Trasllat segons servei";
+        Segment leg = segments.get(row);
+        return "Trasllat a " + stationName(leg.to) + " · " + formatMinute(leg.start) + " · segons servei";
+    }
+
+    String scheduledRelay(int row) {
+        if (!oppositeTransfer(row)) return "";
+        Segment drive = segments.get(row + 1);
+        return "Relleu " + drive.train + " · V" + drive.via + " · " + formatMinute(drive.start);
+    }
+
     private static String formatMinute(int minutes) {
         return String.format(Locale.ROOT, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
     }
