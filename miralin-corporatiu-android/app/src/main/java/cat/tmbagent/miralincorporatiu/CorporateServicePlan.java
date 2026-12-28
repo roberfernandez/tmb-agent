@@ -166,6 +166,12 @@ final class CorporateServicePlan {
         return due;
     }
 
+    long pendingTransferStart(int row, long now) {
+        if (!oppositeTransfer(row)) return -1;
+        long start = minuteMillis(segments.get(row).start);
+        return start > now ? start : -1;
+    }
+
     String scheduledTransfer(int row) {
         if (!oppositeTransfer(row)) return "Trasllat segons servei";
         Segment leg = segments.get(row);
