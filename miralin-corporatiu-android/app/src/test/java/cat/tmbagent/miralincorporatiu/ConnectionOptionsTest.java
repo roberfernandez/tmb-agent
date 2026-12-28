@@ -23,7 +23,7 @@ public class ConnectionOptionsTest {
                 "M10","21:08","411","21:12","412","21:15","413","21:17");
             departures.rows.get(3).set(2, "05:36");
             CorporateBoardParser.Track arrivals = track(via, "408","21:16","409","21:18",
-                "410","21:24","411","21:28","412","21:30");
+                "410","21:24","411","21:25","412","21:30");
             CorporateBoardParser.Track opposite = track(3-via, "407","21:30","413","21:25");
             CorporateBoardParser.Board origin = new CorporateBoardParser.Board(
                 via == 1 ? departures : opposite, via == 1 ? opposite : departures);
@@ -39,13 +39,34 @@ public class ConnectionOptionsTest {
             assertEquals(6 * 60_000, options.get(2).margin);
             assertEquals("411", options.get(3).train);
             assertEquals("05:36", options.get(3).previousTrainGap);
-            assertEquals(2 * 60_000, options.get(3).margin);
+            assertEquals(5 * 60_000, options.get(3).margin);
             assertEquals(now + 12 * 60_000, options.get(3).departure);
             assertTrue(ConnectionOptions.calculate(origin, destination, "407", 417, via, deadline,
                 now + 13 * 60_000).isEmpty());
             assertTrue(ConnectionOptions.calculate(origin, destination, "407", 417, via,
                 deadline + CorporateProjection.LAP_MS, now).isEmpty());
         }
+    }
+
+    @Test public void sameTrainOutboundCanConnectToItsReturnButFourMinutesIsTooShort() {
+        long now = Instant.parse("2026-12-28T20:54:00Z").toEpochMilli();
+        CorporateBoardParser.Board origin = new CorporateBoardParser.Board(
+            track(1), track(2, "408","22:29","409","22:33"));
+        CorporateBoardParser.Track outbound = track(2, "408","22:46","409","22:50");
+        long planned = now + 76 * 60_000L;
+        CorporateBoardParser.Board destination = new CorporateBoardParser.Board(
+            track(1, "408","22:54"), outbound);
+        List<ConnectionOptions.Option> options = ConnectionOptions.calculate(
+            origin, destination, "408", 423, 2, planned, now);
+        assertEquals(1, options.size());
+        assertEquals("408", options.get(0).train);
+        assertEquals(8 * 60_000L, options.get(0).margin);
+        destination.via1.rows.get(0).set(1, "22:55");
+        options = ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now);
+        assertEquals(2, options.size());
+        assertEquals("409", options.get(1).train);
+        destination.via1.rows.get(0).set(1, "22:50");
+        assertTrue(ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now).isEmpty());
     }
 
     @Test public void terminalHeadingsDoNotChangeTheTransferDirection() {
@@ -57,7 +78,7 @@ public class ConnectionOptionsTest {
             hidden.visible = false;
             CorporateBoardParser.Board origin = new CorporateBoardParser.Board(
                 via == 1 ? hidden : published, via == 1 ? published : hidden);
-            CorporateBoardParser.Track arrivals = track(via, "415","19:32","416","19:35","417","19:38");
+            CorporateBoardParser.Track arrivals = track(via, "415","19:32","416","19:33","417","19:38");
             CorporateBoardParser.Track relay = track(3-via, "420","19:38");
             CorporateBoardParser.Board destination = new CorporateBoardParser.Board(
                 via == 1 ? arrivals : relay, via == 1 ? relay : arrivals);
@@ -69,7 +90,7 @@ public class ConnectionOptionsTest {
             assertEquals(now + 4 * 60_000L, options.get(0).departure);
             assertEquals(now + 12 * 60_000L, options.get(0).passage);
             assertEquals(6 * 60_000L, options.get(0).margin);
-            assertEquals(3 * 60_000L, options.get(1).margin);
+            assertEquals(5 * 60_000L, options.get(1).margin);
             hidden.visible = true;
             assertEquals(1, ConnectionOptions.calculate(origin, destination, "420",
                 terminal, via, planned, now).size());
