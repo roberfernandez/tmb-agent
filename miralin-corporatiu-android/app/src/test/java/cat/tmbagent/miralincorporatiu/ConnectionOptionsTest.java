@@ -66,6 +66,11 @@ public class ConnectionOptionsTest {
         assertEquals(2, options.size());
         assertEquals("409", options.get(1).train);
         destination.via1.rows.get(0).set(1, "22:50");
+        options = ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now);
+        assertEquals(1, options.size());
+        assertEquals("408", options.get(0).train);
+        assertEquals(4 * 60_000L, options.get(0).margin);
+        destination.via1.rows.get(0).set(1, "22:46");
         assertTrue(ConnectionOptions.calculate(origin, destination, "408", 423, 2, planned, now).isEmpty());
     }
 
