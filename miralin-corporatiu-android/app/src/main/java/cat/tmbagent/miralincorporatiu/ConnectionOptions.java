@@ -15,7 +15,7 @@ final class ConnectionOptions {
         final String train, previousTrainGap;
         final long departure, passage, margin;
         String marginText() {
-            return "Arribes amb " + margin / 60_000L + " min de marge";
+            return "Marge de " + margin / 60_000L + " min";
         }
 
         Option(String train, long departure, long passage, long margin, String previousTrainGap) {
