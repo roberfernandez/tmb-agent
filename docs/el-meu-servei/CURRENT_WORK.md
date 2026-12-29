@@ -4,7 +4,22 @@ Acuerdo de Róber: cada modificación funcional del motor de El meu servei, incl
 
 Distribución obligatoria: cada nueva versión candidata de Android o Ull Safari para iPhone, una vez superadas sus pruebas y publicada, debe quedar fijada como la última versión descargable/instalable de su plataforma en la miniapp El meu servei. Actualizar conjuntamente metadatos de versión, enlaces y detección de actualización; comprobar que los enlaces apuntan a los artefactos correctos y que el acceso restringido del piloto iOS se mantiene hasta autorización de Róber. Conservar versiones anteriores y distinguir candidata de validada. No cerrar una modificación sin verificar la distribución de ambas plataformas o documentar expresamente un bloqueo.
 
-Pendiente inicial: sincronizar el piloto Ull Safari 0.3.0 del 24-12 con las mejoras funcionales de Android hasta 0.14.44, incluidas reglas A09 (mínimo de cinco minutos entre trenes distintos, margen positivo si continúa el mismo tren, ocultar margen en ese caso), comportamiento EST y cierre del seguimiento según corresponda. Revisar todas las diferencias desde el 24-12, no solo A09. Aún no se ha implementado esta sincronización ni validado el piloto en iPhone real.
+## 2026-12-29 · Ull Safari 0.4.0 — paridad candidata con Android 0.14.44
+
+Sincronizado el motor de iPhone con las reglas funcionales de Android hasta 0.14.44. Nueva versión candidata 0.4.0 en `public/proves/servei/iphone/el-meu-servei.user.js`, con metadatos de actualización propios. Fuente inmutable fijada en el commit `d28c38cca2f72d3167b0fb17e49f2e817a71dcb4`.
+
+Cambios trasladados:
+- A09: incluir el mismo tren como opción de enlace; no exigir cinco minutos cuando se permanece en ese tren.
+- A09: exigir al menos cinco minutos para cambiar de tren, con límite inclusivo de cinco minutos y margen positivo.
+- Ocultar el texto de margen para el mismo tren; mostrar el margen de cada alternativa cuando cambia el tren, también en el aviso agrupado.
+- EST / traslado por vía contraria: si aún no hay opción viva de Miralín, mostrar la hora impresa del traslado, la cuenta atrás y «Hor. HH:mm»; ampliar el detalle con destino y relevo previsto.
+- Parada explícita: el botón «Atura el seguiment» desactiva avisos y limpia su historial. La finalización natural del servicio no desactiva por sí sola la preferencia.
+
+Distribución: la miniapp `public/proves/servei/index.html` ofrece Ull 0.4.0; `ull.html` enlaza la fuente exacta fijada; `ull-link.js` comunica `motor=0.4.0`; publicados los endpoints de Userscripts `el-meu-servei.user.js` y `el-meu-servei.meta.js`. Se mantiene el control de acceso privado del instalador. Android permanece en 0.14.44; no se ha cambiado su APK.
+
+Validación técnica: sintaxis del userscript comprobada y 10/10 escenarios ejecutados directamente sobre el motor JavaScript (A09 4/5 minutos, mismo tren, igualdad salida/paso, fallback EST, cuenta atrás y cierre explícito). Añadidos `tests/ios-motor-parity.test.cjs` y `.github/workflows/iphone-motor-regression.yml`; el resultado de GitHub Actions aún no está confirmado.
+
+Estado: CANDIDATA, no validada por Róber. Pendiente instalarla y probarla en un iPhone real, incluida la lectura autenticada de Miralín, 15 minutos con otra app delante, PiP, pantalla bloqueada, sonido, reconexión y batería. Safari no garantiza sondeos en segundo plano ni ofrece una notificación persistente equivalente a Android; el piloto utiliza Userscripts + PiP y avisos locales.
 
 ## 2026-12-28 · 0.14.44 (61) · A09
 
