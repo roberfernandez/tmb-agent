@@ -130,24 +130,24 @@ test('explicit stop closes alerts and clears their emission history', () => {
   assert.equal(saved, 1);
 });
 
-test('installer, update metadata and miniapp pin the 0.4.0 candidate', () => {
+test('installer, update metadata and miniapp pin the 0.4.1 candidate', () => {
   const root = path.resolve(__dirname, '..');
   const installer = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/ull.html'), 'utf8');
   const miniapp = fs.readFileSync(path.join(root, 'public/proves/servei/index.html'), 'utf8');
   const link = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/ull-link.js'), 'utf8');
   const metadata = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/el-meu-servei.meta.js'), 'utf8');
-  assert.ok(installer.includes('motor-iphone" content="0.4.0"'));
-  assert.ok(installer.includes('d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/'));
+  assert.ok(installer.includes('motor-iphone" content="0.4.1"'));
+  assert.ok(installer.includes('9e1e3db08f569f0988de4646efdeeaa002c5782d/public/proves/servei/iphone/'));
   assert.ok(installer.includes("el('motor').href=source+'el-meu-servei.user.js'"));
-  assert.ok(installer.includes('v=ull040'));
+  assert.ok(installer.includes('v=ull041'));
   const start = installer.indexOf('<script type="module">');
   const end = installer.indexOf('</script>', start);
   assert.ok(start >= 0 && end > start, 'installer module script exists');
   const moduleSource = installer.slice(start + '<script type="module">'.length, end);
   const withoutImports = moduleSource.split(String.fromCharCode(10)).filter(line => !line.trim().startsWith('import ')).join(String.fromCharCode(10));
   assert.doesNotThrow(() => new Function(withoutImports), 'installer module script parses');
-  assert.ok(miniapp.includes('Instal·la l’Ull 0.4.0'));
-  assert.ok(miniapp.includes('launcher-access.js?v=ull040'));
-  assert.ok(link.includes('motor=0.4.0'));
-  assert.ok(metadata.includes('@version      0.4.0'));
+  assert.ok(miniapp.includes('Instal·la l’Ull 0.4.1'));
+  assert.ok(miniapp.includes('launcher-access.js?v=ull041'));
+  assert.ok(link.includes('motor=0.4.1'));
+  assert.ok(metadata.includes('@version      0.4.1'));
 });
