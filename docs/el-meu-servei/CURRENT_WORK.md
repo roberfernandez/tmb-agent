@@ -17,7 +17,7 @@ Cambios trasladados:
 
 Distribución: la miniapp `public/proves/servei/index.html` ofrece Ull 0.4.0; `ull.html` enlaza la fuente exacta fijada; `ull-link.js` comunica `motor=0.4.0`; publicados los endpoints de Userscripts `el-meu-servei.user.js` y `el-meu-servei.meta.js`. Se mantiene el control de acceso privado del instalador. Android permanece en 0.14.44; no se ha cambiado su APK.
 
-Validación técnica: sintaxis del userscript comprobada y 10/10 escenarios ejecutados directamente sobre el motor JavaScript (A09 4/5 minutos, mismo tren, igualdad salida/paso, fallback EST, cuenta atrás y cierre explícito). Añadidos `tests/ios-motor-parity.test.cjs` y `.github/workflows/iphone-motor-regression.yml`; el resultado de GitHub Actions aún no está confirmado.
+Validación técnica: sintaxis del userscript comprobada y 10/10 escenarios ejecutados directamente sobre el motor JavaScript (A09 4/5 minutos, mismo tren, igualdad salida/paso, fallback EST, cuenta atrás y cierre explícito). Añadidos `tests/ios-motor-parity.test.cjs` y `.github/workflows/iphone-motor-regression.yml`; GitHub Actions `52488905079` completado correctamente: sintaxis y distribución verificadas, 6/6 pruebas de regresión superadas.
 
 Estado: CANDIDATA, no validada por Róber. Pendiente instalarla y probarla en un iPhone real, incluida la lectura autenticada de Miralín, 15 minutos con otra app delante, PiP, pantalla bloqueada, sonido, reconexión y batería. Safari no garantiza sondeos en segundo plano ni ofrece una notificación persistente equivalente a Android; el piloto utiliza Userscripts + PiP y avisos locales.
 
