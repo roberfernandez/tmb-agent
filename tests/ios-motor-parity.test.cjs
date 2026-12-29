@@ -50,19 +50,19 @@ test('A09: changing trains requires at least five minutes, including the exact b
   const planned = now + 76 * 60000;
   let { origin, destination } = connectionBoards('22:54');
   let options = Motor.connections(origin, destination, '408', 423, 2, planned, now);
-  assert.deepEqual(options.map(x => x.train), ['408']);
+  assert.deepEqual(Array.from(options, x => x.train), ['408']);
   assert.equal(options[0].sameTrain, true);
   assert.equal(options[0].margin, 8 * 60000);
 
   destination.via1.rows[0][1] = '22:55';
   options = Motor.connections(origin, destination, '408', 423, 2, planned, now);
-  assert.deepEqual(options.map(x => x.train), ['408', '409']);
+  assert.deepEqual(Array.from(options, x => x.train), ['408', '409']);
   assert.equal(options[1].sameTrain, false);
   assert.equal(options[1].margin, 5 * 60000);
 
   destination.via1.rows[0][1] = '22:51';
   options = Motor.connections(origin, destination, '408', 423, 2, planned, now);
-  assert.deepEqual(options.map(x => x.train), ['408']);
+  assert.deepEqual(Array.from(options, x => x.train), ['408']);
   assert.equal(options[0].margin, 5 * 60000);
 
   destination.via1.rows[0][1] = '22:46';
@@ -125,7 +125,7 @@ test('explicit stop closes alerts and clears their emission history', () => {
   engine.stopTracking(true);
   assert.equal(engine.stopped, true);
   assert.equal(settings.enabled, false);
-  assert.deepEqual(settings.sent, []);
+  assert.equal(settings.sent.length, 0);
   assert.equal(sink.active.length, 0);
   assert.equal(saved, 1);
 });
