@@ -137,7 +137,8 @@ test('installer, update metadata and miniapp pin the 0.4.0 candidate', () => {
   const link = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/ull-link.js'), 'utf8');
   const metadata = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/el-meu-servei.meta.js'), 'utf8');
   assert.ok(installer.includes('motor-iphone" content="0.4.0"'));
-  assert.ok(installer.includes('d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/el-meu-servei.user.js'));
+  assert.ok(installer.includes('d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/'));
+  assert.ok(installer.includes("el('motor').href=source+'el-meu-servei.user.js'"));
   assert.ok(installer.includes('v=ull040'));
   const start = installer.indexOf('<script type="module">');
   const end = installer.indexOf('</script>', start);
