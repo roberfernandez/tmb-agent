@@ -1,6 +1,10 @@
+## 2026-12-29 · Android 0.14.45 (62) y Ull Safari 0.4.1 · candidatas
+
+A09 aplica la antelación configurada al último enlace válido del Ull. La caducidad Android usa el mismo paso. Se mantienen los criterios de selección y rearme. Run 52618274455 compilado, firmado y publicado con certificado habitual. Pruebas aisladas Safari y de enlace y actualización Android superadas. Pendiente validación real de Róber en ambos dispositivos.
+
 ## 2026-12-29 · A09 en desarrollo · fix/avis-ultim-enllac-20261229
 
-El primer enlace futuro disparaba y rearmaba avisos sucesivos. Android (aviso y caducidad) y Safari (aviso) usan lastConnection. Se conserva la selección del Ull y el rearme P01. Prueba aislada JS con margen de 5 min, evaluada cada minuto entre 22:18 y 22:54. Salidas 22:23/31/37/45/50 generan solo 22:45 para 408. Sin el último, 22:40 para 406. Sin opciones, silencio. Última salida a 22:52, aviso 22:47. Pendiente compilación Android, regresión integrada, versionado, distribución y validación de Róber. Sin cambios en producción.
+El primer enlace futuro disparaba y rearmaba avisos sucesivos. Android (aviso y caducidad) y Safari (aviso) usan lastConnection. Se conserva la selección del Ull y el rearme P01. Prueba aislada JS con margen de 5 min, evaluada cada minuto entre 22:18 y 22:54. Salidas 22:23/31/37/45/50 generan solo 22:45 para 408. Sin el último, 22:40 para 406. Sin opciones, silencio. Última salida a 22:52, aviso 22:47. Estado inicial superado por la entrega 0.14.45.
 
 ## 2026-12-29 · Norma permanente de paridad Android / iOS
 
