@@ -131,7 +131,7 @@
     "tests": {
       "syntax": "node --check public/proves/servei/iphone/el-meu-servei.user.js",
       "regression": "node --test tests/ios-motor-parity.test.cjs",
-      "status": "regression assertions executed successfully in the development runtime; GitHub Actions run not yet confirmed"
+      "status": "userscript syntax passed; 10/10 direct motor regression scenarios passed; GitHub Actions run not yet confirmed"
     },
     "userValidated": false
   },
