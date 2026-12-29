@@ -696,19 +696,18 @@ public final class CorporateEyeService extends Service {
             && snapshot.selection.kind == CorporateServicePlan.Selection.CONNECTION
             && receivedAt > 0 && now - receivedAt <= 60_000) {
             StringBuilder details = new StringBuilder();
-            long first = 0;
+            ConnectionOptions.Option selectedLink = lastConnection(now);
             for (ConnectionOptions.Option option : options) {
                 if (option.departure <= now) continue;
-                if (first == 0) first = option.departure;
                 details.append(connectionLine(option));
             }
-            if (first > 0) {
+            if (selectedLink != null) {
                 String route = CorporateServicePlan.stationName(Integer.toString(stop)) + " · Via " + targetVia
                     + " → " + CorporateServicePlan.stationName(Integer.toString(connectionDestination));
                 forecast = new CorporateServicePlan.Notice(ServiceAlertPolicy.connectionKey(snapshot.pickupRow),
-                    "TREN · enllaç amb el " + train, route, OfficialDepartureCountdown.clock(first),
+                    "TREN · enllaç amb el " + train, route, OfficialDepartureCountdown.clock(selectedLink.departure),
                     "Previsions de Miralín corporatiu" + details, true);
-                eventAt = first;
+                eventAt = selectedLink.departure;
             }
         }
         if (forecast != null) {
@@ -771,9 +770,8 @@ public final class CorporateEyeService extends Service {
             if (notice.key.startsWith("live-train-")) passageAt = departureAt;
             else if (notice.key.startsWith("live-connection-")) {
                 long now = System.currentTimeMillis();
-                for (ConnectionOptions.Option option : options) {
-                    if (option.departure > now) { passageAt = option.departure; break; }
-                }
+                ConnectionOptions.Option selectedLink = lastConnection(now);
+                if (selectedLink != null) passageAt = selectedLink.departure;
             }
             NotificationManager manager = getSystemService(NotificationManager.class);
             android.app.NotificationChannel channel = manager.getNotificationChannel(ALERTS_CHANNEL);
