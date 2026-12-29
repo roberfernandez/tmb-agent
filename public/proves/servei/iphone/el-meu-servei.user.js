@@ -724,9 +724,10 @@ const Motor = (() => {
       let forecast = liveTrainNotice(plan, snap, this.last, this.receivedAt, this.departureAt, now, margin, false), eventAt = this.departureAt;
       if (snap.waiting && this.kind === KIND.connection && snap.selection.kind === KIND.connection && this.receivedAt > 0 && now - this.receivedAt <= FRESH) {
         const future = this.options.filter(o => o.departure > now);
-        if (future.length) {
-          forecast = notice('live-connection-' + snap.pickupRow, 'TREN · enllaç amb el ' + this.train, stationName(this.stop) + ' · Via ' + this.via + ' → ' + stationName(this.destination), clock(future[0].departure), 'Previsions de Miralín corporatiu' + future.map(connectionLine).join(''), true);
-          eventAt = future[0].departure;
+        const selectedLink = this.lastConnection(now);
+        if (selectedLink) {
+          forecast = notice('live-connection-' + snap.pickupRow, 'TREN · enllaç amb el ' + this.train, stationName(this.stop) + ' · Via ' + this.via + ' → ' + stationName(this.destination), clock(selectedLink.departure), 'Previsions de Miralín corporatiu' + future.map(connectionLine).join(''), true);
+          eventAt = selectedLink.departure;
         }
       }
       if (forecast) { this.alerts.refresh(forecast, eventAt, now, plan, snap); if (inAlertWindow(eventAt, now, margin)) notices.push(forecast); }
