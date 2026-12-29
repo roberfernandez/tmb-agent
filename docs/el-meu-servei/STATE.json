@@ -1,10 +1,13 @@
 {
   "iphoneOwnerPilot": {
-    "version": "0.3.0",
-    "status": "candidate",
-    "source": "f5ae851f",
+    "version": "0.4.0",
+    "status": "candidate-awaiting-real-iphone-test",
+    "source": "d28c38cca2f72d3167b0fb17e49f2e817a71dcb4",
     "entry": "proves/servei/iphone/ull.html",
-    "userValidated": false
+    "userValidated": false,
+    "parityAndroidVersion": "0.14.44",
+    "userscriptPath": "public/proves/servei/iphone/el-meu-servei.user.js",
+    "downloadUrl": "https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.user.js"
   },
   "schema": 1,
   "sameTrainMargin": {
@@ -47,7 +50,7 @@
     "apkSha256": "23aec133c8a40e2da06c829c918e177151265595634b6d7839a92d158394384e",
     "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.38/El-meu-servei-motor-0.14.38.apk"
   },
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "scheduledConnection": {
     "version": "0.14.39",
     "versionCode": 56,
@@ -93,12 +96,48 @@
     }
   },
   "ios": {
-    "status": "pilot-awaiting-real-iphone-test",
-    "delivery": "Safari Home Screen PWA",
-    "dataSource": "Miralin corporatiu",
+    "status": "candidate-awaiting-real-iphone-test",
+    "delivery": "Safari + Userscripts extension + Picture-in-Picture",
+    "dataSource": "Miralin corporatiu (same-origin request from the official site)",
     "oldPrototypeAllowed": false,
     "pilotPath": "public/proves/servei/iphone/",
-    "blockingFinding": "The corporate site did not advertise CORS authorization; the real iPhone pilot must confirm the browser result"
+    "blockingFinding": "The 0.4.0 Userscript now reads the corporate Miralín route from the same origin. Real iPhone testing is still required for authentication, live data and Picture-in-Picture behavior; iOS does not guarantee background polling.",
+    "candidate": {
+      "version": "0.4.0",
+      "status": "candidate-awaiting-real-iphone-test",
+      "parityAndroidVersion": "0.14.44",
+      "sourceCommit": "d28c38cca2f72d3167b0fb17e49f2e817a71dcb4",
+      "installerPath": "public/proves/servei/iphone/ull.html",
+      "userscriptPath": "public/proves/servei/iphone/el-meu-servei.user.js",
+      "metadataPath": "public/proves/servei/iphone/el-meu-servei.meta.js",
+      "installerUrl": "https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/ull.html",
+      "downloadUrl": "https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.user.js",
+      "metadataUrl": "https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.meta.js",
+      "miniappPath": "public/proves/servei/index.html",
+      "features": [
+        "A09: same-train option accepted without five-minute change margin",
+        "A09: different-train option requires at least five minutes",
+        "No margin text for same-train options; per-option margin for changes of train",
+        "EST: printed transfer time, countdown and scheduled relay shown when no live option exists",
+        "Explicit stop disables alerts and clears emission history"
+      ]
+    },
+    "platformLimitations": [
+      "Safari does not guarantee continuous JavaScript polling while another app is foregrounded or the screen is locked.",
+      "The iOS pilot has no persistent Android-style foreground notification or floating overlay; it uses the Safari/Picture-in-Picture interface.",
+      "Web Push is not implemented; alerts use the pilot's local sound/PiP behavior.",
+      "The explicit stop control closes the local engine and alerts; platform-specific Android notification-X/Zepp status synchronization has no identical iOS service."
+    ],
+    "tests": {
+      "syntax": "node --check public/proves/servei/iphone/el-meu-servei.user.js",
+      "regression": "node --test tests/ios-motor-parity.test.cjs",
+      "status": "passed",
+      "workflowRunId": 52488905079,
+      "workflowUrl": "https://github.com/roberfernandez/tmb-agent/actions/runs/52488905079",
+      "passed": 6,
+      "failed": 0
+    },
+    "userValidated": false
   },
   "signedBuild": {
     "workflow": ".github/workflows/el-meu-servei-signed-apk.yml",

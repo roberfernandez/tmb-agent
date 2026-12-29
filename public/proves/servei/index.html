@@ -74,11 +74,11 @@ const isAndroid=/Android/i.test(ua)||platform==='Android';
 let ullPilot = false;
 if(isIOS){
  $('androidOption').hidden=true;
- import('../../src/launcher-access.js?v=ull030').then(async access=>{
+ import('../../src/launcher-access.js?v=ull040').then(async access=>{
    if(!await access.iphonePilotAllowed())return;
    ullPilot=true;
    $('iosOption').href='./iphone/ull.html';
-   $('iosOption').textContent='iPhone · Instal·la l’Ull 0.3.0';
+   $('iosOption').textContent='iPhone · Instal·la l’Ull 0.4.0';
    $('iosInstructions').textContent='Obre-ho amb Safari. Prova privada amb dades inventades o amb el teu servei.';
  }).catch(()=>{});
 }
