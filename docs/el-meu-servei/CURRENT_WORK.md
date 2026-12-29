@@ -1,3 +1,9 @@
+## 2026-12-29 · Norma permanente de paridad Android / iOS
+
+Acuerdo de Róber: cada modificación funcional del motor de El meu servei, incluso pequeña, se aplicará a Android y al piloto Ull Safari para iPhone sin necesidad de una segunda petición. Antes de cerrar cada cambio, revisar ambos motores, trasladar las reglas comunes, ejecutar pruebas de regresión equivalentes y documentar las versiones candidatas y cualquier diferencia inevitable de plataforma. No considerar validada una versión sin confirmación expresa de Róber. Si una limitación de iOS impide reproducir una función, dejarla explícitamente identificada y pendiente; no afirmar paridad sin comprobarla. Mantener el código y los instaladores versionados, sin alterar una versión validada ni exponer datos o credenciales.
+
+Pendiente inicial: sincronizar el piloto Ull Safari 0.3.0 del 24-12 con las mejoras funcionales de Android hasta 0.14.44, incluidas reglas A09 (mínimo de cinco minutos entre trenes distintos, margen positivo si continúa el mismo tren, ocultar margen en ese caso), comportamiento EST y cierre del seguimiento según corresponda. Revisar todas las diferencias desde el 24-12, no solo A09. Aún no se ha implementado esta sincronización ni validado el piloto en iPhone real.
+
 ## 2026-12-28 · 0.14.44 (61) · A09
 
 Omitir margen en el mismo tren de relevo tanto en seguimiento compacto como en opciones desplegadas y aviso agrupado. Conservar mínimo de cinco minutos entre trenes distintos. Prueba de idéntico intervalo de cinco minutos con y sin cambio de tren. Pendiente validar en móvil.
