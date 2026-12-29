@@ -1,3 +1,7 @@
+## 2026-12-29 · A09 en desarrollo · fix/avis-ultim-enllac-20261229
+
+El primer enlace futuro disparaba y rearmaba avisos sucesivos. Android (aviso y caducidad) y Safari (aviso) usan lastConnection. Se conserva la selección del Ull y el rearme P01. Prueba aislada JS con margen de 5 min, evaluada cada minuto entre 22:18 y 22:54. Salidas 22:23/31/37/45/50 generan solo 22:45 para 408. Sin el último, 22:40 para 406. Sin opciones, silencio. Última salida a 22:52, aviso 22:47. Pendiente compilación Android, regresión integrada, versionado, distribución y validación de Róber. Sin cambios en producción.
+
 ## 2026-12-29 · Norma permanente de paridad Android / iOS
 
 Acuerdo de Róber: cada modificación funcional del motor de El meu servei, incluso pequeña, se aplicará a Android y al piloto Ull Safari para iPhone sin necesidad de una segunda petición. Antes de cerrar cada cambio, revisar ambos motores, trasladar las reglas comunes, ejecutar pruebas de regresión equivalentes y documentar las versiones candidatas y cualquier diferencia inevitable de plataforma. No considerar validada una versión sin confirmación expresa de Róber. Si una limitación de iOS impide reproducir una función, dejarla explícitamente identificada y pendiente; no afirmar paridad sin comprobarla. Mantener el código y los instaladores versionados, sin alterar una versión validada ni exponer datos o credenciales.
