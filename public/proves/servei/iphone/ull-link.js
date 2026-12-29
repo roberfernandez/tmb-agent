@@ -6,5 +6,5 @@ export function serviceUrl(hash){
  params=new URLSearchParams([...params].filter(([key])=>allowed.includes(key)));
  const first=params.get('mode')==='manual'?params.get('stop'):(params.get('schedule')||'').split(';').map(row=>row.split(',')).find(row=>row[2]==='CON')?.[3];
  const link=OFFICIAL+(/^4(1[3-9]|2\d|3[0-4])$/.test(first||'')?first:'413')+'#tmbagent?'+params;
- return link+'&motor=0.4.0';
+ return link+'&motor=0.4.1';
 }
