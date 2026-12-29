@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta name="motor-iphone" content="0.4.0">
+<meta name="referrer" content="no-referrer"><meta name="motor-iphone" content="0.4.1">
 <title>El meu servei · Accés</title>
 <style>
 body{background:#071526;color:#f5fbff;font:17px/1.48 system-ui;margin:0 auto;max-width:31rem;padding:24px 18px 60px}
@@ -12,11 +12,11 @@ button{border:none;width:100%;background:#c9e6ff} [hidden]{display:none!importan
 </style></head><body>
 <div id="gate" role="status">Comprovant l’accés…</div>
 <main hidden><small>EL MEU SERVEI　/　PROVA PRIVADA</small><h1>Ull per a iPhone</h1>
-<p>Versió 0.4.0 en proves · Obre aquesta pàgina amb Safari.</p>
+<p>Versió 0.4.1 en proves · Obre aquesta pàgina amb Safari.</p>
 <article><h2>1. Prepara Safari</h2>Obre Userscripts un cop. A Configuració → Apps → Safari → Extensions, activa Userscripts. Permet l’extensió en aquest web i a raw.githubusercontent.com.
 <a href="https://apps.apple.com/es/app/userscripts/id1463298887" target="_blank" rel="noreferrer">Obre Userscripts a l’App Store</a></article>
 <article><h2>2. Instal·la el motor</h2>Confirma la instal·lació a Userscripts. Si veus el codi, toca el menú de pàgina de Safari → Userscripts → Install. Torna aquí.
-<a id="motor" target="_blank" rel="noreferrer">Instal·la l’Ull 0.4.0</a>
+<a id="motor" target="_blank" rel="noreferrer">Instal·la l’Ull 0.4.1</a>
 <button id="check">Comprova la instal·lació</button><p id="status" role="status"></p></article>
 <article><h2>3. Prova sense dades de TMB</h2>Instal·la el complement de prova de la mateixa manera. Obre la demo, permet Userscripts a example.com i recarrega. A «Proves i registre», toca «Demostració amb dades inventades».
 <a id="demo" target="_blank" rel="noreferrer">Instal·la la demostració</a>
@@ -41,13 +41,13 @@ async function refresh(){
   el('gate').textContent='Accés restringit. Inicia sessió amb el compte autoritzat a Safari.';
   const a=document.createElement('a');a.href='../../../';a.textContent='Obre TMBAgent';el('gate').append(a);return;
  }
- const source='https://raw.githubusercontent.com/roberfernandez/tmb-agent/d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/';
+ const source='https://raw.githubusercontent.com/roberfernandez/tmb-agent/9e1e3db08f569f0988de4646efdeeaa002c5782d/public/proves/servei/iphone/';
  const demoSource='https://raw.githubusercontent.com/roberfernandez/tmb-agent/f5ae851f5828f7a4291871d17c5aefaa60338714/miralin-corporatiu-iphone-web/sortida/';
  el('motor').href=source+'el-meu-servei.user.js';
  el('demo').href=demoSource+'el-meu-servei-prova.user.js';
  const link=serviceUrl(location.hash);
  el('service').href=link||'../';el('service').textContent=link?'Obre el seguiment a Miralín':'Tria servei o tren';
- el('status').textContent=document.documentElement.dataset.motorIphone==='0.4.0'?'Motor 0.4.0 a punt':'Motor encara no detectat en aquesta pàgina.';
+ el('status').textContent=document.documentElement.dataset.motorIphone==='0.4.1'?'Motor 0.4.1 a punt':'Motor encara no detectat en aquesta pàgina.';
  el('gate').hidden=true;main.hidden=false;
 }
 el('check').onclick=()=>location.reload();
