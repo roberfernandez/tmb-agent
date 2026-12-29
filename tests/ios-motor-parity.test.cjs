@@ -129,3 +129,22 @@ test('explicit stop closes alerts and clears their emission history', () => {
   assert.equal(sink.active.length, 0);
   assert.equal(saved, 1);
 });
+
+test('installer, update metadata and miniapp pin the 0.4.0 candidate', () => {
+  const root = path.resolve(__dirname, '..');
+  const installer = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/ull.html'), 'utf8');
+  const miniapp = fs.readFileSync(path.join(root, 'public/proves/servei/index.html'), 'utf8');
+  const link = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/ull-link.js'), 'utf8');
+  const metadata = fs.readFileSync(path.join(root, 'public/proves/servei/iphone/el-meu-servei.meta.js'), 'utf8');
+  assert.match(installer, /motor-iphone" content="0.4.0"/);
+  assert.match(installer, /d28c38cca2f72d3167b0fb17e49f2e817a71dcb4\\/public\\/proves\\/servei\\/iphone\\/el-meu-servei.user.js/);
+  assert.match(installer, /v=ull040/);
+  const moduleScript = /<script type="module">([\\s\\S]*?)<\\/script>/.exec(installer);
+  assert.ok(moduleScript, 'installer module script exists');
+  const withoutImports = moduleScript[1].replace(/^import .*?;\\s*$/gm, '');
+  assert.doesNotThrow(() => new Function(withoutImports), 'installer module script parses');
+  assert.match(miniapp, /Instal·la l’Ull 0.4.0/);
+  assert.match(miniapp, /launcher-access.js\\?v=ull040/);
+  assert.match(link, /motor=0.4.0/);
+  assert.match(metadata, /@version\\s+0.4.0/);
+});
