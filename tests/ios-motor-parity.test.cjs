@@ -143,7 +143,7 @@ test('installer, update metadata and miniapp pin the 0.4.0 candidate', () => {
   const end = installer.indexOf('</script>', start);
   assert.ok(start >= 0 && end > start, 'installer module script exists');
   const moduleSource = installer.slice(start + '<script type="module">'.length, end);
-  const withoutImports = moduleSource.split('\\n').filter(line => !line.trim().startsWith('import ')).join('\\n');
+  const withoutImports = moduleSource.split(String.fromCharCode(10)).filter(line => !line.trim().startsWith('import ')).join(String.fromCharCode(10));
   assert.doesNotThrow(() => new Function(withoutImports), 'installer module script parses');
   assert.ok(miniapp.includes('Instal·la l’Ull 0.4.0'));
   assert.ok(miniapp.includes('launcher-access.js?v=ull040'));
