@@ -19,6 +19,8 @@ Distribución: la miniapp `public/proves/servei/index.html` ofrece Ull 0.4.0; `u
 
 Validación técnica: sintaxis del userscript comprobada y 10/10 escenarios ejecutados directamente sobre el motor JavaScript (A09 4/5 minutos, mismo tren, igualdad salida/paso, fallback EST, cuenta atrás y cierre explícito). Añadidos `tests/ios-motor-parity.test.cjs` y `.github/workflows/iphone-motor-regression.yml`; GitHub Actions `52488905079` completado correctamente: sintaxis y distribución verificadas, 6/6 pruebas de regresión superadas.
 
+Integración en `main` completada mediante [PR #41](https://github.com/roberfernandez/tmb-agent/pull/41), merge commit `2bd2f10eebe748d79149e78edb2e3def2bca6aa3`. El código fuente, el instalador y la miniapp ya están en la rama principal. La URL pública de GitHub Pages no ha podido verificarse desde esta sesión; la fuente del repositorio y sus destinos sí están comprobados.
+
 Estado: CANDIDATA, no validada por Róber. Pendiente instalarla y probarla en un iPhone real, incluida la lectura autenticada de Miralín, 15 minutos con otra app delante, PiP, pantalla bloqueada, sonido, reconexión y batería. Safari no garantiza sondeos en segundo plano ni ofrece una notificación persistente equivalente a Android; el piloto utiliza Userscripts + PiP y avisos locales.
 
 ## 2026-12-28 · 0.14.44 (61) · A09
