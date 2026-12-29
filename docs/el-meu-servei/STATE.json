@@ -1,11 +1,11 @@
 {
   "iphoneOwnerPilot": {
-    "version": "0.4.0",
+    "version": "0.4.1",
     "status": "candidate-awaiting-real-iphone-test",
-    "source": "d28c38cca2f72d3167b0fb17e49f2e817a71dcb4",
+    "source": "9e1e3db08f569f0988de4646efdeeaa002c5782d",
     "entry": "proves/servei/iphone/ull.html",
     "userValidated": false,
-    "parityAndroidVersion": "0.14.44",
+    "parityAndroidVersion": "0.14.45",
     "userscriptPath": "public/proves/servei/iphone/el-meu-servei.user.js",
     "downloadUrl": "https://roberfernandez.github.io/tmb-agent/proves/servei/iphone/el-meu-servei.user.js"
   },
@@ -319,5 +319,14 @@
     "initialRunId": 49361266039,
     "apkSha256": "bf7bd424c59ecfdd970df9a60cc5c04d906342aa44b2bede38afa406e591ea76",
     "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.37/El-meu-servei-motor-0.14.37.apk"
+  },
+  "lastLinkAlert": {
+    "version": "0.14.45",
+    "versionCode": 62,
+    "commit": "7e76ba38ec830dd8871e769bfcc8b4b9eaea3074",
+    "runId": 52618274455,
+    "status": "signed-published-awaiting-device-test",
+    "apkSha256": "1cf1ade22c9559d0b9c2900b42b619c96cebbcfbbd59ab8637d99d4e6cc98d39",
+    "releaseUrl": "https://github.com/roberfernandez/tmb-agent/releases/download/el-meu-servei-motor-v0.14.45/El-meu-servei-motor-0.14.45.apk"
   }
 }
