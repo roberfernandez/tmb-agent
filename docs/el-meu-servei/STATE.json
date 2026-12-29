@@ -131,7 +131,11 @@
     "tests": {
       "syntax": "node --check public/proves/servei/iphone/el-meu-servei.user.js",
       "regression": "node --test tests/ios-motor-parity.test.cjs",
-      "status": "userscript syntax passed; 10/10 direct motor regression scenarios passed; GitHub Actions run not yet confirmed"
+      "status": "passed",
+      "workflowRunId": 52488905079,
+      "workflowUrl": "https://github.com/roberfernandez/tmb-agent/actions/runs/52488905079",
+      "passed": 6,
+      "failed": 0
     },
     "userValidated": false
   },
