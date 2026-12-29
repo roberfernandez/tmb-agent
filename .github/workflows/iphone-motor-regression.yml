@@ -1,5 +1,6 @@
 name: iPhone motor regression
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
