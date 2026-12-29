@@ -1,3 +1,7 @@
+## 2026-12-29 · Android 0.14.45 (62) y Ull Safari 0.4.1 · candidatas
+
+A09 aplica la antelación configurada al último enlace válido del Ull. La caducidad Android usa el mismo paso. Se mantienen los criterios de selección y rearme. Run 52618274455 compilado, firmado y publicado con certificado habitual. Pruebas aisladas Safari y de enlace y actualización Android superadas. Pendiente validación real de Róber en ambos dispositivos.
+
 ## 2026-12-29 · Ull Safari 0.4.0 — paridad candidata con Android 0.14.44
 
 Sincronizado el motor de iPhone con las reglas funcionales de Android hasta 0.14.44. Nueva versión candidata 0.4.0 en `public/proves/servei/iphone/el-meu-servei.user.js`, con metadatos de actualización propios. Fuente inmutable fijada en el commit `d28c38cca2f72d3167b0fb17e49f2e817a71dcb4`.
