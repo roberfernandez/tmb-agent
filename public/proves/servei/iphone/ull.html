@@ -41,7 +41,8 @@ async function refresh(){
   el('gate').textContent='Accés restringit. Inicia sessió amb el compte autoritzat a Safari.';
   const a=document.createElement('a');a.href='../../../';a.textContent='Obre TMBAgent';el('gate').append(a);return;
  }
- const source='https://raw.githubusercontent.com/roberfernandez/tmb-agent/d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/';\n const demoSource='https://raw.githubusercontent.com/roberfernandez/tmb-agent/f5ae851f5828f7a4291871d17c5aefaa60338714/miralin-corporatiu-iphone-web/sortida/';
+ const source='https://raw.githubusercontent.com/roberfernandez/tmb-agent/d28c38cca2f72d3167b0fb17e49f2e817a71dcb4/public/proves/servei/iphone/';
+ const demoSource='https://raw.githubusercontent.com/roberfernandez/tmb-agent/f5ae851f5828f7a4291871d17c5aefaa60338714/miralin-corporatiu-iphone-web/sortida/';
  el('motor').href=source+'el-meu-servei.user.js';
  el('demo').href=demoSource+'el-meu-servei-prova.user.js';
  const link=serviceUrl(location.hash);
