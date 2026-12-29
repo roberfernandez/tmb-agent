@@ -8,6 +8,10 @@ on:
     paths:
       - 'public/proves/servei/iphone/el-meu-servei.user.js'
       - 'tests/ios-motor-parity.test.cjs'
+      - 'public/proves/servei/iphone/ull.html'
+      - 'public/proves/servei/iphone/ull-link.js'
+      - 'public/proves/servei/iphone/el-meu-servei.meta.js'
+      - 'public/proves/servei/index.html'
       - '.github/workflows/iphone-motor-regression.yml'
 jobs:
   regression:
@@ -19,5 +23,9 @@ jobs:
           node-version: 22
       - name: Check userscript syntax
         run: node --check public/proves/servei/iphone/el-meu-servei.user.js
+      - name: Check update metadata and link module syntax
+        run: |
+          node --check public/proves/servei/iphone/el-meu-servei.meta.js
+          node --check public/proves/servei/iphone/ull-link.js
       - name: Run iOS motor parity tests
         run: node --test tests/ios-motor-parity.test.cjs
