@@ -120,7 +120,12 @@
         "No margin text for same-train options; per-option margin for changes of train",
         "EST: printed transfer time, countdown and scheduled relay shown when no live option exists",
         "Explicit stop disables alerts and clears emission history"
-      ]
+      ],
+      "integrationCommit": "2bd2f10eebe748d79149e78edb2e3def2bca6aa3",
+      "pullRequest": 41,
+      "pullRequestUrl": "https://github.com/roberfernandez/tmb-agent/pull/41",
+      "sourceMergedToMain": true,
+      "pagesDeployment": "not independently verified from this session"
     },
     "platformLimitations": [
       "Safari does not guarantee continuous JavaScript polling while another app is foregrounded or the screen is locked.",
